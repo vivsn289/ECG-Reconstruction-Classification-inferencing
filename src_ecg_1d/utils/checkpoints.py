@@ -5,6 +5,9 @@
 # - load_model_checkpoint() prints a loud warning when pointed at the legacy
 #   checkpoints/best_model.pt (identified by SHA-256, so copies and renames
 #   are caught), because that model has trained on folds 9 and 10.
+#   With refuse_contaminated=True it raises ContaminatedCheckpointError
+#   instead; every script that reports metrics loads that way and only
+#   downgrades to the warning when the user passes --allow-legacy.
 # - save_model_checkpoint() refuses to write the legacy path or to overwrite
 #   any file that holds the legacy weights.
 # - New checkpoints are dicts {"state_dict": ..., "meta": {...}} so every
@@ -23,6 +26,10 @@ from configs.config_1d import LEGACY_CHECKPOINT_PATH, LEGACY_CHECKPOINT_SHA256
 
 class ContaminatedCheckpointWarning(UserWarning):
     """Checkpoint has seen validation/test folds; results from it are invalid."""
+
+
+class ContaminatedCheckpointError(RuntimeError):
+    """Raised when a metric-reporting script is pointed at the legacy checkpoint."""
 
 
 _BANNER = """
@@ -71,7 +78,8 @@ def warn_if_contaminated(path: str) -> bool:
     return True
 
 
-def load_model_checkpoint(model, path: str, device="cpu", allow_contaminated: bool = False) -> dict:
+def load_model_checkpoint(model, path: str, device="cpu", allow_contaminated: bool = False,
+                          refuse_contaminated: bool = False) -> dict:
     """Load weights into `model` and return the checkpoint's metadata dict.
 
     Args:
@@ -79,11 +87,21 @@ def load_model_checkpoint(model, path: str, device="cpu", allow_contaminated: bo
         path: checkpoint file (plain state_dict or {"state_dict", "meta"}).
         device: map_location for torch.load.
         allow_contaminated: only for smoke tests; suppresses the warning.
+        refuse_contaminated: raise ContaminatedCheckpointError (before reading
+            any weights) if `path` is the legacy checkpoint or a copy of it.
+            Metric-reporting scripts pass `not args.allow_legacy`.
 
     Returns:
         meta dict ({} for legacy plain state_dicts), with "contaminated" added.
     """
     contaminated = is_contaminated_checkpoint(path)
+    if contaminated and refuse_contaminated:
+        raise ContaminatedCheckpointError(
+            f"{path} is the contaminated legacy checkpoint (sha256 {LEGACY_CHECKPOINT_SHA256[:12]}...): "
+            "it was trained on strat_fold 9 and 10, so metrics from it are invalid. "
+            "Use a checkpoint from checkpoints/term/, or pass --allow-legacy for a "
+            "debugging run whose numbers will not be reported."
+        )
     if contaminated and not allow_contaminated:
         warn_if_contaminated(path)
 

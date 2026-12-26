@@ -1,0 +1,33 @@
+{
+  "run_name": "bce_full_seed42",
+  "seed": 42,
+  "selection_metric": "val_macro_auroc",
+  "best_epoch": 21,
+  "best_val_macro_auroc": 0.926521524326982,
+  "val_macro_f1_at_best_epoch": 0.7255441607148094,
+  "best_epoch_metrics": {
+    "epoch": 21,
+    "lr": 0.0006545084971874735,
+    "train_loss": 0.40926164599387155,
+    "train_accuracy": 0.5773823460547881,
+    "val_loss": 0.5370451708103792,
+    "val_accuracy": 0.5060577819198508,
+    "val_macro_auroc": 0.926521524326982,
+    "val_macro_f1": 0.7255441607148094,
+    "val_auroc_NORM": 0.9463418922899056,
+    "val_auroc_MI": 0.9215615054656151,
+    "val_auroc_STTC": 0.9278512098737686,
+    "val_auroc_CD": 0.9277046662873433,
+    "val_auroc_HYP": 0.9091483477182776,
+    "val_f1_NORM": 0.8551925889809849,
+    "val_f1_MI": 0.7106676899462778,
+    "val_f1_STTC": 0.7466216216216216,
+    "val_f1_CD": 0.72264631043257,
+    "val_f1_HYP": 0.5925925925925926,
+    "train_seconds": 7.8,
+    "epoch_seconds": 8.1,
+    "peak_gpu_mem_mb": 118
+  },
+  "epochs_run": 31,
+  "best_checkpoint": "checkpoints/term/bce_full_seed42/best.pt"
+}

@@ -12,8 +12,11 @@
 # per class and plot them in a grid.
 #
 # Usage (from repository root):
-#   python -m scripts.generate_confusion_matrix
+#   python -m scripts.generate_confusion_matrix [--checkpoint PATH] [--allow-legacy]
+#
+# Refuses the contaminated legacy checkpoint unless --allow-legacy is passed.
 
+import argparse
 import os
 import torch
 import matplotlib.pyplot as plt
@@ -45,7 +48,18 @@ from src_ecg_1d.train_1d import split_by_strat_fold
 CHECKPOINT = MODEL_CHECKPOINT   # override with env ECG_CHECKPOINT=...
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-def main():
+def main(argv=None):
+    p = argparse.ArgumentParser(description="Per-class confusion matrices on fold 9.")
+    p.add_argument("--checkpoint", default=CHECKPOINT)
+    p.add_argument("--allow-legacy", action="store_true",
+                   help="permit the contaminated legacy checkpoint (debugging only; never report)")
+    args = p.parse_args(argv)
+
+    # Refuse the legacy checkpoint before loading any data.
+    model = ECGClassifier1D(num_classes=NUM_CLASSES).to(DEVICE)
+    load_model_checkpoint(model, args.checkpoint, DEVICE, refuse_contaminated=not args.allow_legacy)
+    model.eval()
+
     # ------------------------------------------------------------------
     # Data
     # ------------------------------------------------------------------
@@ -68,9 +82,7 @@ def main():
     # ------------------------------------------------------------------
     # Model
     # ------------------------------------------------------------------
-    model = ECGClassifier1D(num_classes=NUM_CLASSES).to(DEVICE)
-    load_model_checkpoint(model, CHECKPOINT, DEVICE)  # warns loudly on the legacy checkpoint
-    model.eval()
+    # (model loaded above)
 
     # ------------------------------------------------------------------
     # Predictions

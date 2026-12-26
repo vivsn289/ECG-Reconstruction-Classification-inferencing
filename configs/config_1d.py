@@ -32,9 +32,14 @@ TERM_CHECKPOINT_DIR = os.path.join(CHECKPOINT_DIR, "term")
 
 # Checkpoint used by the explainability / RAG / evaluation scripts.
 # Override without editing code:  ECG_CHECKPOINT=checkpoints/term/<run>/best.pt
-# The default is the LEGACY checkpoint, which is contaminated (see below);
-# loading it prints a loud warning.
-MODEL_CHECKPOINT = os.environ.get("ECG_CHECKPOINT", os.path.join(CHECKPOINT_DIR, "best_model.pt"))
+# Default: the seed carried forward from Prompt 1 (BCE + pos_weight, trained
+# on folds 1-8, best epoch by fold-9 macro-AUROC). Seed 42 had the highest
+# fold-9 macro-AUROC of seeds 42/43/44 (0.9265 vs 0.9234 / 0.9248);
+# see results_term/train/bce_full_fold9_table.md. The checkpoint itself is
+# not in git: recreate it with
+#   python -m src_ecg_1d.train_1d --run-name bce_full_seed42 --seed 42
+DEFAULT_MODEL_CHECKPOINT = os.path.join(TERM_CHECKPOINT_DIR, "bce_full_seed42", "best.pt")
+MODEL_CHECKPOINT = os.environ.get("ECG_CHECKPOINT", DEFAULT_MODEL_CHECKPOINT)
 
 # LEGACY checkpoint: Jan-2026 50-epoch CrossEntropy run trained with a random
 # window-level split over ALL records (no strat_fold), so it has seen folds

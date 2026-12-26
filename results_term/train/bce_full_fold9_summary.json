@@ -1,0 +1,121 @@
+{
+  "created": "2026-12-26T20:57:41",
+  "git": {
+    "commit": "bdf3fa7410c2b4fdc349c1b32489132d70575c6b",
+    "branch": "term-project",
+    "dirty": true
+  },
+  "args": {
+    "runs": [
+      "bce_full_seed42",
+      "bce_full_seed43",
+      "bce_full_seed44"
+    ],
+    "fold": 9,
+    "name": "bce_full",
+    "seed": 0
+  },
+  "fold": 9,
+  "per_run": [
+    {
+      "run": "bce_full_seed42",
+      "seed": 42,
+      "best_epoch": 21,
+      "epochs_run": 31,
+      "macro_auroc": 0.9265198624911821,
+      "macro_f1": 0.7255441607148094,
+      "auroc_NORM": 0.9463366171240675,
+      "f1_NORM": 0.8551925889809849,
+      "auroc_MI": 0.9215661177989946,
+      "f1_MI": 0.7106676899462778,
+      "auroc_STTC": 0.9278547215042889,
+      "f1_STTC": 0.7466216216216216,
+      "auroc_CD": 0.9277034426640726,
+      "f1_CD": 0.72264631043257,
+      "auroc_HYP": 0.9091384133644874,
+      "f1_HYP": 0.5925925925925926
+    },
+    {
+      "run": "bce_full_seed43",
+      "seed": 43,
+      "best_epoch": 14,
+      "epochs_run": 24,
+      "macro_auroc": 0.9233823506906054,
+      "macro_f1": 0.7226094519068842,
+      "auroc_NORM": 0.9397118880258131,
+      "f1_NORM": 0.8508946322067594,
+      "auroc_MI": 0.9186049997693833,
+      "f1_MI": 0.7319502074688796,
+      "auroc_STTC": 0.9277938532419371,
+      "f1_STTC": 0.7126948775055679,
+      "auroc_CD": 0.9237070890614199,
+      "f1_CD": 0.7446043165467626,
+      "auroc_HYP": 0.9070939233544737,
+      "f1_HYP": 0.5729032258064516
+    },
+    {
+      "run": "bce_full_seed44",
+      "seed": 44,
+      "best_epoch": 20,
+      "epochs_run": 30,
+      "macro_auroc": 0.9248062812075828,
+      "macro_f1": 0.7336672635801489,
+      "auroc_NORM": 0.9456728254227825,
+      "f1_NORM": 0.8513177523620089,
+      "auroc_MI": 0.926809187768092,
+      "f1_MI": 0.7491289198606271,
+      "auroc_STTC": 0.9294630482825785,
+      "f1_STTC": 0.7291178766588603,
+      "auroc_CD": 0.924978433639851,
+      "f1_CD": 0.7387717690192483,
+      "auroc_HYP": 0.8971079109246103,
+      "f1_HYP": 0.6
+    }
+  ],
+  "mean": {
+    "macro_auroc": 0.9249028314631235,
+    "auroc_NORM": 0.9439071101908877,
+    "auroc_MI": 0.92232676844549,
+    "auroc_STTC": 0.9283705410096016,
+    "auroc_CD": 0.9254629884551145,
+    "auroc_HYP": 0.9044467492145237,
+    "macro_f1": 0.7272736254006142,
+    "f1_NORM": 0.8524683245165844,
+    "f1_MI": 0.7305822724252615,
+    "f1_STTC": 0.7294781252620166,
+    "f1_CD": 0.7353407986661936,
+    "f1_HYP": 0.5884986061330147
+  },
+  "std_ddof1": {
+    "macro_auroc": 0.0015709826665413328,
+    "auroc_NORM": 0.003648297084452378,
+    "auroc_MI": 0.004154650073598176,
+    "auroc_STTC": 0.000946628407809097,
+    "auroc_CD": 0.002041765303874345,
+    "auroc_HYP": 0.006437304982241172,
+    "macro_f1": 0.005728183466416863,
+    "f1_NORM": 0.002368748682414651,
+    "f1_MI": 0.01926706999893285,
+    "f1_STTC": 0.016966240770161865,
+    "f1_CD": 0.01137396924122733,
+    "f1_HYP": 0.014004618408669426
+  },
+  "best_run_by_fold_macro_auroc": "bce_full_seed42",
+  "reference_strodthoff_2021_superdiag_macro_auc": [
+    {
+      "model": "Strodthoff et al. 2021: best single model (resnet1d_wang)",
+      "auc": 0.93,
+      "ci95_max_dev": 0.006
+    },
+    {
+      "model": "Strodthoff et al. 2021: xresnet1d101",
+      "auc": 0.928,
+      "ci95_max_dev": 0.006
+    },
+    {
+      "model": "Strodthoff et al. 2021: ensemble",
+      "auc": 0.934,
+      "ci95_max_dev": 0.005
+    }
+  ]
+}

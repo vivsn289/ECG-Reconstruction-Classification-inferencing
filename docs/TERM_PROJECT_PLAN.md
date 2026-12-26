@@ -25,8 +25,8 @@ Put this file in the repo at `docs/TERM_PROJECT_PLAN.md`. Every prompt below tel
 | # | Work item | Proposal objective | Priority |
 |---|---|---|---|
 | 0 | Pick the right local copy, push the missing `data/` package, CLAUDE.md, smoke tests | — | Must |
-| 1 | Full training run + fold-10 evaluation script (macro/per-class AUROC and F1) | Obj. 1 | Must |
-| 2 | Per-class thresholds (fold 9) + temperature scaling + ECE | Obj. 1 | Must |
+| 1 | Full training runs (3 seeds) + evaluation script; fold-9 evaluation only (macro/per-class AUROC and F1) | Obj. 1 | Must |
+| 2 | Per-class thresholds (fold 9) + temperature scaling + ECE, then the single fold-10 evaluation | Obj. 1 | Must |
 | 3 | Real beat delineation → segment-level ΔIG (lead × segment); replace the fixed-cycle heuristic | Obj. 2 | Must |
 | 4 | Faithfulness: deletion/insertion, randomization sanity check, baseline/noise robustness, clinical-signature analysis | Obj. 2 | Must |
 | 5 | Run RAG end to end: build indices, fix bugs, smoke test on 5 records | Obj. 3 | Must |
@@ -87,18 +87,18 @@ Tasks:
 Report back: the survey, anything broken you fixed, anything broken you did NOT fix, and the exact commands to run tests.
 ```
 
-### Prompt 1 — Full training run and test-fold evaluation
+### Prompt 1 — Full training runs and fold-9 evaluation
 
 ```
 Read CLAUDE.md and docs/TERM_PROJECT_PLAN.md first.
 
-Goal: a properly trained classifier and a trustworthy fold-10 evaluation.
+Goal: a properly trained classifier and a trustworthy fold-9 evaluation. Fold 10 is NOT touched in this prompt; it is evaluated once, at the end of Prompt 2, after calibration and thresholds are frozen.
 
 1. Review src_ecg_1d/train_1d.py and training/trainer_1d.py. Confirm: BCEWithLogitsLoss with pos_weight from the training set only; early stopping on val macro-AUROC (switch from macro-F1 if needed, since F1 depends on the threshold); checkpoints saved to checkpoints/term/; per-epoch metrics CSV. Fix anything that does not match.
 2. Extend training/metrics.py with: macro-AUROC and per-class AUROC (sklearn roc_auc_score on probabilities), macro-F1 and per-class F1 at a given threshold vector, and per-class precision/recall. Unit-test them on a tiny hand-made example.
 3. Write scripts/evaluate_classifier.py: loads a checkpoint, runs it on a chosen fold (default 9, --fold 10 only when explicitly passed), and saves raw logits, probabilities and labels to results_term/eval/<ckpt_name>_fold<k>.npz plus a JSON of metrics. If a record produces several windows, aggregate window probabilities to record level by mean and say so in the output.
 4. Give me the command for a full training run (EPOCHS from config, seed 42). Do not run it yourself if it will take longer than 10 minutes.
-5. After I run it, evaluate the best checkpoint on fold 9, then on fold 10, and produce a short markdown table: per-class AUROC/F1 and macro averages. Add the Strodthoff et al. (2021) PTB-XL superdiagnostic benchmark macro-AUROC as a reference row, verifying the number from the paper rather than from memory.
+5. After I run it, evaluate the best checkpoint on fold 9 only (fold 10 waits for Prompt 2), and produce a short markdown table: per-class AUROC/F1 and macro averages. Add the Strodthoff et al. (2021) PTB-XL superdiagnostic benchmark macro-AUROC as a reference row, verifying the number from the paper rather than from memory.
 
 Report back: what changed in training, metric definitions used, and the results table. Explain why AUROC is threshold-free and why I report both.
 ```
@@ -114,7 +114,7 @@ Read CLAUDE.md first. Use the fold-9 logits saved by scripts/evaluate_classifier
    - Per-class thresholds chosen on fold 9 to maximise per-class F1, computed AFTER calibration.
 2. Save calibration params + thresholds to checkpoints/term/calibration.json and make evaluate_classifier.py optionally apply them (--calibration path).
 3. Replace the single PREDICTION_THRESHOLD wherever predictions feed downstream code (ΔIG predicted/runner-up selection, prompt builder probabilities) so they use calibrated probabilities. Note: ranking for predicted vs runner-up class should use calibrated probabilities consistently; check whether this changes the runner-up for any records and report how many.
-4. Evaluate on fold 10 once: macro-F1 with 0.5 vs tuned thresholds, ECE before vs after temperature scaling. Save figures to results_term/calibration/.
+4. Freeze the calibration params and thresholds (commit calibration.json first), then run the project's single fold-10 evaluation: scripts/evaluate_classifier.py --fold 10 --calibration checkpoints/term/calibration.json on the carried-forward checkpoint. Report macro/per-class AUROC and F1 with 0.5 vs tuned thresholds, and ECE before vs after temperature scaling. Save figures to results_term/calibration/. Nothing is re-tuned after this run.
 
 Report back: fitted T, thresholds per class, before/after table, and a plain explanation of why calibration matters when an LLM later says "likely MI".
 ```

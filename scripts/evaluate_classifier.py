@@ -1,0 +1,218 @@
+# scripts/evaluate_classifier.py
+#
+# Evaluate a classifier checkpoint on one PTB-XL strat_fold and save
+# everything later steps need (calibration, thresholds, tables):
+#
+#   results_term/eval/<run_name>_fold<k>.npz
+#       ecg_ids              (R,)     record ids, in PTB-XL CSV order
+#       labels               (R, C)   multi-hot ground truth
+#       probs                (R, C)   record-level probabilities = mean of the
+#                                     record's window probabilities (metrics use these)
+#       logits               (R, C)   mean of the record's window logits
+#       windows_per_record   (R,)
+#       window_logits        (W, C)   raw per-window logits
+#       window_probs         (W, C)   sigmoid(window_logits)
+#       window_record_index  (W,)     row in the record arrays each window belongs to
+#       class_names          (C,)
+#   results_term/eval/<run_name>_fold<k>_metrics.json
+#       macro / per-class AUROC, F1, precision, recall at --threshold, the
+#       window-aggregation rule and window counts, checkpoint identity
+#       (path, SHA-256, training metadata), git commit, args and config.
+#
+# Fold discipline: default fold is 9 (validation). Fold 10 is the test fold
+# and is evaluated only when --fold 10 is passed explicitly.
+#
+# The legacy checkpoints/best_model.pt (or any file with its SHA-256) has
+# seen folds 9/10: loading it raises ContaminatedCheckpointError unless
+# --allow-legacy is passed, and then the outputs are marked contaminated.
+#
+# Usage (from the repo root):
+#   python -m scripts.evaluate_classifier --checkpoint checkpoints/term/bce_full_seed42/best.pt
+#   python -m scripts.evaluate_classifier --checkpoint ... --fold 10     # final test only
+
+import argparse
+import datetime
+import json
+import os
+import sys
+import time
+
+import numpy as np
+import torch
+
+from configs.config_1d import (
+    CLASS_NAMES,
+    DATA_ROOT,
+    LABEL_ENCODER,
+    MODEL_CHECKPOINT,
+    NUM_CLASSES,
+    PREDICTION_THRESHOLD,
+    SAMPLING_RATE,
+    STRIDE,
+    WINDOW_SIZE,
+)
+from src_ecg_1d.data.loaders import PTBXLECGLoader
+from src_ecg_1d.data.windowing import sliding_window
+from src_ecg_1d.models.ecg_model import ECGClassifier1D
+from src_ecg_1d.training.metrics import classification_metrics
+from src_ecg_1d.utils.checkpoints import file_sha256, load_model_checkpoint
+from src_ecg_1d.utils.run_logging import config_snapshot, git_info
+
+OUT_DIR = os.path.join("results_term", "eval")
+TEST_FOLD = 10
+
+
+def parse_args(argv=None):
+    p = argparse.ArgumentParser(description="Evaluate a checkpoint on one PTB-XL strat_fold.")
+    p.add_argument("--checkpoint", default=MODEL_CHECKPOINT,
+                   help="default: configs.config_1d.MODEL_CHECKPOINT (env ECG_CHECKPOINT overrides)")
+    p.add_argument("--fold", type=int, default=9, choices=range(1, 11), metavar="{1..10}",
+                   help="strat_fold to evaluate (default 9 = validation; 10 = test, explicit only)")
+    p.add_argument("--run-name", default=None,
+                   help="output prefix (default: run_name stored in the checkpoint, else its folder name)")
+    p.add_argument("--threshold", type=float, default=PREDICTION_THRESHOLD,
+                   help="single decision threshold for F1/precision/recall (default %(default)s)")
+    p.add_argument("--batch-size", type=int, default=256)
+    p.add_argument("--seed", type=int, default=0,
+                   help="recorded for provenance; evaluation itself has no randomness")
+    p.add_argument("--allow-legacy", action="store_true",
+                   help="permit the contaminated legacy checkpoint (debugging only; never report)")
+    p.add_argument("--out-dir", default=OUT_DIR)
+    p.add_argument("--max-records", type=int, default=None, help="debug/tests only: first N records of the fold")
+    return p.parse_args(argv)
+
+
+def build_windows(loader, records):
+    """Same preprocessing as ECGWindowDataset(transform=None): raw signal,
+    sliding windows of WINDOW_SIZE with STRIDE, float32."""
+    windows, owner, labels = [], [], np.zeros((len(records), NUM_CLASSES), dtype=np.int64)
+    for i, rec in enumerate(records):
+        ecg = loader.load_ecg(rec["record_path"])
+        w = sliding_window(ecg, window_size=WINDOW_SIZE, stride=STRIDE)
+        if not w:
+            raise ValueError(f"record {rec['ecg_id']} is shorter than one window ({ecg.shape[1]} < {WINDOW_SIZE})")
+        windows.extend(w)
+        owner.extend([i] * len(w))
+        for c in rec["labels"]:
+            labels[i, LABEL_ENCODER[c]] = 1
+    return np.stack(windows).astype(np.float32), np.asarray(owner), labels
+
+
+@torch.no_grad()
+def predict_logits(model, windows, device, batch_size):
+    out = []
+    for i in range(0, len(windows), batch_size):
+        x = torch.from_numpy(windows[i:i + batch_size]).to(device)
+        out.append(model(x).float().cpu())
+    return torch.cat(out).numpy()
+
+
+def aggregate_by_record(window_values, owner, n_records):
+    """Mean over each record's windows -> (n_records, C)."""
+    sums = np.zeros((n_records, window_values.shape[1]), dtype=np.float64)
+    np.add.at(sums, owner, window_values)
+    counts = np.bincount(owner, minlength=n_records)
+    return sums / counts[:, None], counts
+
+
+def main(argv=None):
+    args = parse_args(argv)
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+    # Refuse the legacy checkpoint before touching any data.
+    model = ECGClassifier1D(num_classes=NUM_CLASSES)
+    meta = load_model_checkpoint(model, args.checkpoint, "cpu", refuse_contaminated=not args.allow_legacy)
+    model.to(device).eval()
+
+    run_name = args.run_name or meta.get("run_name") or os.path.basename(os.path.dirname(os.path.abspath(args.checkpoint)))
+    if meta["contaminated"]:
+        run_name = f"LEGACY_CONTAMINATED_{run_name}"
+    stem = os.path.join(args.out_dir, f"{run_name}_fold{args.fold}")
+
+    if args.fold == TEST_FOLD:
+        print("[NOTICE] Evaluating on fold 10 (TEST). Do this once, with frozen calibration/thresholds.")
+    elif args.fold <= 8:
+        print(f"[NOTICE] fold {args.fold} is a TRAINING fold; these numbers are not held-out.")
+
+    t0 = time.perf_counter()
+    loader = PTBXLECGLoader(DATA_ROOT, sampling_rate=SAMPLING_RATE)
+    records = [r for r in loader.get_records() if r["strat_fold"] == args.fold]
+    if args.max_records:
+        records = records[: args.max_records]
+    windows, owner, labels = build_windows(loader, records)
+    print(f"[DATA] fold {args.fold}: {len(records)} records, {len(windows)} windows "
+          f"({time.perf_counter() - t0:.0f}s)")
+
+    t0 = time.perf_counter()
+    window_logits = predict_logits(model, windows, device, args.batch_size)
+    window_probs = 1.0 / (1.0 + np.exp(-window_logits.astype(np.float64)))
+    probs, counts = aggregate_by_record(window_probs, owner, len(records))
+    logits, _ = aggregate_by_record(window_logits.astype(np.float64), owner, len(records))
+    print(f"[MODEL] inference {time.perf_counter() - t0:.1f}s on {device}")
+
+    wpr = {str(k): int(v) for k, v in zip(*np.unique(counts, return_counts=True))}
+    aggregation = {
+        "rule": "record probability = mean of the record's window probabilities; "
+                "record logit = mean of window logits (saved for calibration). "
+                "Metrics are computed on record probabilities.",
+        "window_size": WINDOW_SIZE,
+        "stride": STRIDE,
+        "n_windows": int(len(windows)),
+        "windows_per_record_histogram": wpr,
+        "windows_per_record_min": int(counts.min()),
+        "windows_per_record_max": int(counts.max()),
+        "windows_per_record_mean": float(counts.mean()),
+    }
+    print(f"[AGG] windows per record: {wpr} (record prob = mean of window probs)")
+
+    metrics = classification_metrics(labels, probs, CLASS_NAMES, thresholds=args.threshold)
+
+    os.makedirs(args.out_dir, exist_ok=True)
+    np.savez_compressed(
+        stem + ".npz",
+        ecg_ids=np.asarray([r["ecg_id"] for r in records]),
+        labels=labels,
+        probs=probs,
+        logits=logits,
+        windows_per_record=counts,
+        window_logits=window_logits,
+        window_probs=window_probs,
+        window_record_index=owner,
+        class_names=np.asarray(CLASS_NAMES),
+    )
+    report = {
+        "run_name": run_name,
+        "fold": args.fold,
+        "contaminated_checkpoint": meta["contaminated"],
+        "checkpoint": {
+            "path": args.checkpoint,
+            "sha256": file_sha256(args.checkpoint),
+            "meta": {k: v for k, v in meta.items() if k not in ("checkpoint_path",)},
+        },
+        "aggregation": aggregation,
+        "metrics": metrics,
+        "provenance": {
+            "created": datetime.datetime.now().isoformat(timespec="seconds"),
+            "command": " ".join([os.path.basename(sys.executable)] + sys.argv),
+            "args": vars(args),
+            "git": git_info(),
+            "device": str(device),
+            "config_1d": config_snapshot(),
+        },
+        "outputs": {"npz": stem + ".npz"},
+    }
+    with open(stem + "_metrics.json", "w") as f:
+        json.dump(report, f, indent=2, default=str)
+
+    print(f"[RESULT] fold {args.fold} | macro-AUROC {metrics['macro_auroc']:.4f} | "
+          f"macro-F1@{args.threshold:g} {metrics['macro_f1']:.4f}")
+    for c, m in metrics["per_class"].items():
+        auc = "  n/a " if m["auroc"] is None else f"{m['auroc']:.4f}"
+        print(f"  {c:5s} AUROC {auc}  F1 {m['f1']:.4f}  P {m['precision']:.4f}  "
+              f"R {m['recall']:.4f}  n+ {m['support']}")
+    print(f"[SAVED] {stem}.npz\n[SAVED] {stem}_metrics.json")
+    return report
+
+
+if __name__ == "__main__":
+    main()

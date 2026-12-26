@@ -34,16 +34,26 @@ is `docs/TERM_PROJECT_PLAN.md`; read it before starting a task.
   50-epoch CrossEntropy run (Jan 2026; log is the root `training_metrics.csv`)
   trained with `random_split` over *windows* of all records, so it has seen
   folds 9/10. Never report a number from it. It is identified by SHA-256 in
-  `configs/config_1d.py`; `src_ecg_1d/utils/checkpoints.load_model_checkpoint`
-  prints a loud banner when it (or a renamed copy) is loaded, and
+  `configs/config_1d.py`. `src_ecg_1d/utils/checkpoints.load_model_checkpoint`
+  prints a loud banner when it (or a renamed copy) is loaded, and raises
+  `ContaminatedCheckpointError` instead when called with
+  `refuse_contaminated=True`; every script that reports metrics does that
+  unless `--allow-legacy` is passed (`scripts/evaluate_classifier.py`,
+  `scripts/generate_confusion_matrix.py`, `verification/run_verification.py`).
   `save_model_checkpoint` refuses to overwrite it. Always load and save
   models through those two functions.
 - Scripts pick their model from `configs.config_1d.MODEL_CHECKPOINT`, which
-  defaults to the legacy file; point them at a new run with
-  `ECG_CHECKPOINT=checkpoints/term/<run>/best.pt`.
+  defaults to `checkpoints/term/bce_full_seed42/best.pt` (the seed carried
+  forward from Prompt 1; not in git, retrain with
+  `python -m src_ecg_1d.train_1d --run-name bce_full_seed42 --seed 42`).
+  Override with `ECG_CHECKPOINT=checkpoints/term/<run>/best.pt`.
 - `train_1d.py` writes `checkpoints/term/<run_name>/{best,last}.pt` and
-  `results_term/train/<run_name>/`. It still selects on val macro-F1 at a
-  0.5 threshold (to be switched to macro-AUROC in Prompt 1).
+  `results_term/train/<run_name>/`; best checkpoint and early stopping use
+  fold-9 macro-AUROC; macro/per-class F1 at 0.5 is logged alongside.
+- `scripts/evaluate_classifier.py` evaluates one fold (default 9) and saves
+  logits/probabilities/labels to `results_term/eval/<run>_fold<k>.npz`.
+  Fold 10 has not been evaluated yet: it is run once, at the end of
+  Prompt 2, after calibration and thresholds are frozen.
 - Integrated Gradients (`explainability/integrated_gradients.py`) uses the
   midpoint rule, batched, with TF32 disabled. With ReLU + LayerNorm the
   integrand is very rough near the baseline, so completeness needs many

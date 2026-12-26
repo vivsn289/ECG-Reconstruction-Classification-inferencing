@@ -1,0 +1,207 @@
+{
+  "run_name": "bce_full_seed42",
+  "fold": 9,
+  "contaminated_checkpoint": false,
+  "checkpoint": {
+    "path": "checkpoints/term/bce_full_seed42/best.pt",
+    "sha256": "974b2904ac9848111a5b6973474516c4846bb8d00fce86a6c7a2dfbb707372ad",
+    "meta": {
+      "run_name": "bce_full_seed42",
+      "seed": 42,
+      "git": {
+        "commit": "bdf3fa7410c2b4fdc349c1b32489132d70575c6b",
+        "branch": "term-project",
+        "dirty": true
+      },
+      "split": "train strat_fold 1-8, select on fold 9, fold 10 untouched",
+      "selection_metric": "val_macro_auroc",
+      "results_dir": "results_term/train/bce_full_seed42",
+      "epoch": 21,
+      "val_macro_auroc": 0.926521524326982,
+      "val_macro_f1": 0.7255441607148094,
+      "val_loss": 0.5370451708103792,
+      "contaminated": false
+    }
+  },
+  "aggregation": {
+    "rule": "record probability = mean of the record's window probabilities; record logit = mean of window logits (saved for calibration). Metrics are computed on record probabilities.",
+    "window_size": 1000,
+    "stride": 500,
+    "n_windows": 2146,
+    "windows_per_record_histogram": {
+      "1": 2146
+    },
+    "windows_per_record_min": 1,
+    "windows_per_record_max": 1,
+    "windows_per_record_mean": 1.0
+  },
+  "metrics": {
+    "n_samples": 2146,
+    "macro_auroc": 0.9265198624911821,
+    "macro_f1": 0.7255441607148094,
+    "macro_precision": 0.6365695726114201,
+    "macro_recall": 0.8499157380899195,
+    "subset_accuracy": 0.5060577819198508,
+    "per_class": {
+      "NORM": {
+        "auroc": 0.9463366171240675,
+        "f1": 0.8551925889809849,
+        "precision": 0.8001824817518248,
+        "recall": 0.9183246073298429,
+        "support": 955,
+        "threshold": 0.5
+      },
+      "MI": {
+        "auroc": 0.9215661177989946,
+        "f1": 0.7106676899462778,
+        "precision": 0.6068152031454783,
+        "recall": 0.8574074074074074,
+        "support": 540,
+        "threshold": 0.5
+      },
+      "STTC": {
+        "auroc": 0.9278547215042889,
+        "f1": 0.7466216216216216,
+        "precision": 0.6737804878048781,
+        "recall": 0.8371212121212122,
+        "support": 528,
+        "threshold": 0.5
+      },
+      "CD": {
+        "auroc": 0.9277034426640726,
+        "f1": 0.72264631043257,
+        "precision": 0.6228070175438597,
+        "recall": 0.8606060606060606,
+        "support": 495,
+        "threshold": 0.5
+      },
+      "HYP": {
+        "auroc": 0.9091384133644874,
+        "f1": 0.5925925925925926,
+        "precision": 0.4792626728110599,
+        "recall": 0.7761194029850746,
+        "support": 268,
+        "threshold": 0.5
+      }
+    }
+  },
+  "provenance": {
+    "created": "2026-12-26T20:47:21",
+    "command": "python /home/vivaswan/DL/nag_proj/scripts/evaluate_classifier.py --checkpoint checkpoints/term/bce_full_seed42/best.pt --seed 42",
+    "args": {
+      "checkpoint": "checkpoints/term/bce_full_seed42/best.pt",
+      "fold": 9,
+      "run_name": null,
+      "threshold": 0.5,
+      "batch_size": 256,
+      "seed": 42,
+      "allow_legacy": false,
+      "out_dir": "results_term/eval",
+      "max_records": null
+    },
+    "git": {
+      "commit": "bdf3fa7410c2b4fdc349c1b32489132d70575c6b",
+      "branch": "term-project",
+      "dirty": true
+    },
+    "device": "cuda",
+    "config_1d": {
+      "ATTRIBUTION_SIGNIFICANCE_PERCENTILE": 75.0,
+      "AUG_AMPLITUDE_SCALE_P": 0.5,
+      "AUG_AMPLITUDE_SCALE_RANGE": [
+        0.9,
+        1.1
+      ],
+      "AUG_BASELINE_WANDER_MAX_AMP": 0.05,
+      "AUG_BASELINE_WANDER_P": 0.3,
+      "AUG_GAUSSIAN_NOISE_P": 0.5,
+      "AUG_GAUSSIAN_NOISE_STD": 0.01,
+      "AUG_TIME_SHIFT_MAX": 50,
+      "AUG_TIME_SHIFT_P": 0.3,
+      "BATCH_SIZE": 32,
+      "CASE_INDEX_CHECKPOINT_INTERVAL": 500,
+      "CASE_TOP_K": 5,
+      "CHECKPOINT_DIR": "checkpoints",
+      "CLASS_NAMES": [
+        "NORM",
+        "MI",
+        "STTC",
+        "CD",
+        "HYP"
+      ],
+      "DATA_ROOT": "data/raw/ptb-xl/ptb-xl-a-large-publicly-available-electrocardiography-dataset-1.0.3",
+      "DROPOUT": 0.1,
+      "EARLY_STOPPING_PATIENCE": 10,
+      "EMBEDDING_DIM": 384,
+      "EMBEDDING_MODEL": "sentence-transformers/all-MiniLM-L6-v2",
+      "EMBED_DIM": 256,
+      "EPOCHS": 50,
+      "EXPLAIN_RECORD_INDICES": [
+        1000,
+        5020,
+        8918
+      ],
+      "IG_STEPS": 50,
+      "INDEX_DIR": "data/indices",
+      "IN_CHANNELS": 12,
+      "LABEL_DECODER": {
+        "0": "NORM",
+        "1": "MI",
+        "2": "STTC",
+        "3": "CD",
+        "4": "HYP"
+      },
+      "LABEL_ENCODER": {
+        "NORM": 0,
+        "MI": 1,
+        "STTC": 2,
+        "CD": 3,
+        "HYP": 4
+      },
+      "LEAD_NAMES": [
+        "I",
+        "II",
+        "III",
+        "aVR",
+        "aVL",
+        "aVF",
+        "V1",
+        "V2",
+        "V3",
+        "V4",
+        "V5",
+        "V6"
+      ],
+      "LEARNING_RATE": 0.001,
+      "LEGACY_CHECKPOINT_PATH": "checkpoints/best_model.pt",
+      "LEGACY_CHECKPOINT_SHA256": "97140dd29b32996b4259d474a50891e572e56ff40bc22c8243208d13056022bb",
+      "LLM_MAX_EVIDENCE_ITEMS": 10,
+      "LLM_MAX_TOKENS": 1000,
+      "LLM_MODEL": "claude-sonnet-4-6",
+      "LLM_PROVIDER": "anthropic",
+      "LLM_SYSTEM_PROMPT_PATH": "src_ecg_1d/generation/prompts/system_prompt.txt",
+      "LLM_TEMPERATURE": 0.3,
+      "MODEL_CHECKPOINT": "checkpoints/best_model.pt",
+      "NUM_CLASSES": 5,
+      "NUM_WORKERS": 2,
+      "PREDICTION_THRESHOLD": 0.5,
+      "RANDOM_SEED": 42,
+      "RESULTS_DIR": "results_1d",
+      "SAMPLING_RATE": 100,
+      "SEMANTIC_SIMILARITY_FAIL_THRESHOLD": 0.3,
+      "SEMANTIC_SIMILARITY_WARN_THRESHOLD": 0.5,
+      "STRIDE": 500,
+      "TERM_CHECKPOINT_DIR": "checkpoints/term",
+      "TEXTBOOK_PASSAGES_PATH": "src_ecg_1d/retrieval/knowledge_base/ecg_passages.json",
+      "TEXTBOOK_TOP_K": 5,
+      "TRANSFORMER_DEPTH": 2,
+      "TRANSFORMER_HEADS": 4,
+      "VERIFICATION_OUTPUT_DIR": "results_1d/verification",
+      "WEIGHT_DECAY": 0.01,
+      "WINDOW_SIZE": 1000
+    }
+  },
+  "outputs": {
+    "npz": "results_term/eval/bce_full_seed42_fold9.npz"
+  }
+}

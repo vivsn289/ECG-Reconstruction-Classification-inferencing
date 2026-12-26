@@ -16,10 +16,11 @@ if REPO_ROOT not in sys.path:
 # config paths (DATA_ROOT, CHECKPOINT_DIR) are relative to the repo root
 os.chdir(REPO_ROOT)
 
-from configs.config_1d import DATA_ROOT, NUM_CLASSES, SAMPLING_RATE  # noqa: E402
+from configs.config_1d import DATA_ROOT, MODEL_CHECKPOINT, NUM_CLASSES, SAMPLING_RATE  # noqa: E402
 from src_ecg_1d.models.ecg_model import ECGClassifier1D  # noqa: E402
 from src_ecg_1d.utils.checkpoints import load_model_checkpoint  # noqa: E402
 
+# Legacy file: only used to check it still fits the architecture and is guarded.
 CHECKPOINT_PATH = os.path.join("checkpoints", "best_model.pt")
 HAVE_PTBXL = os.path.exists(os.path.join(DATA_ROOT, "ptbxl_database.csv"))
 
@@ -35,14 +36,14 @@ def device():
 
 @pytest.fixture(scope="session")
 def model(device):
-    """Classifier in eval mode. Loads checkpoints/best_model.pt if present
-    (read-only), otherwise a seeded random init: the smoke tests check
-    shapes and plumbing, not accuracy."""
+    """Classifier in eval mode. Loads the default MODEL_CHECKPOINT
+    (checkpoints/term/bce_full_seed42/best.pt) if present, otherwise a
+    seeded random init: the smoke tests check shapes and plumbing, not
+    accuracy."""
     torch.manual_seed(0)
     m = ECGClassifier1D(num_classes=NUM_CLASSES)
-    if os.path.exists(CHECKPOINT_PATH):
-        # legacy (contaminated) checkpoint is fine for plumbing tests only
-        load_model_checkpoint(m, CHECKPOINT_PATH, device, allow_contaminated=True)
+    if os.path.exists(MODEL_CHECKPOINT):
+        load_model_checkpoint(m, MODEL_CHECKPOINT, device)
     return m.to(device).eval()
 
 

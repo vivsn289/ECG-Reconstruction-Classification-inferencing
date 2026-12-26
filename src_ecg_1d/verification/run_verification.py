@@ -11,11 +11,15 @@
 #   6. Save the full trace to results_1d/verification/pipeline_record_<idx>.json
 #
 # Usage (from repository root):
-#   python -m src_ecg_1d.verification.run_verification
+#   python -m src_ecg_1d.verification.run_verification [--allow-legacy]
+#
+# Its verification metrics are reported, so it refuses the contaminated
+# legacy checkpoint unless --allow-legacy is passed.
 #
 # Requires ANTHROPIC_API_KEY (or OPENAI_API_KEY, with LLM_PROVIDER="openai"
 # in configs/config_1d.py) set in the environment.
 
+import argparse
 import dataclasses
 import json
 import os
@@ -157,11 +161,15 @@ def run_pipeline(model, loader, records, retriever, generator, verifier, record_
     print(f"\n[SAVED] {out_path}")
 
 
-def main() -> None:
+def main(argv=None) -> None:
+    p = argparse.ArgumentParser(description="End-to-end RAG + verification on EXPLAIN_RECORD_INDICES.")
+    p.add_argument("--allow-legacy", action="store_true",
+                   help="permit the contaminated legacy checkpoint (debugging only; never report)")
+    args = p.parse_args(argv)
     print(f"[INFO] Device: {DEVICE}")
 
     model = ECGClassifier1D(num_classes=NUM_CLASSES).to(DEVICE)
-    load_model_checkpoint(model, CHECKPOINT_PATH, DEVICE)  # warns loudly on the legacy checkpoint
+    load_model_checkpoint(model, CHECKPOINT_PATH, DEVICE, refuse_contaminated=not args.allow_legacy)
     model.eval()
 
     loader = PTBXLECGLoader(DATA_ROOT, sampling_rate=SAMPLING_RATE)
