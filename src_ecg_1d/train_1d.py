@@ -9,11 +9,15 @@
 #   python -m src_ecg_1d.train_1d --run-name <name> --seed 42
 #
 # Outputs (never touches checkpoints/best_model.pt):
-#   checkpoints/term/<run_name>/best.pt   best val macro-F1 so far
+#   checkpoints/term/<run_name>/best.pt   best val macro-AUROC so far
 #   checkpoints/term/<run_name>/last.pt   most recent epoch
 #   results_term/train/<run_name>/run_config.json  args + config + git commit
-#   results_term/train/<run_name>/metrics.csv      one row per epoch
+#   results_term/train/<run_name>/metrics.csv      one row per epoch (loss, macro +
+#                                                   per-class AUROC and F1@0.5)
 #   results_term/train/<run_name>/summary.json     best epoch + metrics
+#
+# Model selection and early stopping use val (fold 9) macro-AUROC, which does
+# not depend on a decision threshold; macro-F1 at 0.5 is logged alongside.
 
 import argparse
 import datetime
@@ -29,11 +33,11 @@ from torch.utils.data import DataLoader
 
 from configs.config_1d import (
     DATA_ROOT,
-    CHECKPOINT_DIR,
     SAMPLING_RATE,
     WINDOW_SIZE,
     STRIDE,
     LABEL_ENCODER,
+    CLASS_NAMES,
     NUM_CLASSES,
     IN_CHANNELS,
     EMBED_DIM,
@@ -129,6 +133,10 @@ def compute_pos_weights(dataset, num_classes: int, device):
 
 
 RESULTS_TERM_DIR = os.path.join("results_term", "train")
+
+# Threshold-free, so the chosen epoch does not depend on the 0.5 cut-off
+# that Prompt 2 later replaces with tuned per-class thresholds.
+SELECTION_METRIC = "val_macro_auroc"
 
 
 def parse_args(argv=None):
@@ -271,21 +279,21 @@ def main(argv=None):
         "n_val_windows": len(val_dataset),
         "pos_weights": pos_weights.tolist(),
         "device": str(DEVICE),
-        "selection_metric": "val_macro_f1",
+        "selection_metric": SELECTION_METRIC,
     })
     ckpt_meta_base = {
         "run_name": run_name,
         "seed": args.seed,
         "git": git_info(),
         "split": run_config["split"],
-        "selection_metric": "val_macro_f1",
+        "selection_metric": SELECTION_METRIC,
         "results_dir": out_dir,
     }
 
     # ------------------------------------------------------------------
     # Training loop
     # ------------------------------------------------------------------
-    best_f1, best_epoch = -1.0, None
+    best_score, best_epoch, best_row = -1.0, None, None
     epochs_without_improvement = 0
     history = []
     csv_path = os.path.join(out_dir, "metrics.csv")
@@ -308,7 +316,10 @@ def main(argv=None):
             "train_accuracy": train_metrics["accuracy"],
             "val_loss": val_metrics["loss"],
             "val_accuracy": val_metrics["accuracy"],
+            "val_macro_auroc": val_metrics["macro_auroc"],
             "val_macro_f1": val_metrics["macro_f1"],
+            **{f"val_auroc_{c}": v for c, v in zip(CLASS_NAMES, val_metrics["auroc_per_class"])},
+            **{f"val_f1_{c}": v for c, v in zip(CLASS_NAMES, val_metrics["f1_per_class"])},
             "train_seconds": round(t_train, 1),
             "epoch_seconds": round(t_total, 1),
             "peak_gpu_mem_mb": round(torch.cuda.max_memory_allocated() / 2**20) if DEVICE.type == "cuda" else None,
@@ -318,29 +329,34 @@ def main(argv=None):
 
         print(f"  Train  | Loss: {row['train_loss']:.4f}  Acc: {row['train_accuracy']:.4f}")
         print(f"  Val    | Loss: {row['val_loss']:.4f}  Acc: {row['val_accuracy']:.4f}"
-              f"  Macro-F1: {row['val_macro_f1']:.4f}  | {t_total:.0f}s")
+              f"  Macro-AUROC: {row['val_macro_auroc']:.4f}  Macro-F1@0.5: {row['val_macro_f1']:.4f}  | {t_total:.0f}s")
 
-        meta = dict(ckpt_meta_base, epoch=epoch, val_macro_f1=row["val_macro_f1"], val_loss=row["val_loss"])
+        meta = dict(ckpt_meta_base, epoch=epoch, val_macro_auroc=row["val_macro_auroc"],
+                    val_macro_f1=row["val_macro_f1"], val_loss=row["val_loss"])
         save_model_checkpoint(last_path, model.state_dict(), meta)
 
-        if row["val_macro_f1"] > best_f1:
-            best_f1, best_epoch = row["val_macro_f1"], epoch
+        if row[SELECTION_METRIC] > best_score:
+            best_score, best_epoch, best_row = row[SELECTION_METRIC], epoch, row
             epochs_without_improvement = 0
             save_model_checkpoint(best_path, model.state_dict(), meta)
-            print(f"  [Saved] New best model -> {best_path} (Macro-F1 = {best_f1:.4f})")
+            print(f"  [Saved] New best model -> {best_path} (Macro-AUROC = {best_score:.4f})")
         else:
             epochs_without_improvement += 1
             if epochs_without_improvement >= args.patience:
-                print(f"\n[EARLY STOPPING] Val Macro-F1 has not improved for "
+                print(f"\n[EARLY STOPPING] Val Macro-AUROC has not improved for "
                       f"{args.patience} epochs. Stopping at epoch {epoch}.")
                 break
 
-    summary = {"run_name": run_name, "best_epoch": best_epoch, "best_val_macro_f1": best_f1,
+    summary = {"run_name": run_name, "seed": args.seed, "selection_metric": SELECTION_METRIC,
+               "best_epoch": best_epoch, "best_val_macro_auroc": best_score,
+               "val_macro_f1_at_best_epoch": best_row["val_macro_f1"],
+               "best_epoch_metrics": best_row,
                "epochs_run": len(history), "best_checkpoint": best_path}
     with open(os.path.join(out_dir, "summary.json"), "w") as f:
         json.dump(summary, f, indent=2)
 
-    print(f"\n[Done] Best validation Macro-F1: {best_f1:.4f} (epoch {best_epoch})")
+    print(f"\n[Done] Best validation Macro-AUROC: {best_score:.4f} (epoch {best_epoch}); "
+          f"Macro-F1@0.5 at that epoch: {best_row['val_macro_f1']:.4f}")
     print(f"[Done] Best checkpoint: {best_path}")
     print(f"[Done] Metrics: {csv_path}")
 

@@ -1,103 +1,140 @@
 # src_ecg_1d/training/metrics.py
 #
-# Evaluation metrics for multi-label ECG classification.
+# Evaluation metrics for multi-label ECG classification (PTB-XL superclasses).
 #
-# PTB-XL is multi-label: ~20% of records carry more than one superclass
-# diagnosis simultaneously. All metrics here operate on binary prediction
-# and target matrices of shape (N, num_classes), where each column is an
-# independent binary classification problem for one superclass.
+# PTB-XL is multi-label: a record can carry several superclasses at once, so
+# every metric treats each class column as its own binary problem and then
+# macro-averages (unweighted mean over classes, so rare HYP counts as much
+# as common NORM).
 #
-# Why Macro-F1 is the primary metric:
-#   PTB-XL is class-imbalanced (NORM is the largest class at ~28%).
-#   Macro-F1 averages F1 equally across classes, so rare classes matter
-#   as much as common ones. Subset accuracy (all classes correct for a
-#   sample) is reported as a secondary, stricter metric.
+# Inputs are numpy arrays (torch tensors are converted):
+#   y_true: (N, C) multi-hot {0, 1}
+#   y_prob: (N, C) probabilities in [0, 1] (sigmoid of the logits)
+#
+# Two families:
+#   * Threshold-free: AUROC. Uses only the ranking of y_prob within a class:
+#     the probability that a random positive scores above a random negative.
+#     Selection, early stopping and seed comparison use macro-AUROC.
+#   * Threshold-dependent: precision / recall / F1 after binarising
+#     y_prob >= threshold (one threshold per class, or one shared scalar).
+#     Undefined ratios (e.g. precision with no predicted positives) are 0,
+#     the sklearn zero_division=0 convention.
 
-import torch
+import warnings
+
+import numpy as np
+from sklearn.metrics import precision_recall_fscore_support, roc_auc_score
 
 
-def accuracy(preds: torch.Tensor, targets: torch.Tensor) -> float:
-    """Subset accuracy: fraction of samples where every class matches exactly.
+def _np(a) -> np.ndarray:
+    if hasattr(a, "detach"):
+        a = a.detach().cpu().numpy()
+    return np.asarray(a)
 
-    This is a strict metric for multi-label predictions — a single wrong
-    class anywhere in the (num_classes,) row counts as a miss. See
-    macro_f1 for the primary metric used in this pipeline.
 
-    Args:
-        preds:   binary predictions, shape (N, num_classes)
-        targets: binary ground truth, shape (N, num_classes)
+def _check(y_true, y_score):
+    y_true, y_score = _np(y_true), _np(y_score)
+    if y_true.ndim != 2 or y_true.shape != y_score.shape:
+        raise ValueError(f"expected matching (N, C) arrays, got {y_true.shape} and {y_score.shape}")
+    return y_true.astype(int), y_score.astype(np.float64)
 
-    Returns:
-        fraction of exactly-matching samples in [0, 1]
+
+# ----------------------------------------------------------------------
+# Threshold-free
+# ----------------------------------------------------------------------
+
+def per_class_auroc(y_true, y_prob) -> np.ndarray:
+    """ROC AUC per class (sklearn roc_auc_score on each column).
+
+    A class whose column has only positives or only negatives has no defined
+    AUROC; it gets NaN and a warning (never silently 0.5).
     """
-    return (preds == targets).all(dim=1).float().mean().item()
+    y_true, y_prob = _check(y_true, y_prob)
+    out = np.full(y_true.shape[1], np.nan)
+    for c in range(y_true.shape[1]):
+        if np.unique(y_true[:, c]).size < 2:
+            warnings.warn(f"class {c}: only one label value present, AUROC undefined (NaN)")
+            continue
+        out[c] = roc_auc_score(y_true[:, c], y_prob[:, c])
+    return out
 
 
-def per_class_recall(preds: torch.Tensor, targets: torch.Tensor, num_classes: int) -> list:
-    """Recall (sensitivity) per class.
+def macro_auroc(y_true, y_prob) -> float:
+    """Unweighted mean of per-class AUROC over classes where it is defined.
 
-    Recall for class c = TP_c / (TP_c + FN_c)
-
-    Args:
-        preds:       binary predictions, shape (N, num_classes)
-        targets:     binary ground truth, shape (N, num_classes)
-        num_classes: total number of classes
-
-    Returns:
-        list of floats, one recall value per class
+    Equals sklearn roc_auc_score(y_true, y_prob, average="macro") whenever
+    every class has both labels present.
     """
-    recalls = []
-
-    for cls in range(num_classes):
-        p, t = preds[:, cls], targets[:, cls]
-        tp = ((p == 1) & (t == 1)).sum().item()
-        fn = ((p == 0) & (t == 1)).sum().item()
-        recall = tp / (tp + fn + 1e-8)
-        recalls.append(recall)
-
-    return recalls
+    return float(np.nanmean(per_class_auroc(y_true, y_prob)))
 
 
-def per_class_f1(preds: torch.Tensor, targets: torch.Tensor, num_classes: int) -> list:
-    """F1 score per class.
+# ----------------------------------------------------------------------
+# Threshold-dependent
+# ----------------------------------------------------------------------
 
-    Args:
-        preds:       binary predictions, shape (N, num_classes)
-        targets:     binary ground truth, shape (N, num_classes)
-        num_classes: total number of classes
+def binarize(y_prob, thresholds=0.5) -> np.ndarray:
+    """y_prob >= threshold, per class. `thresholds` is a scalar or a (C,) vector."""
+    y_prob = _np(y_prob)
+    t = np.broadcast_to(np.asarray(thresholds, dtype=np.float64), (y_prob.shape[1],))
+    return (y_prob >= t[None, :]).astype(int)
 
-    Returns:
-        list of floats, one F1 value per class
+
+def per_class_precision_recall_f1(y_true, y_prob, thresholds=0.5) -> dict:
+    """Per-class precision, recall, F1 and support at the given thresholds.
+
+    Returns {"precision": (C,), "recall": (C,), "f1": (C,), "support": (C,)}.
     """
-    f1s = []
-
-    for cls in range(num_classes):
-        p, t = preds[:, cls], targets[:, cls]
-        tp = ((p == 1) & (t == 1)).sum().item()
-        fp = ((p == 1) & (t == 0)).sum().item()
-        fn = ((p == 0) & (t == 1)).sum().item()
-
-        precision = tp / (tp + fp + 1e-8)
-        recall = tp / (tp + fn + 1e-8)
-        f1 = 2 * precision * recall / (precision + recall + 1e-8)
-        f1s.append(f1)
-
-    return f1s
+    y_true, y_prob = _check(y_true, y_prob)
+    y_pred = binarize(y_prob, thresholds)
+    p, r, f, s = precision_recall_fscore_support(
+        y_true, y_pred, average=None, zero_division=0,
+        labels=list(range(y_true.shape[1])),
+    )
+    return {"precision": p, "recall": r, "f1": f, "support": s}
 
 
-def macro_f1(preds: torch.Tensor, targets: torch.Tensor, num_classes: int) -> float:
-    """Macro-averaged F1 score.
+def per_class_f1(y_true, y_prob, thresholds=0.5) -> np.ndarray:
+    return per_class_precision_recall_f1(y_true, y_prob, thresholds)["f1"]
 
-    Computes F1 for each class independently, then averages uniformly.
-    This treats all classes equally regardless of frequency.
 
-    Args:
-        preds:       binary predictions, shape (N, num_classes)
-        targets:     binary ground truth, shape (N, num_classes)
-        num_classes: total number of classes
+def macro_f1(y_true, y_prob, thresholds=0.5) -> float:
+    """Unweighted mean of per-class F1 at the given thresholds."""
+    return float(per_class_f1(y_true, y_prob, thresholds).mean())
 
-    Returns:
-        scalar float in [0, 1]
-    """
-    f1s = per_class_f1(preds, targets, num_classes)
-    return sum(f1s) / num_classes
+
+def subset_accuracy(y_true, y_prob, thresholds=0.5) -> float:
+    """Fraction of samples whose whole label vector is predicted exactly (strict)."""
+    y_true, y_prob = _check(y_true, y_prob)
+    return float((binarize(y_prob, thresholds) == y_true).all(axis=1).mean())
+
+
+# ----------------------------------------------------------------------
+# Everything at once (for JSON / CSV)
+# ----------------------------------------------------------------------
+
+def classification_metrics(y_true, y_prob, class_names, thresholds=0.5) -> dict:
+    """All metrics above, JSON-ready, with per-class entries keyed by name."""
+    y_true, y_prob = _check(y_true, y_prob)
+    auroc = per_class_auroc(y_true, y_prob)
+    prf = per_class_precision_recall_f1(y_true, y_prob, thresholds)
+    t = np.broadcast_to(np.asarray(thresholds, dtype=np.float64), (y_true.shape[1],))
+    per_class = {
+        name: {
+            "auroc": None if np.isnan(auroc[c]) else float(auroc[c]),
+            "f1": float(prf["f1"][c]),
+            "precision": float(prf["precision"][c]),
+            "recall": float(prf["recall"][c]),
+            "support": int(prf["support"][c]),
+            "threshold": float(t[c]),
+        }
+        for c, name in enumerate(class_names)
+    }
+    return {
+        "n_samples": int(y_true.shape[0]),
+        "macro_auroc": float(np.nanmean(auroc)),
+        "macro_f1": float(prf["f1"].mean()),
+        "macro_precision": float(prf["precision"].mean()),
+        "macro_recall": float(prf["recall"].mean()),
+        "subset_accuracy": subset_accuracy(y_true, y_prob, thresholds),
+        "per_class": per_class,
+    }

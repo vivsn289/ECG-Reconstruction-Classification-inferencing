@@ -105,7 +105,7 @@ RANDOM_SEED = 42
 # Multi-label prediction threshold: sigmoid(logit) above this counts as positive
 PREDICTION_THRESHOLD = 0.5
 
-# Stop training if validation Macro-F1 hasn't improved for this many epochs
+# Stop training if validation macro-AUROC hasn't improved for this many epochs
 EARLY_STOPPING_PATIENCE = 10
 
 # ------------------------------------------------------------------

@@ -1,13 +1,14 @@
 # src_ecg_1d/training/trainer_1d.py
 
+import numpy as np
 import torch
 from tqdm import tqdm
 
 from configs.config_1d import PREDICTION_THRESHOLD
 from src_ecg_1d.training.metrics import (
-    accuracy,
-    macro_f1,
-    per_class_recall,
+    per_class_auroc,
+    per_class_precision_recall_f1,
+    subset_accuracy,
 )
 
 
@@ -76,38 +77,43 @@ class Trainer1D:
 
     @torch.no_grad()
     def validate(self, loader):
+        """Window-level validation: loss, AUROC (threshold-free) and F1 at
+        PREDICTION_THRESHOLD. PTB-XL records are 10 s = one 1000-sample
+        window, so window level == record level here."""
         self.model.eval()
 
         total_loss = 0.0
         total_samples = 0
 
-        all_preds = []
+        all_probs = []
         all_targets = []
 
         for x, y in tqdm(loader, desc="Val", leave=False):
             x = x.to(self.device, non_blocking=True)
             y = y.to(self.device, non_blocking=True)
 
-            logits = self.model(x)
+            logits = self.model(x).float()
             loss = self.criterion(logits, y)
 
             batch_size = x.size(0)
             total_loss += loss.item() * batch_size
             total_samples += batch_size
 
-            preds = (torch.sigmoid(logits) > PREDICTION_THRESHOLD).float()
-
-            all_preds.append(preds.cpu())
+            all_probs.append(torch.sigmoid(logits).cpu())
             all_targets.append(y.cpu())
 
-        all_preds = torch.cat(all_preds)
-        all_targets = torch.cat(all_targets)
+        probs = torch.cat(all_probs).numpy()
+        targets = torch.cat(all_targets).numpy()
+
+        auroc = per_class_auroc(targets, probs)
+        prf = per_class_precision_recall_f1(targets, probs, PREDICTION_THRESHOLD)
 
         return {
             "loss": total_loss / total_samples,
-            "accuracy": accuracy(all_preds, all_targets),
-            "macro_f1": macro_f1(all_preds, all_targets, self.num_classes),
-            "recall_per_class": per_class_recall(
-                all_preds, all_targets, self.num_classes
-            ),
+            "accuracy": subset_accuracy(targets, probs, PREDICTION_THRESHOLD),
+            "macro_auroc": float(np.nanmean(auroc)),
+            "macro_f1": float(prf["f1"].mean()),
+            "auroc_per_class": auroc.tolist(),
+            "f1_per_class": prf["f1"].tolist(),
+            "recall_per_class": prf["recall"].tolist(),
         }
