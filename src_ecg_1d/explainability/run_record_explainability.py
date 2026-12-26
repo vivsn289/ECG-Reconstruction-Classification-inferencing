@@ -34,65 +34,29 @@ from configs.config_1d import (
     SAMPLING_RATE,
     PREDICTION_THRESHOLD,
 )
+from configs.config_1d import MODEL_CHECKPOINT
+from src_ecg_1d.utils.checkpoints import load_model_checkpoint
 from src_ecg_1d.models.ecg_model import ECGClassifier1D
 from src_ecg_1d.data.loaders import PTBXLECGLoader
 from src_ecg_1d.data.windowing import sliding_window
+from src_ecg_1d.explainability.integrated_gradients import integrated_gradients
 
-CHECKPOINT_PATH = os.path.join(CHECKPOINT_DIR, "best_model.pt")
+CHECKPOINT_PATH = MODEL_CHECKPOINT   # override with env ECG_CHECKPOINT=...
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 
-def integrated_gradients(model, x, baseline, target_class, steps=50):
-    """Compute Integrated Gradients attributions.
+def ig_lead_mean_abs(model, x, baseline, target_class, steps=50):
+    """|IG| averaged over the 12 leads, for full-signal overlay plots.
 
-    Approximates the path integral from baseline to input by interpolating
-    between them in `steps` steps, accumulating gradients at each step.
-
-    Args:
-        model: the ECGClassifier1D model in eval mode
-        x: input tensor, shape (1, channels, time)
-        baseline: baseline tensor, same shape as x.
-            Conventionally: zeros or per-channel mean.
-        target_class: integer class index to explain
-        steps: number of interpolation steps (more → smoother, slower)
+    Thin wrapper around the shared midpoint-rule implementation in
+    src_ecg_1d.explainability.integrated_gradients (do not re-implement IG
+    here; an older local copy had a wrong Riemann sum).
 
     Returns:
-        ig_1d: 1D numpy array of shape (time,) — mean absolute attribution
-               across channels, used for full-signal overlay visualization.
-
-    Notes:
-        - We skip α=0 (baseline) since its gradient contributes trivially.
-        - We average across all steps (Riemann approximation of the integral).
-        - The raw IG tensor has shape (1, channels, time); we take the
-          absolute value and average across channels to produce ig_1d.
+        ig_1d: numpy array of shape (time,).
     """
-    assert x.shape == baseline.shape
-
-    total_grad = torch.zeros_like(x)
-
-    # Interpolation steps from just above baseline (α=1/steps) to input (α=1)
-    for alpha in np.linspace(0, 1, steps, endpoint=False)[1:]:
-        x_step = baseline + alpha * (x - baseline)
-        x_step = x_step.clone().detach().requires_grad_(True)
-
-        logits, _ = model(x_step, return_attention=True)
-        target_logit = logits[0, target_class]
-
-        model.zero_grad()
-        target_logit.backward()
-        total_grad += x_step.grad.detach()
-
-    avg_grad = total_grad / steps
-
-    # IG formula: (input - baseline) * average_gradient
-    # Shape: (1, channels, time)
-    ig = (x - baseline) * avg_grad
-
-    # Collapse to 1D by taking mean absolute value across channels
-    # Shape: (time,)
-    ig_1d = ig.abs()[0].mean(dim=0)
-
-    return ig_1d.cpu().numpy()
+    ig = integrated_gradients(model, x, target_class, baseline, steps=steps)  # (C, T)
+    return ig.abs().mean(dim=0).cpu().numpy()
 
 
 def explain_record(model, loader, records, record_idx):
@@ -138,7 +102,7 @@ def explain_record(model, loader, records, record_idx):
         baseline_np = np.repeat(channel_means, WINDOW_SIZE, axis=1)    # (12, WINDOW_SIZE)
         baseline = torch.tensor(baseline_np, dtype=torch.float32).unsqueeze(0).to(DEVICE)
 
-        ig_1d = integrated_gradients(
+        ig_1d = ig_lead_mean_abs(
             model=model,
             x=x,
             baseline=baseline,
@@ -192,7 +156,7 @@ def main():
     print(f"[INFO] Device: {DEVICE}")
 
     model = ECGClassifier1D(num_classes=NUM_CLASSES).to(DEVICE)
-    model.load_state_dict(torch.load(CHECKPOINT_PATH, map_location=DEVICE))
+    load_model_checkpoint(model, CHECKPOINT_PATH, DEVICE)  # warns loudly on the legacy checkpoint
     model.eval()
 
     loader = PTBXLECGLoader(DATA_ROOT, sampling_rate=SAMPLING_RATE)

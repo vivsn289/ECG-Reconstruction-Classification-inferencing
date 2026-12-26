@@ -30,20 +30,32 @@ is `docs/TERM_PROJECT_PLAN.md`; read it before starting a task.
 
 ## Known caveats (as of 2026-12-26)
 
-- `checkpoints/best_model.pt` comes from the old 50-epoch **CrossEntropy**
-  run (Jan 2026; log is the root `training_metrics.csv`, best val macro-F1
-  0.688 at epoch 48). That run used `random_split` over *windows* of all
-  records, not `strat_fold`, so it has very likely trained on fold-9/10
-  records. Do not report fold-9/10 numbers from it; it is fine for smoke
-  tests only. It was also trained with softmax/CE, so sigmoid outputs from
-  it are not meaningful per-class probabilities.
-- `src_ecg_1d/train_1d.py` currently saves to `checkpoints/best_model.pt`.
-  Redirect it to `checkpoints/term/` before any new training run (rule 4).
+- `checkpoints/best_model.pt` is the LEGACY, CONTAMINATED model: the old
+  50-epoch CrossEntropy run (Jan 2026; log is the root `training_metrics.csv`)
+  trained with `random_split` over *windows* of all records, so it has seen
+  folds 9/10. Never report a number from it. It is identified by SHA-256 in
+  `configs/config_1d.py`; `src_ecg_1d/utils/checkpoints.load_model_checkpoint`
+  prints a loud banner when it (or a renamed copy) is loaded, and
+  `save_model_checkpoint` refuses to overwrite it. Always load and save
+  models through those two functions.
+- Scripts pick their model from `configs.config_1d.MODEL_CHECKPOINT`, which
+  defaults to the legacy file; point them at a new run with
+  `ECG_CHECKPOINT=checkpoints/term/<run>/best.pt`.
+- `train_1d.py` writes `checkpoints/term/<run_name>/{best,last}.pt` and
+  `results_term/train/<run_name>/`. It still selects on val macro-F1 at a
+  0.5 threshold (to be switched to macro-AUROC in Prompt 1).
+- Integrated Gradients (`explainability/integrated_gradients.py`) uses the
+  midpoint rule, batched, with TF32 disabled. With ReLU + LayerNorm the
+  integrand is very rough near the baseline, so completeness needs many
+  steps (legacy model: 29% mean gap at 50 steps, ~1-4% at 256-512). Choose
+  IG_STEPS by measuring `completeness_gap()` on fold 9, don't assume it.
 - `estimate_morphology_region()` in `contrastive/evidence.py` assumes 1-s
   beats starting at t=0; its P/QRS/ST/T labels are not physiological
   (fixed in Prompt 3 of the plan).
-- Some modules in `scripts/` run their work at import time and overwrite
-  tracked PNGs in `visuals/`. Run them only on purpose (`python -m scripts.X`).
+- WSL's wall clock jumps (even backwards); time things with
+  `time.perf_counter()`, never `time.time()`.
+- `scripts/fix_train_val_split.py` belongs to the legacy image pipeline and
+  fails on import (no `data/processed/images/`).
 
 ## Environment and commands
 
@@ -52,5 +64,8 @@ is `docs/TERM_PROJECT_PLAN.md`; read it before starting a task.
 - PTB-XL v1.0.3 lives at `data/raw/ptb-xl/ptb-xl-a-large-publicly-available-electrocardiography-dataset-1.0.3/`
   (`configs/config_1d.DATA_ROOT`, relative to the repo root; run everything
   from the repo root as `python -m package.module`).
-- Smoke tests (~5 s, CPU): `python -m pytest`
+- Tests (~10 s, CPU): `python -m pytest`
+- Training cost on the RTX 4050 (batch 32, 2 workers, measured): ~95 s to
+  load the dataset into RAM (~2.5 GB peak), ~10 s per epoch, 118 MB GPU.
+  Re-measure with `python -m scripts.benchmark_training`.
 - Config: `configs/config_1d.py` is the single source of hyperparameters.

@@ -1,0 +1,95 @@
+{
+  "n_train_records": 17084,
+  "n_val_records": 2146,
+  "windows_per_record": 1.0,
+  "load_seconds_per_record": 0.00551395240733109,
+  "est_dataset_build_minutes": 1.767221746549614,
+  "host_rss_mb_per_record": 0.0418046875,
+  "est_dataset_host_ram_gb": 0.7850626373291015,
+  "settings": [
+    {
+      "batch_size": 32,
+      "num_workers": 0,
+      "samples_per_s": 1163,
+      "est_train_epoch_s": 14.7,
+      "peak_gpu_mem_mb": 118
+    },
+    {
+      "batch_size": 32,
+      "num_workers": 2,
+      "samples_per_s": 1944,
+      "est_train_epoch_s": 8.8,
+      "peak_gpu_mem_mb": 118
+    },
+    {
+      "batch_size": 32,
+      "num_workers": 4,
+      "samples_per_s": 1976,
+      "est_train_epoch_s": 8.6,
+      "peak_gpu_mem_mb": 118
+    },
+    {
+      "batch_size": 64,
+      "num_workers": 0,
+      "samples_per_s": 2817,
+      "est_train_epoch_s": 6.1,
+      "peak_gpu_mem_mb": 193
+    },
+    {
+      "batch_size": 64,
+      "num_workers": 2,
+      "samples_per_s": 4088,
+      "est_train_epoch_s": 4.2,
+      "peak_gpu_mem_mb": 193
+    },
+    {
+      "batch_size": 64,
+      "num_workers": 4,
+      "samples_per_s": 4109,
+      "est_train_epoch_s": 4.2,
+      "peak_gpu_mem_mb": 193
+    },
+    {
+      "batch_size": 128,
+      "num_workers": 0,
+      "samples_per_s": 5151,
+      "est_train_epoch_s": 3.3,
+      "peak_gpu_mem_mb": 346
+    },
+    {
+      "batch_size": 128,
+      "num_workers": 2,
+      "samples_per_s": 6333,
+      "est_train_epoch_s": 2.7,
+      "peak_gpu_mem_mb": 344
+    },
+    {
+      "batch_size": 128,
+      "num_workers": 4,
+      "samples_per_s": 6362,
+      "est_train_epoch_s": 2.7,
+      "peak_gpu_mem_mb": 344
+    },
+    {
+      "batch_size": 256,
+      "num_workers": 0,
+      "samples_per_s": 6185,
+      "est_train_epoch_s": 2.8,
+      "peak_gpu_mem_mb": 634
+    },
+    {
+      "batch_size": 256,
+      "num_workers": 2,
+      "samples_per_s": 6195,
+      "est_train_epoch_s": 2.8,
+      "peak_gpu_mem_mb": 633
+    },
+    {
+      "batch_size": 256,
+      "num_workers": 4,
+      "samples_per_s": 6130,
+      "est_train_epoch_s": 2.8,
+      "peak_gpu_mem_mb": 633
+    }
+  ]
+}

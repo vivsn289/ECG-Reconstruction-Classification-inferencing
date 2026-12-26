@@ -5,18 +5,54 @@
 # Reference: Sundararajan et al. (2017) "Axiomatic Attribution for Deep Networks"
 #            https://arxiv.org/abs/1703.01365
 #
-# IG approximates the path integral of gradients from a baseline input
-# to the actual input. The resulting attribution tensor has the same
-# shape as the input and satisfies the Completeness axiom:
-#   sum(IG) = model(input) - model(baseline)
+# IG attributes f_c(x) − f_c(x') to input features by integrating the gradient
+# along the straight path from a baseline x' to the input x:
+#
+#   IG_i(x) = (x_i − x'_i) · ∫_0^1  ∂f_c(x' + α(x − x')) / ∂x_i  dα
+#
+# Exact IG satisfies Completeness:  Σ_i IG_i(x) = f_c(x) − f_c(x').
+# We approximate the integral with the MIDPOINT Riemann rule:
+#
+#   α_k = (k + 0.5) / steps,  k = 0 … steps−1,   integral ≈ (1/steps) Σ_k grad(α_k)
+#
+# so the completeness gap shrinks as `steps` grows; check it with
+# completeness_gap() rather than assuming it.
 #
 # For ECG:
 # - Input shape:    (1, channels, time) = (1, 12, 1000)
 # - Baseline shape: same as input
-# - Attribution:    same shape as input — one value per (lead, timestep)
+# - Attribution:    (channels, time) — one value per (lead, timestep)
+# - f_c is the raw LOGIT of class c (not the sigmoid probability).
 
-import numpy as np
+import contextlib
+
 import torch
+
+# Interpolation points evaluated per forward/backward pass. Each point is one
+# (12, 1000) input; 64 per chunk uses well under 1 GB on the 1-D model, so this
+# fits a 6 GB GPU with room to spare.
+DEFAULT_IG_BATCH_SIZE = 64
+
+
+@contextlib.contextmanager
+def _full_precision_fp32():
+    """Temporarily disable TF32 for cuDNN convolutions and CUDA matmuls.
+
+    PyTorch enables TF32 for convolutions by default on Ampere/Ada GPUs
+    (including the RTX 4050), which keeps only ~10 mantissa bits. That noise
+    measurably worsens IG completeness (8.5% -> 11.5% relative error at 64
+    steps on a PTB-XL record), so attribution runs in true fp32. The previous
+    flag values are restored on exit, so training code is unaffected.
+    """
+    old_cudnn = torch.backends.cudnn.allow_tf32
+    old_matmul = torch.backends.cuda.matmul.allow_tf32
+    torch.backends.cudnn.allow_tf32 = False
+    torch.backends.cuda.matmul.allow_tf32 = False
+    try:
+        yield
+    finally:
+        torch.backends.cudnn.allow_tf32 = old_cudnn
+        torch.backends.cuda.matmul.allow_tf32 = old_matmul
 
 
 def integrated_gradients(
@@ -25,58 +61,97 @@ def integrated_gradients(
     target_class: int,
     baseline: torch.Tensor = None,
     steps: int = 50,
+    batch_size: int = DEFAULT_IG_BATCH_SIZE,
 ) -> torch.Tensor:
-    """Compute Integrated Gradients attributions for a single input.
+    """Integrated Gradients for a single input, midpoint Riemann rule.
 
     Args:
-        model: PyTorch model in eval mode. Must return a (1, num_classes)
-               logit tensor when called with a (1, channels, time) input.
-        x: input tensor of shape (1, channels, time)
-        target_class: integer class index whose score is explained
-        baseline: baseline tensor, same shape as x.
-            Defaults to an all-zeros tensor if not provided.
-            Common choices: zeros, noise average, per-channel mean.
-        steps: number of Riemann approximation steps (more → more accurate)
-
-    Returns:
-        attributions: tensor of shape (channels, time).
-            Each value represents how much that (lead, timestep) contributed
-            to the model's output for target_class relative to the baseline.
+        model: PyTorch model. Put in eval mode here (dropout off, BatchNorm
+            uses running stats), which also makes batching the interpolation
+            points equivalent to evaluating them one at a time.
+            Must return (N, num_classes) logits for (N, channels, time) input.
+        x: input tensor of shape (1, channels, time).
+        target_class: class index whose logit is explained.
+        baseline: tensor with the same shape as x. Defaults to zeros.
+            Common choices: zeros, per-channel mean, blurred signal.
+        steps: number of interpolation points (midpoints of `steps` equal
+            sub-intervals of [0, 1]). Both endpoints are approached but the
+            rule is symmetric, unlike the left/right Riemann sums.
+        batch_size: interpolation points per forward/backward pass. Lower it
+            if the GPU runs out of memory; the result does not depend on it
+            (up to float rounding).
 
     Notes:
-        - We skip α=0 (baseline) since its gradient contributes trivially.
-        - Gradients are accumulated and averaged (Riemann approximation).
-        - The model must support gradient flow through its forward pass.
-          Ensure it is NOT called inside torch.no_grad() before this.
+        - TF32 is disabled while this runs (see _full_precision_fp32).
+        - How many steps are "enough" depends on the model: on the legacy
+          checkpoint the integrand is very rough for α ≈ 0.02-0.3 (inputs
+          close to the flat baseline), and 50 steps can leave a 10-40%
+          completeness gap. Choose steps by measuring completeness_gap().
+
+    Returns:
+        attributions: tensor of shape (channels, time), detached, on x's device.
+            Sums approximately to logit_c(x) − logit_c(baseline).
     """
     model.eval()
 
     if baseline is None:
         baseline = torch.zeros_like(x)
 
-    assert x.shape == baseline.shape, (
-        f"Input shape {x.shape} must match baseline shape {baseline.shape}"
-    )
+    if x.shape != baseline.shape:
+        raise ValueError(f"Input shape {tuple(x.shape)} must match baseline shape {tuple(baseline.shape)}")
+    if x.shape[0] != 1:
+        raise ValueError(f"Expected a single input with batch dim 1, got {tuple(x.shape)}")
+    if steps < 1:
+        raise ValueError("steps must be >= 1")
 
-    total_grad = torch.zeros_like(x)
+    x = x.detach()
+    baseline = baseline.detach()
+    diff = x - baseline                                   # (1, C, T)
 
-    # Interpolate from baseline+epsilon to input in `steps` steps.
-    # We skip alpha=0 (pure baseline) since its gradient is trivial.
-    for alpha in np.linspace(0, 1, steps, endpoint=False)[1:]:
-        x_step = baseline + float(alpha) * (x - baseline)
-        x_step = x_step.clone().detach().requires_grad_(True)
+    # Midpoints of [0,1] split into `steps` equal parts
+    alphas = (torch.arange(steps, device=x.device, dtype=x.dtype) + 0.5) / steps
 
-        logits = model(x_step)
-        score = logits[0, target_class]
+    total_grad = torch.zeros_like(x)                      # (1, C, T)
+    with _full_precision_fp32(), torch.enable_grad():
+        for alpha_chunk in alphas.split(batch_size):
+            # (b, C, T): one interpolated input per alpha
+            x_interp = baseline + alpha_chunk.view(-1, 1, 1) * diff
+            x_interp.requires_grad_(True)
 
-        model.zero_grad()
-        score.backward()
-        total_grad += x_step.grad.detach()
+            logits = model(x_interp)                      # (b, num_classes)
+            # Samples are independent in eval mode, so the gradient of the sum
+            # w.r.t. each x_interp[k] is the gradient of its own logit.
+            (grad,) = torch.autograd.grad(logits[:, target_class].sum(), x_interp)
+            total_grad += grad.sum(dim=0, keepdim=True)
 
     avg_grad = total_grad / steps
+    attributions = diff * avg_grad                        # (1, C, T)
+    return attributions.squeeze(0).detach()
 
-    # IG formula: (input − baseline) × average_gradient
-    attributions = (x - baseline) * avg_grad
 
-    # Return shape: (channels, time) — drop the batch dimension
-    return attributions.squeeze(0)
+@torch.no_grad()
+def completeness_gap(
+    model,
+    x: torch.Tensor,
+    baseline: torch.Tensor,
+    target_class: int,
+    attributions: torch.Tensor,
+) -> dict:
+    """Compare Σ attributions with logit_c(x) − logit_c(baseline).
+
+    Returns a dict with "sum_attr", "delta_f", "abs_error" and
+    "rel_error" (= abs_error / |delta_f|).
+    """
+    model.eval()
+    with _full_precision_fp32():
+        f_x = model(x)[0, target_class].item()
+        f_b = model(baseline)[0, target_class].item()
+    delta_f = f_x - f_b
+    sum_attr = float(attributions.sum().item())
+    abs_err = abs(sum_attr - delta_f)
+    return {
+        "sum_attr": sum_attr,
+        "delta_f": delta_f,
+        "abs_error": abs_err,
+        "rel_error": abs_err / max(abs(delta_f), 1e-12),
+    }

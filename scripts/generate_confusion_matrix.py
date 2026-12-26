@@ -32,6 +32,8 @@ from configs.config_1d import (
     PREDICTION_THRESHOLD,
     SAMPLING_RATE,
 )
+from configs.config_1d import MODEL_CHECKPOINT
+from src_ecg_1d.utils.checkpoints import load_model_checkpoint
 from src_ecg_1d.models.ecg_model import ECGClassifier1D
 from src_ecg_1d.data.loaders import PTBXLECGLoader
 from src_ecg_1d.data.dataset_1d import ECGWindowDataset
@@ -40,68 +42,73 @@ from src_ecg_1d.train_1d import split_by_strat_fold
 # ------------------------------------------------------------------
 # Config
 # ------------------------------------------------------------------
-CHECKPOINT = os.path.join(CHECKPOINT_DIR, "best_model.pt")
+CHECKPOINT = MODEL_CHECKPOINT   # override with env ECG_CHECKPOINT=...
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-# ------------------------------------------------------------------
-# Data
-# ------------------------------------------------------------------
-loader = PTBXLECGLoader(DATA_ROOT, sampling_rate=SAMPLING_RATE)
-all_records = loader.get_records()
+def main():
+    # ------------------------------------------------------------------
+    # Data
+    # ------------------------------------------------------------------
+    loader = PTBXLECGLoader(DATA_ROOT, sampling_rate=SAMPLING_RATE)
+    all_records = loader.get_records()
 
-_, val_records, _ = split_by_strat_fold(all_records)
+    _, val_records, _ = split_by_strat_fold(all_records)
 
-val_dataset = ECGWindowDataset(
-    records=val_records,
-    loader=loader,
-    window_size=WINDOW_SIZE,
-    stride=STRIDE,
-    transform=None,
-    label_encoder=LABEL_ENCODER,
-)
+    val_dataset = ECGWindowDataset(
+        records=val_records,
+        loader=loader,
+        window_size=WINDOW_SIZE,
+        stride=STRIDE,
+        transform=None,
+        label_encoder=LABEL_ENCODER,
+    )
 
-val_loader = DataLoader(val_dataset, batch_size=BATCH_SIZE, shuffle=False)
+    val_loader = DataLoader(val_dataset, batch_size=BATCH_SIZE, shuffle=False)
 
-# ------------------------------------------------------------------
-# Model
-# ------------------------------------------------------------------
-model = ECGClassifier1D(num_classes=NUM_CLASSES).to(DEVICE)
-model.load_state_dict(torch.load(CHECKPOINT, map_location=DEVICE))
-model.eval()
+    # ------------------------------------------------------------------
+    # Model
+    # ------------------------------------------------------------------
+    model = ECGClassifier1D(num_classes=NUM_CLASSES).to(DEVICE)
+    load_model_checkpoint(model, CHECKPOINT, DEVICE)  # warns loudly on the legacy checkpoint
+    model.eval()
 
-# ------------------------------------------------------------------
-# Predictions
-# ------------------------------------------------------------------
-all_preds = []
-all_targets = []
+    # ------------------------------------------------------------------
+    # Predictions
+    # ------------------------------------------------------------------
+    all_preds = []
+    all_targets = []
 
-with torch.no_grad():
-    for x, y in val_loader:
-        x = x.to(DEVICE)
-        logits = model(x)
-        preds = (torch.sigmoid(logits) > PREDICTION_THRESHOLD).float().cpu()
-        all_preds.append(preds)
-        all_targets.append(y)
+    with torch.no_grad():
+        for x, y in val_loader:
+            x = x.to(DEVICE)
+            logits = model(x)
+            preds = (torch.sigmoid(logits) > PREDICTION_THRESHOLD).float().cpu()
+            all_preds.append(preds)
+            all_targets.append(y)
 
-all_preds = torch.cat(all_preds).numpy()
-all_targets = torch.cat(all_targets).numpy()
+    all_preds = torch.cat(all_preds).numpy()
+    all_targets = torch.cat(all_targets).numpy()
 
-# ------------------------------------------------------------------
-# Per-class confusion matrices
-# ------------------------------------------------------------------
-os.makedirs("visuals", exist_ok=True)
+    # ------------------------------------------------------------------
+    # Per-class confusion matrices
+    # ------------------------------------------------------------------
+    os.makedirs("visuals", exist_ok=True)
 
-matrices = multilabel_confusion_matrix(all_targets, all_preds)  # (num_classes, 2, 2)
+    matrices = multilabel_confusion_matrix(all_targets, all_preds)  # (num_classes, 2, 2)
 
-fig, axes = plt.subplots(1, NUM_CLASSES, figsize=(4 * NUM_CLASSES, 4))
-for cls_idx, (cls_name, matrix) in enumerate(zip(CLASS_NAMES, matrices)):
-    disp = ConfusionMatrixDisplay(matrix, display_labels=["Negative", "Positive"])
-    disp.plot(ax=axes[cls_idx], cmap="Blues", colorbar=False, values_format="d")
-    axes[cls_idx].set_title(cls_name)
+    fig, axes = plt.subplots(1, NUM_CLASSES, figsize=(4 * NUM_CLASSES, 4))
+    for cls_idx, (cls_name, matrix) in enumerate(zip(CLASS_NAMES, matrices)):
+        disp = ConfusionMatrixDisplay(matrix, display_labels=["Negative", "Positive"])
+        disp.plot(ax=axes[cls_idx], cmap="Blues", colorbar=False, values_format="d")
+        axes[cls_idx].set_title(cls_name)
 
-fig.suptitle("Per-Class Confusion Matrices (Validation Set)")
-plt.tight_layout()
-plt.savefig("visuals/confusion_matrix.png", dpi=300)
-plt.close()
+    fig.suptitle("Per-Class Confusion Matrices (Validation Set)")
+    plt.tight_layout()
+    plt.savefig("visuals/confusion_matrix.png", dpi=300)
+    plt.close()
 
-print("[INFO] Saved visuals/confusion_matrix.png")
+    print("[INFO] Saved visuals/confusion_matrix.png")
+
+
+if __name__ == "__main__":
+    main()

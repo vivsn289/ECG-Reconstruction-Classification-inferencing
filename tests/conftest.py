@@ -18,6 +18,7 @@ os.chdir(REPO_ROOT)
 
 from configs.config_1d import DATA_ROOT, NUM_CLASSES, SAMPLING_RATE  # noqa: E402
 from src_ecg_1d.models.ecg_model import ECGClassifier1D  # noqa: E402
+from src_ecg_1d.utils.checkpoints import load_model_checkpoint  # noqa: E402
 
 CHECKPOINT_PATH = os.path.join("checkpoints", "best_model.pt")
 HAVE_PTBXL = os.path.exists(os.path.join(DATA_ROOT, "ptbxl_database.csv"))
@@ -40,7 +41,8 @@ def model(device):
     torch.manual_seed(0)
     m = ECGClassifier1D(num_classes=NUM_CLASSES)
     if os.path.exists(CHECKPOINT_PATH):
-        m.load_state_dict(torch.load(CHECKPOINT_PATH, map_location=device, weights_only=True))
+        # legacy (contaminated) checkpoint is fine for plumbing tests only
+        load_model_checkpoint(m, CHECKPOINT_PATH, device, allow_contaminated=True)
     return m.to(device).eval()
 
 

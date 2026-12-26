@@ -6,10 +6,21 @@
 #               → Transformer encoder → mean pool → linear classifier
 #
 # Run from the repository root:
-#   python -m src_ecg_1d.train_1d
+#   python -m src_ecg_1d.train_1d --run-name <name> --seed 42
+#
+# Outputs (never touches checkpoints/best_model.pt):
+#   checkpoints/term/<run_name>/best.pt   best val macro-F1 so far
+#   checkpoints/term/<run_name>/last.pt   most recent epoch
+#   results_term/train/<run_name>/run_config.json  args + config + git commit
+#   results_term/train/<run_name>/metrics.csv      one row per epoch
+#   results_term/train/<run_name>/summary.json     best epoch + metrics
 
+import argparse
+import datetime
+import json
 import os
 import random
+import time
 
 import torch
 import numpy as np
@@ -35,6 +46,7 @@ from configs.config_1d import (
     NUM_WORKERS,
     RANDOM_SEED,
     EARLY_STOPPING_PATIENCE,
+    TERM_CHECKPOINT_DIR,
     AUG_AMPLITUDE_SCALE_RANGE,
     AUG_AMPLITUDE_SCALE_P,
     AUG_GAUSSIAN_NOISE_STD,
@@ -48,6 +60,8 @@ from src_ecg_1d.models.ecg_model import ECGClassifier1D
 from src_ecg_1d.training.trainer_1d import Trainer1D
 from src_ecg_1d.data.loaders import PTBXLECGLoader
 from src_ecg_1d.data.dataset_1d import ECGWindowDataset
+from src_ecg_1d.utils.checkpoints import save_model_checkpoint
+from src_ecg_1d.utils.run_logging import git_info, save_run_config
 from src_ecg_1d.data.transforms_1d import (
     Compose,
     AmplitudeScaling,
@@ -114,26 +128,60 @@ def compute_pos_weights(dataset, num_classes: int, device):
     return pos_weights.to(device)
 
 
-def main():
-    set_seed(RANDOM_SEED)
+RESULTS_TERM_DIR = os.path.join("results_term", "train")
+
+
+def parse_args(argv=None):
+    p = argparse.ArgumentParser(description="Train the 1-D CNN-ECA-Transformer on PTB-XL folds 1-8.")
+    p.add_argument("--run-name", default=None,
+                   help="sub-folder name under checkpoints/term/ and results_term/train/ "
+                        "(default: <YYYYmmdd-HHMMSS>_seed<seed>)")
+    p.add_argument("--seed", type=int, default=RANDOM_SEED)
+    p.add_argument("--epochs", type=int, default=EPOCHS)
+    p.add_argument("--batch-size", type=int, default=BATCH_SIZE)
+    p.add_argument("--num-workers", type=int, default=NUM_WORKERS)
+    p.add_argument("--lr", type=float, default=LEARNING_RATE)
+    p.add_argument("--patience", type=int, default=EARLY_STOPPING_PATIENCE)
+    p.add_argument("--max-train-records", type=int, default=None,
+                   help="debug only: use the first N fold-1..8 records")
+    p.add_argument("--max-val-records", type=int, default=None,
+                   help="debug only: use the first N fold-9 records")
+    return p.parse_args(argv)
+
+
+def main(argv=None):
+    args = parse_args(argv)
+    run_name = args.run_name or f"{datetime.datetime.now():%Y%m%d-%H%M%S}_seed{args.seed}"
+    ckpt_dir = os.path.join(TERM_CHECKPOINT_DIR, run_name)
+    out_dir = os.path.join(RESULTS_TERM_DIR, run_name)
+    for d in (ckpt_dir, out_dir):
+        if os.path.exists(d) and os.listdir(d):
+            raise SystemExit(f"[ERROR] {d} already exists and is not empty; pick another --run-name.")
+    best_path = os.path.join(ckpt_dir, "best.pt")
+    last_path = os.path.join(ckpt_dir, "last.pt")
+
+    set_seed(args.seed)
 
     DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    print(f"[INFO] Device: {DEVICE}")
-    print(f"[INFO] Epochs: {EPOCHS} | Batch: {BATCH_SIZE} | LR: {LEARNING_RATE}")
-
-    os.makedirs(CHECKPOINT_DIR, exist_ok=True)
+    print(f"[INFO] Run: {run_name} | Device: {DEVICE} | Seed: {args.seed}")
+    print(f"[INFO] Epochs: {args.epochs} | Batch: {args.batch_size} | LR: {args.lr} | Workers: {args.num_workers}")
+    print(f"[INFO] Checkpoints -> {ckpt_dir}/ | Results -> {out_dir}/")
 
     # ------------------------------------------------------------------
-    # Data loading and record-level train/val split
+    # Data loading and patient-level split (strat_fold 1-8 / 9 / 10)
     # ------------------------------------------------------------------
     loader = PTBXLECGLoader(DATA_ROOT, sampling_rate=SAMPLING_RATE)
     all_records = loader.get_records()
 
     train_records, val_records, test_records = split_by_strat_fold(all_records)
+    if args.max_train_records:
+        train_records = train_records[: args.max_train_records]
+    if args.max_val_records:
+        val_records = val_records[: args.max_val_records]
+    del test_records   # fold 10 is never loaded during training
     print(
-        f"[DATA] Train records: {len(train_records)} | "
-        f"Val records: {len(val_records)} | "
-        f"Test records: {len(test_records)} (held out, folds 1-8/9/10)"
+        f"[DATA] Train records: {len(train_records)} (folds 1-8) | "
+        f"Val records: {len(val_records)} (fold 9) | fold 10 not loaded"
     )
 
     # Training augmentation pipeline
@@ -145,7 +193,7 @@ def main():
         TimeShift(max_shift=AUG_TIME_SHIFT_MAX, p=AUG_TIME_SHIFT_P),
     ])
 
-    # Two separate datasets — different transforms, no shared state
+    t0 = time.perf_counter()
     train_dataset = ECGWindowDataset(
         records=train_records,
         loader=loader,
@@ -154,7 +202,6 @@ def main():
         transform=train_transform,
         label_encoder=LABEL_ENCODER,
     )
-
     val_dataset = ECGWindowDataset(
         records=val_records,
         loader=loader,
@@ -163,29 +210,30 @@ def main():
         transform=None,   # no augmentation on val
         label_encoder=LABEL_ENCODER,
     )
-
-    print(f"[DATA] Train windows: {len(train_dataset)} | Val windows: {len(val_dataset)}")
+    print(f"[DATA] Train windows: {len(train_dataset)} | Val windows: {len(val_dataset)} "
+          f"| loaded in {time.perf_counter() - t0:.0f}s")
 
     train_loader = DataLoader(
         train_dataset,
-        batch_size=BATCH_SIZE,
+        batch_size=args.batch_size,
         shuffle=True,
-        num_workers=NUM_WORKERS,
-        pin_memory=True,
+        num_workers=args.num_workers,
+        pin_memory=DEVICE.type == "cuda",
+        persistent_workers=args.num_workers > 0,
+        generator=torch.Generator().manual_seed(args.seed),   # reproducible shuffling + worker seeds
     )
-
     val_loader = DataLoader(
         val_dataset,
-        batch_size=BATCH_SIZE,
+        batch_size=args.batch_size,
         shuffle=False,
-        num_workers=NUM_WORKERS,
-        pin_memory=True,
+        num_workers=args.num_workers,
+        pin_memory=DEVICE.type == "cuda",
+        persistent_workers=args.num_workers > 0,
     )
 
     # ------------------------------------------------------------------
     # Pos weights for BCEWithLogitsLoss (computed from training set only)
     # ------------------------------------------------------------------
-    print("[INFO] Computing pos_weights...")
     pos_weights = compute_pos_weights(train_dataset, NUM_CLASSES, DEVICE)
     print(f"[INFO] Pos weights: {[f'{w:.3f}' for w in pos_weights.tolist()]}")
 
@@ -202,8 +250,8 @@ def main():
     )
     model.to(DEVICE)
 
-    optimizer = torch.optim.AdamW(model.parameters(), lr=LEARNING_RATE)
-    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=EPOCHS)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr)
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=args.epochs)
 
     trainer = Trainer1D(
         model=model,
@@ -214,65 +262,87 @@ def main():
         pos_weights=pos_weights,
     )
 
+    run_config = save_run_config(out_dir, vars(args), extra={
+        "run_name": run_name,
+        "split": "train strat_fold 1-8, select on fold 9, fold 10 untouched",
+        "n_train_records": len(train_records),
+        "n_val_records": len(val_records),
+        "n_train_windows": len(train_dataset),
+        "n_val_windows": len(val_dataset),
+        "pos_weights": pos_weights.tolist(),
+        "device": str(DEVICE),
+        "selection_metric": "val_macro_f1",
+    })
+    ckpt_meta_base = {
+        "run_name": run_name,
+        "seed": args.seed,
+        "git": git_info(),
+        "split": run_config["split"],
+        "selection_metric": "val_macro_f1",
+        "results_dir": out_dir,
+    }
+
     # ------------------------------------------------------------------
     # Training loop
     # ------------------------------------------------------------------
-    best_f1 = 0.0
+    best_f1, best_epoch = -1.0, None
     epochs_without_improvement = 0
-    history = {
-        "epoch": [],
-        "train_loss": [],
-        "train_accuracy": [],
-        "val_loss": [],
-        "val_accuracy": [],
-        "val_macro_f1": [],
-    }
+    history = []
+    csv_path = os.path.join(out_dir, "metrics.csv")
 
-    for epoch in range(EPOCHS):
-        print(f"\n[Epoch {epoch + 1}/{EPOCHS}]")
-
+    for epoch in range(1, args.epochs + 1):
+        print(f"\n[Epoch {epoch}/{args.epochs}]")
+        if DEVICE.type == "cuda":
+            torch.cuda.reset_peak_memory_stats()
+        lr = optimizer.param_groups[0]["lr"]
+        t_epoch = time.perf_counter()
         train_metrics = trainer.train_epoch(train_loader)
+        t_train = time.perf_counter() - t_epoch
         val_metrics = trainer.validate(val_loader)
+        t_total = time.perf_counter() - t_epoch
 
-        history["epoch"].append(epoch + 1)
-        history["train_loss"].append(train_metrics["loss"])
-        history["train_accuracy"].append(train_metrics["accuracy"])
-        history["val_loss"].append(val_metrics["loss"])
-        history["val_accuracy"].append(val_metrics["accuracy"])
-        history["val_macro_f1"].append(val_metrics["macro_f1"])
+        row = {
+            "epoch": epoch,
+            "lr": lr,
+            "train_loss": train_metrics["loss"],
+            "train_accuracy": train_metrics["accuracy"],
+            "val_loss": val_metrics["loss"],
+            "val_accuracy": val_metrics["accuracy"],
+            "val_macro_f1": val_metrics["macro_f1"],
+            "train_seconds": round(t_train, 1),
+            "epoch_seconds": round(t_total, 1),
+            "peak_gpu_mem_mb": round(torch.cuda.max_memory_allocated() / 2**20) if DEVICE.type == "cuda" else None,
+        }
+        history.append(row)
+        pd.DataFrame(history).to_csv(csv_path, index=False)   # rewrite every epoch: survives a crash
 
-        print(
-            f"  Train  | Loss: {train_metrics['loss']:.4f}  Acc: {train_metrics['accuracy']:.4f}"
-        )
-        print(
-            f"  Val    | Loss: {val_metrics['loss']:.4f}  Acc: {val_metrics['accuracy']:.4f}"
-            f"  Macro-F1: {val_metrics['macro_f1']:.4f}"
-        )
+        print(f"  Train  | Loss: {row['train_loss']:.4f}  Acc: {row['train_accuracy']:.4f}")
+        print(f"  Val    | Loss: {row['val_loss']:.4f}  Acc: {row['val_accuracy']:.4f}"
+              f"  Macro-F1: {row['val_macro_f1']:.4f}  | {t_total:.0f}s")
 
-        if val_metrics["macro_f1"] > best_f1:
-            best_f1 = val_metrics["macro_f1"]
+        meta = dict(ckpt_meta_base, epoch=epoch, val_macro_f1=row["val_macro_f1"], val_loss=row["val_loss"])
+        save_model_checkpoint(last_path, model.state_dict(), meta)
+
+        if row["val_macro_f1"] > best_f1:
+            best_f1, best_epoch = row["val_macro_f1"], epoch
             epochs_without_improvement = 0
-            ckpt_path = os.path.join(CHECKPOINT_DIR, "best_model.pt")
-            torch.save(model.state_dict(), ckpt_path)
-            print(f"  [Saved] New best model — Macro-F1 = {best_f1:.4f}")
+            save_model_checkpoint(best_path, model.state_dict(), meta)
+            print(f"  [Saved] New best model -> {best_path} (Macro-F1 = {best_f1:.4f})")
         else:
             epochs_without_improvement += 1
-            if epochs_without_improvement >= EARLY_STOPPING_PATIENCE:
-                print(
-                    f"\n[EARLY STOPPING] Val Macro-F1 has not improved for "
-                    f"{EARLY_STOPPING_PATIENCE} epochs. Stopping at epoch {epoch + 1}."
-                )
+            if epochs_without_improvement >= args.patience:
+                print(f"\n[EARLY STOPPING] Val Macro-F1 has not improved for "
+                      f"{args.patience} epochs. Stopping at epoch {epoch}.")
                 break
 
-    # ------------------------------------------------------------------
-    # Save training history
-    # ------------------------------------------------------------------
-    os.makedirs("results_1d", exist_ok=True)
-    csv_path = os.path.join("results_1d", "training_metrics.csv")
-    pd.DataFrame(history).to_csv(csv_path, index=False)
+    summary = {"run_name": run_name, "best_epoch": best_epoch, "best_val_macro_f1": best_f1,
+               "epochs_run": len(history), "best_checkpoint": best_path}
+    with open(os.path.join(out_dir, "summary.json"), "w") as f:
+        json.dump(summary, f, indent=2)
 
-    print(f"\n[Done] Best validation Macro-F1: {best_f1:.4f}")
-    print(f"[Done] Training history saved to {csv_path}")
+    print(f"\n[Done] Best validation Macro-F1: {best_f1:.4f} (epoch {best_epoch})")
+    print(f"[Done] Best checkpoint: {best_path}")
+    print(f"[Done] Metrics: {csv_path}")
 
 
 if __name__ == "__main__":

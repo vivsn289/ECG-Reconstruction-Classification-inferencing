@@ -27,6 +27,22 @@ DATA_ROOT = (
 CHECKPOINT_DIR = "checkpoints"
 RESULTS_DIR = "results_1d"
 
+# New checkpoints from train_1d.py go here, one sub-folder per run name.
+TERM_CHECKPOINT_DIR = os.path.join(CHECKPOINT_DIR, "term")
+
+# Checkpoint used by the explainability / RAG / evaluation scripts.
+# Override without editing code:  ECG_CHECKPOINT=checkpoints/term/<run>/best.pt
+# The default is the LEGACY checkpoint, which is contaminated (see below);
+# loading it prints a loud warning.
+MODEL_CHECKPOINT = os.environ.get("ECG_CHECKPOINT", os.path.join(CHECKPOINT_DIR, "best_model.pt"))
+
+# LEGACY checkpoint: Jan-2026 50-epoch CrossEntropy run trained with a random
+# window-level split over ALL records (no strat_fold), so it has seen folds
+# 9 and 10. Never report a number from it; never overwrite it. Identified by
+# content hash so renamed copies are caught too.
+LEGACY_CHECKPOINT_PATH = os.path.join(CHECKPOINT_DIR, "best_model.pt")
+LEGACY_CHECKPOINT_SHA256 = "97140dd29b32996b4259d474a50891e572e56ff40bc22c8243208d13056022bb"
+
 # ------------------------------------------------------------------
 # Dataset
 # ------------------------------------------------------------------
@@ -81,7 +97,7 @@ BATCH_SIZE = 32
 EPOCHS = 50
 LEARNING_RATE = 1e-3
 WEIGHT_DECAY = 1e-2    # AdamW default weight decay
-NUM_WORKERS = 4
+NUM_WORKERS = 2          # 2 saturates the RTX 4050 at batch 32 on this 4-CPU WSL box (scripts/benchmark_training.py)
 
 # Random seed for reproducibility (weight init, augmentation)
 RANDOM_SEED = 42

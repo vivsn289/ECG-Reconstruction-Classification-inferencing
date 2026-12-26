@@ -16,26 +16,30 @@ from configs.config_1d import (
     LABEL_DECODER, EXPLAIN_RECORD_INDICES, IG_STEPS, SAMPLING_RATE,
     PREDICTION_THRESHOLD,
 )
+from configs.config_1d import MODEL_CHECKPOINT
+from src_ecg_1d.utils.checkpoints import load_model_checkpoint
 from src_ecg_1d.models.ecg_model import ECGClassifier1D
 from src_ecg_1d.data.loaders import PTBXLECGLoader
 from src_ecg_1d.data.windowing import sliding_window
+from src_ecg_1d.explainability.integrated_gradients import integrated_gradients
 
-CHECKPOINT_PATH = os.path.join(CHECKPOINT_DIR, "best_model.pt")
+CHECKPOINT_PATH = MODEL_CHECKPOINT   # override with env ECG_CHECKPOINT=...
 OUT_DIR = "visuals"
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 
-def integrated_gradients(model, x, baseline, target_class, steps=50):
-    total_grad = torch.zeros_like(x)
-    for alpha in np.linspace(0, 1, steps, endpoint=False)[1:]:
-        x_step = (baseline + alpha * (x - baseline)).clone().detach().requires_grad_(True)
-        logits, _ = model(x_step, return_attention=True)
-        model.zero_grad()
-        logits[0, target_class].backward()
-        total_grad += x_step.grad.detach()
-    avg_grad = total_grad / steps
-    ig = (x - baseline) * avg_grad
-    return ig.abs()[0].mean(dim=0).cpu().numpy()
+def ig_lead_mean_abs(model, x, baseline, target_class, steps=50):
+    """|IG| averaged over the 12 leads, for full-signal overlay plots.
+
+    Thin wrapper around the shared midpoint-rule implementation in
+    src_ecg_1d.explainability.integrated_gradients (do not re-implement IG
+    here; an older local copy had a wrong Riemann sum).
+
+    Returns:
+        ig_1d: numpy array of shape (time,).
+    """
+    ig = integrated_gradients(model, x, target_class, baseline, steps=steps)  # (C, T)
+    return ig.abs().mean(dim=0).cpu().numpy()
 
 
 def explain_and_save(model, loader, records, record_idx):
@@ -69,7 +73,7 @@ def explain_and_save(model, loader, records, record_idx):
         baseline_np = np.repeat(channel_means, WINDOW_SIZE, axis=1)
         baseline = torch.tensor(baseline_np, dtype=torch.float32).unsqueeze(0).to(DEVICE)
 
-        ig_1d = integrated_gradients(model, x, baseline, pred_class, steps=IG_STEPS)
+        ig_1d = ig_lead_mean_abs(model, x, baseline, pred_class, steps=IG_STEPS)
         global_ig[start:end] += ig_1d
         ig_overlap[start:end] += 1.0
 
@@ -114,7 +118,7 @@ def main():
     os.makedirs(OUT_DIR, exist_ok=True)
 
     model = ECGClassifier1D(num_classes=NUM_CLASSES).to(DEVICE)
-    model.load_state_dict(torch.load(CHECKPOINT_PATH, map_location=DEVICE))
+    load_model_checkpoint(model, CHECKPOINT_PATH, DEVICE)  # warns loudly on the legacy checkpoint
     model.eval()
 
     loader = PTBXLECGLoader(DATA_ROOT, sampling_rate=SAMPLING_RATE)

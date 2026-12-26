@@ -35,6 +35,8 @@ from configs.config_1d import (
     SAMPLING_RATE,
     VERIFICATION_OUTPUT_DIR,
 )
+from configs.config_1d import MODEL_CHECKPOINT
+from src_ecg_1d.utils.checkpoints import load_model_checkpoint
 from src_ecg_1d.contrastive.delta_ig import compute_record_contrastive_ig
 from src_ecg_1d.contrastive.evidence import evidence_to_query, extract_evidence
 from src_ecg_1d.data.loaders import PTBXLECGLoader
@@ -44,7 +46,7 @@ from src_ecg_1d.models.ecg_model import ECGClassifier1D
 from src_ecg_1d.retrieval.retriever import Retriever
 from src_ecg_1d.verification.verifier import Verifier
 
-CHECKPOINT_PATH = os.path.join(CHECKPOINT_DIR, "best_model.pt")
+CHECKPOINT_PATH = MODEL_CHECKPOINT   # override with env ECG_CHECKPOINT=...
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 
@@ -159,7 +161,7 @@ def main() -> None:
     print(f"[INFO] Device: {DEVICE}")
 
     model = ECGClassifier1D(num_classes=NUM_CLASSES).to(DEVICE)
-    model.load_state_dict(torch.load(CHECKPOINT_PATH, map_location=DEVICE))
+    load_model_checkpoint(model, CHECKPOINT_PATH, DEVICE)  # warns loudly on the legacy checkpoint
     model.eval()
 
     loader = PTBXLECGLoader(DATA_ROOT, sampling_rate=SAMPLING_RATE)
