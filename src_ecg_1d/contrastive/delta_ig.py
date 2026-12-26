@@ -90,6 +90,7 @@ def compute_record_contrastive_ig(
     ecg: np.ndarray,
     device: torch.device,
     include_attention: bool = True,
+    steps: int = IG_STEPS,
 ) -> tuple:
     """Compute contrastive IG over all sliding windows of a full ECG recording.
 
@@ -103,6 +104,7 @@ def compute_record_contrastive_ig(
         device: torch device on which to run inference.
         include_attention: if True, also compute and return a full-length
             attention importance array for use in evidence cross-checking.
+        steps: number of IG interpolation steps per window (default IG_STEPS).
 
     Returns:
         delta_ig_full: float32 numpy array of shape (12, total_length).
@@ -134,7 +136,7 @@ def compute_record_contrastive_ig(
         channel_means = x.mean(dim=-1, keepdim=True)
         baseline = channel_means.expand_as(x)
 
-        delta_ig_window, meta = compute_contrastive_ig(model, x, baseline)
+        delta_ig_window, meta = compute_contrastive_ig(model, x, baseline, steps=steps)
 
         delta_ig_accum[:, start:end] += delta_ig_window.cpu().numpy()
         overlap_count[start:end] += 1.0

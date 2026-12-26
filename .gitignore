@@ -1,5 +1,19 @@
-# Data directories (large raw/processed data should not be tracked in git)
-data/
+# Data directories (large raw/processed data should not be tracked in git).
+# Anchored to the repo root: a bare "data/" also matched src_ecg_1d/data/
+# (the Python package), which is why it never reached GitHub.
+/data/
+
+# Built retrieval indices, wherever they end up
+*.faiss
+
+# Term-project checkpoints (large binaries; checkpoints/best_model.pt is the
+# only checkpoint tracked, and it must never be overwritten)
+/checkpoints/term/
+
+# Large raw arrays written by experiment scripts (configs/metrics JSON and
+# small tables under results_term/ ARE committed)
+results_term/**/*.npz
+results_term/**/*.npy
 
 # Python bytecode
 __pycache__/
