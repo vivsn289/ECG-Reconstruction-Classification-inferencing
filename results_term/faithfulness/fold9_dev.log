@@ -1,0 +1,22 @@
+fold 9: 2146 records, 9 failed delineation; subset 150 (quota {'NORM': 30, 'MI': 30, 'STTC': 30, 'CD': 30, 'HYP': 30}); prep 13.2 s on cuda
+  8/150 records, 17 s (2.15 s/record, ETA 305 s)
+  16/150 records, 34 s (2.12 s/record, ETA 284 s)
+  24/150 records, 51 s (2.11 s/record, ETA 266 s)
+  32/150 records, 67 s (2.10 s/record, ETA 248 s)
+  40/150 records, 84 s (2.09 s/record, ETA 230 s)
+  48/150 records, 100 s (2.09 s/record, ETA 213 s)
+  56/150 records, 117 s (2.09 s/record, ETA 196 s)
+  64/150 records, 134 s (2.09 s/record, ETA 180 s)
+  72/150 records, 150 s (2.09 s/record, ETA 163 s)
+  80/150 records, 167 s (2.09 s/record, ETA 146 s)
+  88/150 records, 184 s (2.09 s/record, ETA 130 s)
+  96/150 records, 200 s (2.09 s/record, ETA 113 s)
+  104/150 records, 217 s (2.09 s/record, ETA 96 s)
+  112/150 records, 234 s (2.09 s/record, ETA 79 s)
+  120/150 records, 251 s (2.09 s/record, ETA 63 s)
+  128/150 records, 268 s (2.09 s/record, ETA 46 s)
+  136/150 records, 284 s (2.09 s/record, ETA 29 s)
+  144/150 records, 301 s (2.09 s/record, ETA 13 s)
+  150/150 records, 314 s (2.10 s/record, ETA 0 s)
+done: 150 records in 314 s (2.10 s/record) -> results_term/faithfulness/fold9_dev
+report -> results_term/faithfulness/fold9_dev/REPORT.md
