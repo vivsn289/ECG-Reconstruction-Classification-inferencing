@@ -95,7 +95,10 @@ def nk_points_ms(ecg_id_path: str, source_fs: int, T: int) -> dict:
     import wfdb
     src = ecg_id_path if source_fs == 100 else hr_path(ecg_id_path)
     sig, _ = wfdb.rdsamp(src, channels=[LEAD_II])
-    fid = to_mask_fs(nk_fiducials(sig[:, 0], source_fs), source_fs)
+    try:
+        fid = to_mask_fs(nk_fiducials(sig[:, 0], source_fs), source_fs)
+    except Exception:          # NeuroKit failure = no points (the record is "failed" in delineate())
+        return {k: np.zeros(0) for k in FIDUCIALS}
     n = len(fid["r"])
     if n == 0:
         return {k: np.zeros(0) for k in FIDUCIALS}
