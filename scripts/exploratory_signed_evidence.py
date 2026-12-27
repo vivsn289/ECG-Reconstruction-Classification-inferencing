@@ -336,7 +336,7 @@ def analyze(args):
                       "| pair | segment | n | net share [CI] | > 0? | pair − pooled [CI] | above pooled? |", "|---|---|---|---|---|---|---|"]
                 for r in pri:
                     L.append(f"| {r['pair']} | {r['segment']} | {r.get('n', '–')} | {r.get('raw', '–')} | "
-                             f"{r.get('raw_verdict', r['status'])} | {r.get('spec', '–')} | {r.get('spec_verdict', '–')} |")
+                             f"{r.get('raw_verdict') or r.get('status')} | {r.get('spec', '–')} | {r.get('spec_verdict', '–')} |")
                 L.append("")
             dd = [r for r in rows if r["source"].startswith("fold-9")]
             if dd:
