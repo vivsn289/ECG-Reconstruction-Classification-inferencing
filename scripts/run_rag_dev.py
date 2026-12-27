@@ -20,6 +20,11 @@
 #
 # Fold 10 is refused: this is a development script.
 #
+# Quotas: if the provider's daily quota runs out, the run stops cleanly
+# (exit code 3) after writing summary.md for the records done so far. Rerun
+# the same command after the reset: finished calls come from the response
+# cache (data/cache/llm/) and the run continues where it stopped.
+#
 #   python -m scripts.run_rag_dev --seed 0                 # 5 records, one per predicted class
 #   python -m scripts.run_rag_dev --seed 0 --dry-run       # prompts only, no API call
 #   python -m scripts.run_rag_dev --seed 0 --no-features   # without Block 3
@@ -35,7 +40,7 @@ import numpy as np
 import torch
 
 from configs.config_1d import (
-    CLASS_NAMES, DATA_ROOT, INDEX_DIR, LLM_EFFORT, LLM_MAX_TOKENS, LLM_MODEL, MODEL_CHECKPOINT, NUM_CLASSES,
+    CLASS_NAMES, DATA_ROOT, INDEX_DIR, LLM_MODEL, LLM_MODEL_VERSION, LLM_PROVIDER, MODEL_CHECKPOINT, NUM_CLASSES,
     SAMPLING_RATE,
 )
 from src_ecg_1d.data.loaders import PTBXLECGLoader
@@ -166,24 +171,34 @@ def main(argv=None):
     out_root = os.path.join("results_term", args.name)
     os.makedirs(out_root, exist_ok=True)
     save_run_config(out_root, vars(args), {
-        "llm_model": LLM_MODEL, "llm_effort": LLM_EFFORT, "llm_max_tokens": LLM_MAX_TOKENS,
-        "anthropic_sdk": __import__("anthropic").__version__,
+        "llm_provider": LLM_PROVIDER, "llm_model": LLM_MODEL, "llm_model_version": LLM_MODEL_VERSION,
+        "llm_settings": llm.settings() if llm else None,
+        "sdk_versions": {m: getattr(__import__(m, fromlist=["__version__"]), "__version__", None)
+                         for m in ("google.genai", "anthropic")},
         "checkpoint_sha256": file_sha256(args.checkpoint),
         "calibration_sha256": file_sha256(calibration_path_for(args.checkpoint)),
         "case_index_dir": retriever.case_dir, "case_index_size": len(retriever.case_index.entries),
         "textbook_passages": len(retriever.textbook_index.passages), "git_at_start": git})
 
-    rows = []
+    from src_ecg_1d.generation.llm_client import DailyQuotaExceeded
+    rows, stopped = [], None
     for r in chosen:
         a = analyse(r)
         ev = a.evidence
         d = os.path.join(out_root, f"{a.ecg_id}_{ev.pred_class}")
         os.makedirs(d, exist_ok=True)
-        res = explain_record(a, retriever, gen, verifier, thr, use_features=not args.no_features,
-                             call_llm=not args.dry_run)
+        try:
+            res = explain_record(a, retriever, gen, verifier, thr, use_features=not args.no_features,
+                                 call_llm=not args.dry_run)
+        except DailyQuotaExceeded as e:
+            stopped = str(e)
+            print(f"[STOP] {e}\n       {len(rows)}/{len(chosen)} records done; rerun the same command after the "
+                  f"reset to resume from the cache.")
+            break
         sp = res["prompt"]
         with open(os.path.join(d, "prompt.md"), "w") as f:
-            f.write(f"<!-- model {LLM_MODEL}, effort {LLM_EFFORT}, max_tokens {LLM_MAX_TOKENS} -->\n\n"
+            f.write(f"<!-- {LLM_PROVIDER} {LLM_MODEL} version {LLM_MODEL_VERSION}; settings "
+                    f"{json.dumps(llm.settings()) if llm else '(dry run)'} -->\n\n"
                     f"# SYSTEM\n\n{sp.system_prompt}\n\n# USER\n\n{sp.user_prompt}\n")
         rr = res["retrieval"]
         dump({"ecg_id": a.ecg_id, "true_labels": a.true_labels, "evidence": ev.to_dict(),
@@ -196,7 +211,9 @@ def main(argv=None):
                "n_sup": ev.n_supporting, "flags": ",".join(ev.flags), "dir": d}
         if not args.dry_run:
             g, rep = res["generation"], res["report"]
-            open(os.path.join(d, "raw_output.md"), "w").write(g.raw_response + "\n")
+            open(os.path.join(d, "raw_output.md"), "w").write(
+                f"<!-- {g.llm.provider} {g.llm.model} (version {g.llm.model_version}), "
+                f"settings {json.dumps(g.llm.settings)} -->\n\n{g.raw_response}\n")
             dump([dataclasses.asdict(c) for c in g.parsed_response.claims], os.path.join(d, "claims.json"))
             dump({"claims": [{"claim": dataclasses.asdict(cv.claim), "overall": cv.overall_status.value,
                               "checks": [dataclasses.asdict(x) for x in cv.check_results]}
@@ -208,30 +225,39 @@ def main(argv=None):
             m = rep.aggregate_metrics
             row.update(claims=m["total_claims"], passed=m["passed"], warned=m["warned"], failed=m["failed"],
                        fail_by_check=m["check_failure_counts"], cost=g.llm.cost_usd, cached=g.llm.cached,
-                       in_tok=g.llm.usage.get("input_tokens"), out_tok=g.llm.usage.get("output_tokens"))
+                       in_tok=g.llm.usage.get("input_tokens"), out_tok=g.llm.usage.get("output_tokens"),
+                       think_tok=g.llm.usage.get("thinking_tokens"), seconds=g.llm.seconds)
         rows.append(row)
         print(f"[{a.ecg_id}] {ev.pred_class} vs {ev.contrast_class} net {ev.total_net_share:+.3f} "
               f"flags {ev.flags} -> {d}" + (f"  claims {row.get('claims')} fail {row.get('failed')} "
                                             f"${row.get('cost', 0):.4f}" if not args.dry_run else ""))
 
-    L = [f"# RAG dev run (fold 9, seed {args.seed}, model {LLM_MODEL}, effort {LLM_EFFORT}"
+    L = [f"# RAG dev run (fold 9, seed {args.seed}, {LLM_PROVIDER} {LLM_MODEL} version {LLM_MODEL_VERSION}"
          f"{', no features' if args.no_features else ''}{', DRY RUN' if args.dry_run else ''})", "",
          "| ecg_id | true | pred | contrast | total net | n supporting | flags | claims | pass/warn/fail | "
-         "fails by check (1/2/3/4) | in/out tokens | cost USD |", "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+         "fails by check (1/2/3/4) | in/out (thinking) tokens | cost USD |",
+         "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for w in rows:
         fb = w.get("fail_by_check")
         cells = [w["ecg_id"], w["true"], w["pred"], w["contrast"], f"{w['net']:+.3f}", w["n_sup"], w["flags"] or "-",
                  w.get("claims", "-"), f"{w.get('passed', '-')}/{w.get('warned', '-')}/{w.get('failed', '-')}",
                  "/".join(str(v) for v in fb.values()) if fb else "-",
-                 f"{w.get('in_tok', '-')}/{w.get('out_tok', '-')}",
+                 f"{w.get('in_tok', '-')}/{w.get('out_tok', '-')} ({w.get('think_tok', '-')})",
                  (f"{w['cost']:.4f}" + (" (cached)" if w.get("cached") else "")) if "cost" in w else "-"]
         L.append("| " + " | ".join(str(c) for c in cells) + " |")
     if rows and "cost" in rows[0]:
         costs = [w["cost"] for w in rows]
         L += ["", f"Mean cost per record: ${np.mean(costs):.4f} (cached calls report their original cost)."]
+    L += ["", f"Case index: `{retriever.case_dir}` ({len(retriever.case_index.entries)} training cases)."]
+    if llm is not None and llm.quota_events:
+        L += ["", f"429 responses seen: {llm.quota_events}"]
+    if stopped:
+        L += ["", f"**STOPPED: {stopped}. Rerun the same command after the reset to resume.**"]
     open(os.path.join(out_root, "summary.md"), "w").write("\n".join(L) + "\n")
     dump(rows, os.path.join(out_root, "summary.json"))
     print("\n".join(L))
+    if stopped:
+        sys.exit(3)
 
 
 if __name__ == "__main__":

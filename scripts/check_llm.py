@@ -1,55 +1,65 @@
 # scripts/check_llm.py
 #
-# Step 1 of Prompt 5: confirm that configs/config_1d.LLM_MODEL works with the
-# installed anthropic SDK, with the exact request shape the pipeline uses
-# (output_config.effort, no temperature), via one tiny call.
-# The API key is read by the SDK from ANTHROPIC_API_KEY; it is never written.
-# Writes results_term/llm_check/{check.json, run_config.json}.
+# Step 1 of Prompt 5: confirm the configured LLM works with the installed SDK.
+#   - lists the models the key can access (free metadata call) and saves the list;
+#   - checks the pinned model's version string;
+#   - makes ONE tiny generation call with the pipeline's exact settings
+#     (through the pipeline client: throttle, no fallback, model check).
+# Keys are read from the environment only. Writes results_term/llm_check/.
 #
 #   python -m scripts.check_llm --seed 0
 
 import argparse
+import dataclasses
 import json
 import os
 import sys
-import time
 
-from configs.config_1d import LLM_EFFORT, LLM_MODEL
-from src_ecg_1d.generation.llm_client import cost_usd
+from configs.config_1d import LLM_MODEL, LLM_MODEL_VERSION, LLM_PROVIDER
+from src_ecg_1d.generation.llm_client import build_llm_client
 from src_ecg_1d.utils.run_logging import save_run_config
 
 OUT = os.path.join("results_term", "llm_check")
+
+
+def list_models():
+    if LLM_PROVIDER == "gemini":
+        from google import genai
+        c = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+        return [{"name": m.name, "version": m.version, "display_name": m.display_name,
+                 "description": m.description, "input_token_limit": m.input_token_limit,
+                 "output_token_limit": m.output_token_limit, "thinking": m.thinking}
+                for m in c.models.list() if "generateContent" in (m.supported_actions or [])]
+    import anthropic
+    return [{"name": m.id, "display_name": m.display_name} for m in anthropic.Anthropic().models.list()]
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", type=int, default=0, help="unused; run convention")
     args = ap.parse_args(argv)
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        sys.exit("ANTHROPIC_API_KEY is not set in this shell's environment.")
-    import anthropic
-    client = anthropic.Anthropic()
-    info = client.models.retrieve(LLM_MODEL)            # free: confirms the ID exists for this key
-    t0 = time.perf_counter()
-    msg = client.messages.create(model=LLM_MODEL, max_tokens=64, output_config={"effort": "low"},
-                                 messages=[{"role": "user", "content": "Reply with the single word: ok"}])
-    secs = time.perf_counter() - t0
-    usage = {k: getattr(msg.usage, k, None) for k in ("input_tokens", "output_tokens",
-                                                      "cache_creation_input_tokens", "cache_read_input_tokens")}
-    res = {"configured_model": LLM_MODEL, "configured_effort": LLM_EFFORT,
-           "models_api": {"id": info.id, "display_name": getattr(info, "display_name", None),
-                          "max_input_tokens": getattr(info, "max_input_tokens", None),
-                          "max_tokens": getattr(info, "max_tokens", None)},
-           "response_model": msg.model, "stop_reason": msg.stop_reason,
-           "text": "".join(b.text for b in msg.content if b.type == "text"),
-           "usage": usage, "cost_usd": cost_usd(usage), "seconds": secs,
-           "request_id": getattr(msg, "_request_id", None), "anthropic_sdk": anthropic.__version__}
+    models = list_models()
+    client = build_llm_client(use_cache=False)        # also verifies the pinned version string
+    r = client.generate("You are a test endpoint.", "Reply with the single word: ok")
+    res = {"provider": LLM_PROVIDER, "model": LLM_MODEL, "model_version": LLM_MODEL_VERSION,
+           "settings": client.settings(), "response": dataclasses.asdict(r),
+           "sdk": {"google-genai": _ver("google.genai"), "anthropic": _ver("anthropic")},
+           "n_models_listed": len(models)}
     os.makedirs(OUT, exist_ok=True)
     json.dump(res, open(os.path.join(OUT, "check.json"), "w"), indent=2)
-    save_run_config(OUT, vars(args), {"llm_model": LLM_MODEL})
+    json.dump(models, open(os.path.join(OUT, "models_available.json"), "w"), indent=2)
+    save_run_config(OUT, vars(args), {"llm_provider": LLM_PROVIDER, "llm_model": LLM_MODEL,
+                                      "llm_model_version": LLM_MODEL_VERSION})
     print(json.dumps(res, indent=2))
-    if msg.model != LLM_MODEL or msg.stop_reason != "end_turn":
-        sys.exit("unexpected response model or stop reason")
+    if r.text.strip().lower().rstrip(".") != "ok":
+        sys.exit(f"unexpected reply {r.text!r}")
+
+
+def _ver(mod):
+    try:
+        return __import__(mod, fromlist=["__version__"]).__version__
+    except Exception:                                      # noqa: BLE001
+        return None
 
 
 if __name__ == "__main__":

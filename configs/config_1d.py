@@ -183,21 +183,39 @@ CONFUSABLE_CLASS = {"NORM": "MI", "MI": "NORM", "STTC": "MI", "CD": "NORM", "HYP
 # Generation (RAG Layer 4)
 # ------------------------------------------------------------------
 
-LLM_PROVIDER = "anthropic"
-# Pinned model ID (no date suffix exists for this model; the ID is the pin).
-# Checked with scripts/check_llm.py against the installed anthropic SDK.
-# Claude Opus 5.5 rejects temperature/top_p/top_k and cannot disable
-# thinking: reproducibility comes from a fixed effort level, a fixed prompt,
-# and the response cache (data/cache/llm/), not from temperature.
-LLM_MODEL = "claude-opus-5-5"
-LLM_EFFORT = "medium"                         # output_config.effort; medium is this model's default, set explicitly
-LLM_MAX_TOKENS = 16000                        # includes thinking tokens; the visible report is ~600-900 tokens
+# Provider switch: "gemini" (Google Gemini API, free tier) or "anthropic".
+# Keys come from the environment only (GEMINI_API_KEY / ANTHROPIC_API_KEY),
+# never from a file. LLM_MODEL / LLM_MODEL_VERSION below follow the switch.
+LLM_PROVIDER = "gemini"
 LLM_SYSTEM_PROMPT_PATH = "src_ecg_1d/generation/prompts/system_prompt.txt"
 LLM_CACHE_DIR = os.path.join("data", "cache", "llm")   # responses keyed by SHA-256 of the full request
-# USD per million tokens for LLM_MODEL (Anthropic list price, checked 2026-12-27)
-LLM_PRICE_PER_MTOK = {"input": 4.00, "output": 20.00, "cache_write": 5.00, "cache_read": 0.20}
 
-# API keys are read from the ANTHROPIC_API_KEY environment variable only.
+# --- Gemini (free tier). NOTE: free-tier prompts and responses may be used by
+# Google to improve its products; PTB-XL is public and de-identified, so this
+# is acceptable here (docs/LLM_PROVIDER.md). Never send non-public data.
+# Model chosen 2026-12-27 from the key's model list (scripts/check_llm.py):
+# listed as "Stable" on Google's models page. gemini-2.5-flash was NOT used:
+# it is deprecated and silently routed to gemini-3.5-flash-lite.
+GEMINI_MODEL = "gemini-3.6-flash"
+GEMINI_MODEL_VERSION = "3.6-flash-07-2026"   # Models API `version`; checked at client start-up
+GEMINI_TEMPERATURE = 0.0                     # lowest supported (range 0-2)
+GEMINI_SEED = 0
+GEMINI_THINKING_LEVEL = "medium"             # fixed; thinking tokens count against max_output_tokens
+GEMINI_MAX_OUTPUT_TOKENS = 16384             # fixed; covers thinking + the visible report
+# Client-side throttle, kept below the free-tier RPM (limits are per project and
+# shown only in AI Studio; RPD resets at midnight Pacific time).
+GEMINI_RPM = 4
+GEMINI_MAX_RETRIES = 5                       # exponential backoff on per-minute 429s / 5xx
+GEMINI_BACKOFF_BASE_S = 15.0
+
+# --- Anthropic (not used while LLM_PROVIDER = "gemini")
+ANTHROPIC_MODEL = "claude-opus-5-5"
+ANTHROPIC_EFFORT = "medium"
+ANTHROPIC_MAX_TOKENS = 16000
+ANTHROPIC_PRICE_PER_MTOK = {"input": 4.00, "output": 20.00, "cache_write": 5.00, "cache_read": 0.20}
+
+LLM_MODEL = GEMINI_MODEL if LLM_PROVIDER == "gemini" else ANTHROPIC_MODEL
+LLM_MODEL_VERSION = GEMINI_MODEL_VERSION if LLM_PROVIDER == "gemini" else ANTHROPIC_MODEL
 
 # ------------------------------------------------------------------
 # Verification (RAG Layer 5)

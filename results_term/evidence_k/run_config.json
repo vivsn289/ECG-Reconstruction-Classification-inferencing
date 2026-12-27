@@ -1,16 +1,14 @@
 {
-  "created": "2026-12-27T11:46:57",
+  "created": "2026-12-27T12:00:53",
   "command": "python /home/vivaswan/DL/nag_proj/scripts/choose_evidence_k.py --seed 0",
   "args": {
     "seed": 0
   },
   "git": {
-    "commit": "a1721591b39d3010b8a3362c0ee30505182f3284",
+    "commit": "b5939af25fc3e6273cccbfddded105e0f4646944",
     "branch": "term-project",
-    "dirty": true,
-    "dirty_paths": [
-      "configs/config_1d.py"
-    ],
+    "dirty": false,
+    "dirty_paths": [],
     "uncommitted_results": []
   },
   "config_1d": {
