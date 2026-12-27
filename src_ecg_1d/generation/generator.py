@@ -40,6 +40,7 @@ class ExplanationGenerator:
         pred_probs: List[float],
         evidence_items: List[EvidenceItem],
         retrieval_result: RetrievalResult,
+        positive_labels: Optional[List[str]] = None,
         max_tokens: int = LLM_MAX_TOKENS,
         temperature: float = LLM_TEMPERATURE,
     ) -> GenerationResult:
@@ -50,6 +51,7 @@ class ExplanationGenerator:
             pred_probs=pred_probs,
             evidence_items=evidence_items,
             retrieval_result=retrieval_result,
+            positive_labels=positive_labels,
         )
 
         raw_response = self.llm_client.generate(

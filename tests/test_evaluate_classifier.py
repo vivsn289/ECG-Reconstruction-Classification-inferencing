@@ -35,7 +35,7 @@ def test_evaluate_writes_npz_and_json(tmp_path):
     ckpt = str(tmp_path / "ck" / "best.pt")
     save_model_checkpoint(ckpt, ECGClassifier1D(num_classes=NUM_CLASSES).state_dict(), {"run_name": "unit"})
     out = tmp_path / "eval"
-    report = main(["--checkpoint", ckpt, "--max-records", "60", "--out-dir", str(out)])
+    report = main(["--checkpoint", ckpt, "--max-records", "60", "--out-dir", str(out), "--allow-dirty"])
     assert report["fold"] == 9 and report["run_name"] == "unit" and not report["contaminated_checkpoint"]
 
     d = np.load(out / "unit_fold9.npz")
@@ -52,3 +52,56 @@ def test_evaluate_writes_npz_and_json(tmp_path):
     assert j["provenance"]["git"]["commit"]
     assert set(j["metrics"]["per_class"]) == {"NORM", "MI", "STTC", "CD", "HYP"}
 
+
+
+def _clean_ckpt(tmp_path):
+    torch.manual_seed(0)
+    ckpt = str(tmp_path / "ck" / "best.pt")
+    save_model_checkpoint(ckpt, ECGClassifier1D(num_classes=NUM_CLASSES).state_dict(), {"run_name": "unit"})
+    return ckpt
+
+
+def test_fold10_requires_calibration_and_refuses_allow_dirty(tmp_path):
+    import pytest
+    from scripts.evaluate_classifier import main
+    ckpt = _clean_ckpt(tmp_path)
+    with pytest.raises(SystemExit, match="calibration"):
+        main(["--checkpoint", ckpt, "--fold", "10", "--out-dir", str(tmp_path)])
+    with pytest.raises(SystemExit, match="allow-dirty"):
+        main(["--checkpoint", ckpt, "--fold", "10", "--allow-dirty", "--out-dir", str(tmp_path)])
+
+
+def test_calibration_for_other_weights_is_refused(tmp_path):
+    import pytest
+    from scripts.evaluate_classifier import main
+    from src_ecg_1d.training.calibration import Calibration
+    ckpt = _clean_ckpt(tmp_path)
+    cal = str(tmp_path / "calibration.json")
+    Calibration("temperature", {"T": 2.0}, np.full(NUM_CLASSES, 0.3),
+                meta={"checkpoint_sha256": "0" * 64, "fit_fold": 9}).save(cal)
+    with pytest.raises(ValueError, match="refit"):
+        main(["--checkpoint", ckpt, "--calibration", cal, "--allow-dirty", "--out-dir", str(tmp_path)])
+
+
+@requires_ptbxl
+def test_evaluate_with_calibration_and_bootstrap(tmp_path):
+    from scripts.evaluate_classifier import main
+    from src_ecg_1d.training.calibration import Calibration
+    from src_ecg_1d.utils.checkpoints import file_sha256
+    ckpt = _clean_ckpt(tmp_path)
+    cal = str(tmp_path / "calibration.json")
+    Calibration("platt", {"a": [1.0] * 5, "b": [-1.0] * 5}, np.full(NUM_CLASSES, 0.3),
+                meta={"checkpoint_sha256": file_sha256(ckpt), "fit_fold": 9}).save(cal)
+    out = tmp_path / "eval"
+    r = main(["--checkpoint", ckpt, "--calibration", cal, "--bootstrap", "20", "--max-records", "80",
+              "--allow-dirty", "--out-dir", str(out)])
+    d = np.load(out / "unit_fold9.npz")
+    np.testing.assert_allclose(d["calibrated_probs"], 1 / (1 + np.exp(-(d["logits"] - 1.0))), rtol=1e-6)
+    # a monotonic per-class map leaves AUROC unchanged
+    for c in r["metrics"]["per_class"]:
+        a0, a1 = r["metrics"]["per_class"][c]["auroc"], r["metrics_calibrated_tuned"]["per_class"][c]["auroc"]
+        assert (a0 is None and a1 is None) or abs(a0 - a1) < 1e-12
+    assert r["metrics_calibrated_tuned"]["per_class"]["NORM"]["threshold"] == 0.3
+    b = r["bootstrap"]["auroc"]["macro"]
+    assert b["lo"] <= b["hi"]
+    assert {"ece_uniform", "ece_adaptive", "brier", "nll"} <= set(r["calibration_calibrated"])

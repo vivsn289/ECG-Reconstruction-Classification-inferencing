@@ -63,9 +63,12 @@ def test_delta_ig_one_record_steps8(record_delta_ig):
     assert np.isfinite(delta_ig).all()
     assert np.abs(delta_ig).sum() > 0                    # not all-zero
     assert attention.shape == (T,)
-    assert len(meta) >= 1
-    for m in meta:
-        assert m["pred_class"] != m["runner_up_class"]
+    assert meta["pred_class"] != meta["runner_up_class"]
+    assert len(meta["windows"]) >= 1
+    # predicted / runner-up are the top two CALIBRATED record probabilities
+    order = np.argsort(-meta["probs"], kind="mergesort")
+    assert (meta["pred_class"], meta["runner_up_class"]) == (order[0], order[1])
+    np.testing.assert_allclose(meta["probs"], np.mean([w["probs"] for w in meta["windows"]], axis=0))
 
 
 @requires_ptbxl
@@ -82,3 +85,12 @@ def test_evidence_extraction_returns_items(record_delta_ig):
     for e in items:
         assert 0 <= e.start_timestep < e.end_timestep <= T
         assert e.polarity in ("positive", "negative")
+
+
+def test_prompt_block1_shows_calibrated_probs_and_positive_labels():
+    from src_ecg_1d.generation.prompt_builder import PromptBuilder
+    pb = PromptBuilder.__new__(PromptBuilder)          # skip reading the system prompt file
+    text = pb._build_block1("MI", "STTC", [0.1, 0.8, 0.4, 0.05, 0.02], positive_labels=["MI", "STTC"])
+    assert "calibrated" in text
+    assert "Myocardial Infarction (MI), ST/T Change (STTC)" in text
+    assert "MI: 0.80" in text

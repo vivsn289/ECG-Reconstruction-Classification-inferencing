@@ -32,11 +32,11 @@ from configs.config_1d import (
     LABEL_ENCODER,
     CLASS_NAMES,
     BATCH_SIZE,
-    PREDICTION_THRESHOLD,
     SAMPLING_RATE,
 )
 from configs.config_1d import MODEL_CHECKPOINT
 from src_ecg_1d.utils.checkpoints import load_model_checkpoint
+from src_ecg_1d.training.calibration import load_calibration_for_checkpoint
 from src_ecg_1d.models.ecg_model import ECGClassifier1D
 from src_ecg_1d.data.loaders import PTBXLECGLoader
 from src_ecg_1d.data.dataset_1d import ECGWindowDataset
@@ -59,6 +59,7 @@ def main(argv=None):
     model = ECGClassifier1D(num_classes=NUM_CLASSES).to(DEVICE)
     load_model_checkpoint(model, args.checkpoint, DEVICE, refuse_contaminated=not args.allow_legacy)
     model.eval()
+    calibration = load_calibration_for_checkpoint(args.checkpoint)   # decisions use per-class thresholds
 
     # ------------------------------------------------------------------
     # Data
@@ -94,7 +95,8 @@ def main(argv=None):
         for x, y in val_loader:
             x = x.to(DEVICE)
             logits = model(x)
-            preds = (torch.sigmoid(logits) > PREDICTION_THRESHOLD).float().cpu()
+            probs = calibration.probs(logits.float().cpu().numpy())
+            preds = torch.from_numpy(calibration.positives(probs).astype("float32"))
             all_preds.append(preds)
             all_targets.append(y)
 
@@ -114,7 +116,7 @@ def main(argv=None):
         disp.plot(ax=axes[cls_idx], cmap="Blues", colorbar=False, values_format="d")
         axes[cls_idx].set_title(cls_name)
 
-    fig.suptitle("Per-Class Confusion Matrices (Validation Set)")
+    fig.suptitle(f"Per-Class Confusion Matrices (fold 9; {calibration.method}-calibrated, per-class thresholds)")
     plt.tight_layout()
     plt.savefig("visuals/confusion_matrix.png", dpi=300)
     plt.close()

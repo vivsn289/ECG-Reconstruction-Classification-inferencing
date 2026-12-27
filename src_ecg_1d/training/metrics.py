@@ -23,7 +23,7 @@
 import warnings
 
 import numpy as np
-from sklearn.metrics import precision_recall_fscore_support, roc_auc_score
+from sklearn.metrics import roc_auc_score
 
 
 def _np(a) -> np.ndarray:
@@ -84,13 +84,19 @@ def per_class_precision_recall_f1(y_true, y_prob, thresholds=0.5) -> dict:
 
     Returns {"precision": (C,), "recall": (C,), "f1": (C,), "support": (C,)}.
     """
+    # Counted directly rather than via sklearn.precision_recall_fscore_support:
+    # with a single class column sklearn reads (N, 1) as a 1-D binary target
+    # and labels=[0] then scores the NEGATIVE class.
     y_true, y_prob = _check(y_true, y_prob)
     y_pred = binarize(y_prob, thresholds)
-    p, r, f, s = precision_recall_fscore_support(
-        y_true, y_pred, average=None, zero_division=0,
-        labels=list(range(y_true.shape[1])),
-    )
-    return {"precision": p, "recall": r, "f1": f, "support": s}
+    tp = ((y_pred == 1) & (y_true == 1)).sum(axis=0)
+    fp = ((y_pred == 1) & (y_true == 0)).sum(axis=0)
+    fn = ((y_pred == 0) & (y_true == 1)).sum(axis=0)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        p = np.where(tp + fp > 0, tp / (tp + fp), 0.0)
+        r = np.where(tp + fn > 0, tp / (tp + fn), 0.0)
+        f = np.where(2 * tp + fp + fn > 0, 2 * tp / (2 * tp + fp + fn), 0.0)
+    return {"precision": p, "recall": r, "f1": f, "support": tp + fn}
 
 
 def per_class_f1(y_true, y_prob, thresholds=0.5) -> np.ndarray:

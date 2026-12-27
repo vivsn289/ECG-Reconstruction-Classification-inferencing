@@ -7,8 +7,10 @@
 *.faiss
 
 # Term-project checkpoints (large binaries; checkpoints/best_model.pt is the
-# only checkpoint tracked, and it must never be overwritten)
-/checkpoints/term/
+# only checkpoint tracked, and it must never be overwritten). Only the weights
+# are ignored: the small calibration.json next to each best.pt IS committed.
+/checkpoints/term/**/*.pt
+/checkpoints/term/**/*.tmp
 
 # Large raw arrays written by experiment scripts (configs/metrics JSON and
 # small tables under results_term/ ARE committed)

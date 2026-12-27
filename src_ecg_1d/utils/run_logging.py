@@ -55,3 +55,27 @@ def save_run_config(out_dir: str, args: dict, extra: dict = None) -> dict:
     with open(os.path.join(out_dir, "run_config.json"), "w") as f:
         json.dump(record, f, indent=2, default=str)
     return record
+
+
+class DirtyTreeError(RuntimeError):
+    """A reportable run was started with uncommitted changes to tracked files."""
+
+
+def require_clean_tree(allow_dirty: bool = False, what: str = "this run") -> dict:
+    """Refuse to start a reportable run from a dirty working tree.
+
+    Numbers we report must be reproducible from a commit, so tracked files
+    must have no uncommitted changes (untracked files, e.g. new results, are
+    ignored). allow_dirty=True only for development runs; the returned git
+    info (stored in the run's provenance) then has dirty=True.
+    """
+    info = git_info()
+    if info["dirty"] and not allow_dirty:
+        raise DirtyTreeError(
+            f"Refusing to start {what}: tracked files have uncommitted changes "
+            f"(HEAD {str(info['commit'])[:7]}). Commit first, or pass --allow-dirty "
+            "for a development run whose numbers will not be reported."
+        )
+    if info["dirty"]:
+        print(f"[WARN] {what}: working tree is DIRTY; numbers from this run must not be reported.")
+    return info

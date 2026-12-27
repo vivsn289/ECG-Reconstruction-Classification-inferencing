@@ -107,7 +107,11 @@ NUM_WORKERS = 2          # 2 saturates the RTX 4050 at batch 32 on this 4-CPU WS
 # Random seed for reproducibility (weight init, augmentation)
 RANDOM_SEED = 42
 
-# Multi-label prediction threshold: sigmoid(logit) above this counts as positive
+# Single threshold on RAW sigmoid outputs. Used only for the per-epoch training
+# log and as the "@0.5" baseline column in scripts/evaluate_classifier.py.
+# Every downstream decision (ΔIG targets, prompt probabilities, confusion
+# matrices) uses the fold-9 calibration + per-class thresholds in
+# checkpoints/term/<run>/calibration.json (src_ecg_1d/training/calibration.py).
 PREDICTION_THRESHOLD = 0.5
 
 # Stop training if validation macro-AUROC hasn't improved for this many epochs

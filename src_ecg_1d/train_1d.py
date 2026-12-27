@@ -65,7 +65,7 @@ from src_ecg_1d.training.trainer_1d import Trainer1D
 from src_ecg_1d.data.loaders import PTBXLECGLoader
 from src_ecg_1d.data.dataset_1d import ECGWindowDataset
 from src_ecg_1d.utils.checkpoints import save_model_checkpoint
-from src_ecg_1d.utils.run_logging import git_info, save_run_config
+from src_ecg_1d.utils.run_logging import require_clean_tree, save_run_config
 from src_ecg_1d.data.transforms_1d import (
     Compose,
     AmplitudeScaling,
@@ -150,6 +150,8 @@ def parse_args(argv=None):
     p.add_argument("--num-workers", type=int, default=NUM_WORKERS)
     p.add_argument("--lr", type=float, default=LEARNING_RATE)
     p.add_argument("--patience", type=int, default=EARLY_STOPPING_PATIENCE)
+    p.add_argument("--allow-dirty", action="store_true",
+                   help="development only: allow uncommitted changes (results must not be reported)")
     p.add_argument("--max-train-records", type=int, default=None,
                    help="debug only: use the first N fold-1..8 records")
     p.add_argument("--max-val-records", type=int, default=None,
@@ -159,6 +161,7 @@ def parse_args(argv=None):
 
 def main(argv=None):
     args = parse_args(argv)
+    git_at_start = require_clean_tree(args.allow_dirty, "training")
     run_name = args.run_name or f"{datetime.datetime.now():%Y%m%d-%H%M%S}_seed{args.seed}"
     ckpt_dir = os.path.join(TERM_CHECKPOINT_DIR, run_name)
     out_dir = os.path.join(RESULTS_TERM_DIR, run_name)
@@ -280,11 +283,12 @@ def main(argv=None):
         "pos_weights": pos_weights.tolist(),
         "device": str(DEVICE),
         "selection_metric": SELECTION_METRIC,
+        "git_at_start": git_at_start,
     })
     ckpt_meta_base = {
         "run_name": run_name,
         "seed": args.seed,
-        "git": git_info(),
+        "git": git_at_start,
         "split": run_config["split"],
         "selection_metric": SELECTION_METRIC,
         "results_dir": out_dir,

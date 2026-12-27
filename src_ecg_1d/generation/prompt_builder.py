@@ -10,7 +10,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Dict, List
+from typing import Dict, List, Optional
 
 import numpy as np
 
@@ -80,14 +80,18 @@ class PromptBuilder:
         evidence_items: List[EvidenceItem],
         retrieval_result: RetrievalResult,
         max_evidence_items: int = LLM_MAX_EVIDENCE_ITEMS,
+        positive_labels: Optional[List[str]] = None,
     ) -> StructuredPrompt:
         """Construct the full prompt.
 
         Args:
             pred_class: predicted class short name, e.g. "MI".
             runner_up_class: runner-up class short name, e.g. "STTC".
-            pred_probs: sigmoid probabilities for all classes, ordered per
-                CLASS_NAMES (multi-label — do not sum to 1).
+            pred_probs: CALIBRATED probabilities for all classes, ordered per
+                CLASS_NAMES (multi-label — do not sum to 1); from
+                training.calibration.record_prediction.
+            positive_labels: classes whose calibrated probability reaches its
+                per-class threshold (tuned on fold 9); shown in Block 1.
             evidence_items: EvidenceItem list from extract_evidence(),
                 already sorted by magnitude (highest first).
             retrieval_result: RetrievalResult from Retriever.retrieve().
@@ -102,7 +106,7 @@ class PromptBuilder:
         tag_registry: Dict[str, TaggedEvidence] = {}
         shown_evidence = evidence_items[:max_evidence_items]
 
-        block1 = self._build_block1(pred_class, runner_up_class, pred_probs)
+        block1 = self._build_block1(pred_class, runner_up_class, pred_probs, positive_labels)
         block2 = self._build_block2(shown_evidence, pred_class, runner_up_class, tag_registry)
         block3 = self._build_block3(retrieval_result, tag_registry)
         block4 = self._build_block4(pred_class, runner_up_class)
@@ -115,7 +119,8 @@ class PromptBuilder:
             tag_registry=tag_registry,
         )
 
-    def _build_block1(self, pred_class: str, runner_up_class: str, pred_probs: List[float]) -> str:
+    def _build_block1(self, pred_class: str, runner_up_class: str, pred_probs: List[float],
+                      positive_labels: Optional[List[str]] = None) -> str:
         pred_prob = pred_probs[CLASS_NAMES.index(pred_class)]
         runner_up_prob = pred_probs[CLASS_NAMES.index(runner_up_class)]
 
@@ -126,10 +131,13 @@ class PromptBuilder:
             f"Runner-up class: {_CLASS_FULL_NAMES.get(runner_up_class, runner_up_class)}",
             f"Runner-up probability: {runner_up_prob:.2f}",
             "",
-            "All class probabilities (sigmoid, multi-label):",
+            "All class probabilities (calibrated on validation data; multi-label, they do not sum to 1):",
         ]
         for name, prob in zip(CLASS_NAMES, pred_probs):
             lines.append(f"  {name}: {prob:.2f}")
+        if positive_labels is not None:
+            called = ", ".join(_CLASS_FULL_NAMES.get(c, c) for c in positive_labels) or "none"
+            lines += ["", f"Classes called positive (each above its own validation-tuned threshold): {called}"]
 
         return "\n".join(lines)
 

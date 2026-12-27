@@ -25,14 +25,12 @@ import json
 import os
 from enum import Enum
 
-import numpy as np
 import torch
 
 from configs.config_1d import (
     CHECKPOINT_DIR,
     DATA_ROOT,
     EXPLAIN_RECORD_INDICES,
-    LABEL_DECODER,
     LEAD_NAMES,
     LLM_PROVIDER,
     NUM_CLASSES,
@@ -42,6 +40,7 @@ from configs.config_1d import (
 from configs.config_1d import MODEL_CHECKPOINT
 from src_ecg_1d.utils.checkpoints import load_model_checkpoint
 from src_ecg_1d.contrastive.delta_ig import compute_record_contrastive_ig
+from src_ecg_1d.training.calibration import load_calibration_for_checkpoint
 from src_ecg_1d.contrastive.evidence import evidence_to_query, extract_evidence
 from src_ecg_1d.data.loaders import PTBXLECGLoader
 from src_ecg_1d.generation.generator import ExplanationGenerator
@@ -63,7 +62,7 @@ def _json_default(obj):
     return str(obj)
 
 
-def run_pipeline(model, loader, records, retriever, generator, verifier, record_idx: int) -> None:
+def run_pipeline(model, calibration, loader, records, retriever, generator, verifier, record_idx: int) -> None:
     """Run the full Layer 1-5 pipeline for one record."""
     record = records[record_idx]
     ecg = loader.load_ecg(record["record_path"])  # (12, T)
@@ -74,15 +73,15 @@ def run_pipeline(model, loader, records, retriever, generator, verifier, record_
 
     # ── Layer 1: Contrastive IG + evidence ──────────────────────────────────
     print("[LAYER 1] Computing contrastive IG + evidence ...")
-    delta_ig_full, attention_full, window_metadata = compute_record_contrastive_ig(
-        model, ecg, DEVICE, include_attention=True
+    delta_ig_full, attention_full, rec_pred = compute_record_contrastive_ig(
+        model, ecg, DEVICE, calibration, include_attention=True
     )
 
-    mean_probs = np.mean([m["probs"] for m in window_metadata], axis=0)
-    pred_probs = [float(p) for p in mean_probs]
-    sorted_idx = np.argsort(mean_probs)[::-1]
-    pred_class = LABEL_DECODER[int(sorted_idx[0])]
-    runner_up_class = LABEL_DECODER[int(sorted_idx[1])]
+    # calibrated record-level probabilities; same pair ΔIG contrasted
+    pred_probs = [float(p) for p in rec_pred["probs"]]
+    pred_class = rec_pred["pred_class_name"]
+    runner_up_class = rec_pred["runner_up_class_name"]
+    positive_labels = rec_pred["positive_labels"]
 
     evidence = extract_evidence(delta_ig_full, lead_names=LEAD_NAMES, attention_upsampled=attention_full)
     print(f"  Predicted: {pred_class}  |  Runner-up: {runner_up_class}  |  {len(evidence)} evidence items")
@@ -104,6 +103,7 @@ def run_pipeline(model, loader, records, retriever, generator, verifier, record_
         pred_probs=pred_probs,
         evidence_items=evidence,
         retrieval_result=retrieval_result,
+        positive_labels=positive_labels,
     )
     print(f"  {len(generation_result.parsed_response.claims)} claims parsed from the LLM response")
 
@@ -125,6 +125,9 @@ def run_pipeline(model, loader, records, retriever, generator, verifier, record_
             "pred_class": pred_class,
             "runner_up_class": runner_up_class,
             "pred_probs": pred_probs,
+            "raw_probs": [float(p) for p in rec_pred["raw_probs"]],
+            "positive_labels": positive_labels,
+            "calibration_method": rec_pred["calibration_method"],
         },
         "evidence_items": [dataclasses.asdict(e) for e in evidence],
         "retrieval": {
@@ -171,6 +174,7 @@ def main(argv=None) -> None:
     model = ECGClassifier1D(num_classes=NUM_CLASSES).to(DEVICE)
     load_model_checkpoint(model, CHECKPOINT_PATH, DEVICE, refuse_contaminated=not args.allow_legacy)
     model.eval()
+    calibration = load_calibration_for_checkpoint(CHECKPOINT_PATH)   # fold-9 calibration + thresholds
 
     loader = PTBXLECGLoader(DATA_ROOT, sampling_rate=SAMPLING_RATE)
     records = loader.get_records()
@@ -183,7 +187,7 @@ def main(argv=None) -> None:
     verifier = Verifier(embedder=retriever.embedder)
 
     for record_idx in EXPLAIN_RECORD_INDICES:
-        run_pipeline(model, loader, records, retriever, generator, verifier, record_idx)
+        run_pipeline(model, calibration, loader, records, retriever, generator, verifier, record_idx)
 
 
 if __name__ == "__main__":

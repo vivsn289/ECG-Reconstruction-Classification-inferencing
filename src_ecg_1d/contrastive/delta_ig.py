@@ -7,6 +7,13 @@
 # Positive ΔIG at a (lead, timestep) means that region pushed the model
 # toward the predicted class over the runner-up.
 # Negative ΔIG means that region would have supported the runner-up instead.
+#
+# Predicted and runner-up are the two highest CALIBRATED record-level
+# probabilities (training.calibration.record_prediction, using the
+# calibration.json fitted on fold 9 for this checkpoint). Raw sigmoid outputs
+# are inflated by pos_weight differently per class, so ranking classes on
+# them would pick a different pair for ~20% of fold-9 records. The same pair
+# is used for every window of a record. IG itself still explains raw logits.
 
 import numpy as np
 import torch
@@ -15,136 +22,121 @@ from configs.config_1d import (
     IG_STEPS,
     WINDOW_SIZE,
     STRIDE,
-    LABEL_DECODER,
 )
 from src_ecg_1d.explainability.integrated_gradients import integrated_gradients
 from src_ecg_1d.explainability.attention_utils import aggregate_attention
 from src_ecg_1d.explainability.visualization import upsample_attention
 from src_ecg_1d.data.windowing import sliding_window
+from src_ecg_1d.training.calibration import Calibration, record_prediction
 
 
 def compute_contrastive_ig(
     model,
     x: torch.Tensor,
+    pred_class: int,
+    runner_up_class: int,
     baseline: torch.Tensor = None,
     steps: int = IG_STEPS,
-) -> tuple:
-    """Compute contrastive IG for a single ECG window.
+) -> torch.Tensor:
+    """ΔIG = IG(pred_class) - IG(runner_up_class) for a single ECG window.
 
-    Runs IG twice — once for the predicted class and once for the runner-up —
-    then subtracts to get ΔIG, which highlights what the model uses to
-    distinguish its top two hypotheses.
+    The two target classes are chosen by the caller (normally from
+    calibrated record-level probabilities, see compute_record_contrastive_ig),
+    so all windows of a record contrast the same pair.
 
     Args:
         model: ECGClassifier1D in eval mode, on the target device.
         x: input tensor of shape (1, 12, 1000), on the same device as model.
+        pred_class, runner_up_class: class indices to contrast.
         baseline: baseline tensor of the same shape as x.
             If None, uses per-channel mean of x broadcast across time.
         steps: number of Riemann approximation steps for IG.
 
     Returns:
         delta_ig: tensor of shape (12, 1000).
-            Positive values support the predicted class; negative support runner-up.
-        metadata: dict with keys:
-            "pred_class"         — int, highest sigmoid-probability class index
-            "runner_up_class"    — int, second-highest probability class index
-            "pred_class_name"    — str, e.g. "MI"
-            "runner_up_class_name" — str, e.g. "STTC"
-            "probs"              — np.ndarray (num_classes,), sigmoid probabilities
-                                    (independent per class, do not sum to 1 —
-                                    the model is trained multi-label)
+            Positive values support pred_class; negative support runner_up_class.
     """
+    if pred_class == runner_up_class:
+        raise ValueError("pred_class and runner_up_class must differ")
     model.eval()
 
     if baseline is None:
         channel_means = x.mean(dim=-1, keepdim=True)  # (1, 12, 1)
         baseline = channel_means.expand_as(x)
 
-    with torch.no_grad():
-        logits = model(x)
-        probs = torch.sigmoid(logits)[0]  # (num_classes,) — independent per-class probs
-
-    probs_np = probs.cpu().numpy()
-    sorted_indices = np.argsort(probs_np)[::-1]
-    pred_class = int(sorted_indices[0])
-    runner_up_class = int(sorted_indices[1])
-
-    ig_pred = integrated_gradients(model, x, pred_class, baseline, steps)      # (12, 1000)
-    ig_runner = integrated_gradients(model, x, runner_up_class, baseline, steps)  # (12, 1000)
-
-    delta_ig = ig_pred - ig_runner
-
-    metadata = {
-        "pred_class": pred_class,
-        "runner_up_class": runner_up_class,
-        "pred_class_name": LABEL_DECODER[pred_class],
-        "runner_up_class_name": LABEL_DECODER[runner_up_class],
-        "probs": probs_np,
-    }
-
-    return delta_ig, metadata
+    ig_pred = integrated_gradients(model, x, pred_class, baseline, steps)          # (12, 1000)
+    ig_runner = integrated_gradients(model, x, runner_up_class, baseline, steps)   # (12, 1000)
+    return ig_pred - ig_runner
 
 
 def compute_record_contrastive_ig(
     model,
     ecg: np.ndarray,
     device: torch.device,
+    calibration: Calibration,
     include_attention: bool = True,
     steps: int = IG_STEPS,
 ) -> tuple:
     """Compute contrastive IG over all sliding windows of a full ECG recording.
 
-    Stitches per-window ΔIG tensors into a full-length per-lead attribution
-    map using overlap averaging. Per-lead structure is preserved so downstream
-    evidence extraction can reason about individual leads.
+    1. Logits for every window; record prediction from CALIBRATED probabilities
+       (mean of calibrated window probabilities; predicted / runner-up = top 2;
+       positive_labels = classes at or above their fold-9 thresholds).
+    2. ΔIG for that one (predicted, runner-up) pair in every window, stitched
+       into a full-length per-lead map with overlap averaging.
 
     Args:
         model: ECGClassifier1D in eval mode.
         ecg: numpy array of shape (12, total_length) — the full ECG signal.
         device: torch device on which to run inference.
+        calibration: Calibration for this checkpoint
+            (training.calibration.load_calibration_for_checkpoint). Pass
+            Calibration.identity() only for tests on untrained models.
         include_attention: if True, also compute and return a full-length
             attention importance array for use in evidence cross-checking.
         steps: number of IG interpolation steps per window (default IG_STEPS).
 
     Returns:
         delta_ig_full: float32 numpy array of shape (12, total_length).
-            Per-lead ΔIG averaged over overlapping windows.
-        attention_full: float32 numpy array of shape (total_length,), or None
-            when include_attention is False. Upsampled attention rollout
-            stitched across windows with overlap averaging.
-        window_metadata: list of per-window dicts (from compute_contrastive_ig),
-            each augmented with "window_index", "start", "end".
+        attention_full: float32 numpy array of shape (total_length,), or None.
+        record: dict from training.calibration.record_prediction — "probs"
+            (calibrated), "raw_probs", "pred_class", "runner_up_class",
+            "pred_class_name", "runner_up_class_name", "positive_labels",
+            "calibration_method" — plus "windows": per-window dicts with
+            "window_index", "start", "end", "logits", "probs" (calibrated).
     """
     _, total_length = ecg.shape
     windows = sliding_window(ecg, WINDOW_SIZE, STRIDE)
+    xs = [torch.tensor(w, dtype=torch.float32).unsqueeze(0).to(device) for w in windows]
+
+    model.eval()
+    with torch.no_grad():
+        window_logits = np.stack([model(x)[0].float().cpu().numpy() for x in xs])   # (W, C)
+    record = record_prediction(window_logits, calibration)
+    pred_class, runner_up_class = record["pred_class"], record["runner_up_class"]
 
     delta_ig_accum = np.zeros((12, total_length), dtype=np.float64)
     overlap_count = np.zeros(total_length, dtype=np.float64)
-
     attn_accum = np.zeros(total_length, dtype=np.float64) if include_attention else None
     attn_overlap = np.zeros(total_length, dtype=np.float64) if include_attention else None
 
-    window_metadata = []
-
-    for i, window in enumerate(windows):
+    window_info = []
+    for i, x in enumerate(xs):
         start = i * STRIDE
         end = start + WINDOW_SIZE
 
-        x = torch.tensor(window, dtype=torch.float32).unsqueeze(0).to(device)
-
         # Per-channel mean baseline: shape (1, 12, 1) → expanded to (1, 12, 1000)
-        channel_means = x.mean(dim=-1, keepdim=True)
-        baseline = channel_means.expand_as(x)
-
-        delta_ig_window, meta = compute_contrastive_ig(model, x, baseline, steps=steps)
+        baseline = x.mean(dim=-1, keepdim=True).expand_as(x)
+        delta_ig_window = compute_contrastive_ig(model, x, pred_class, runner_up_class, baseline, steps=steps)
 
         delta_ig_accum[:, start:end] += delta_ig_window.cpu().numpy()
         overlap_count[start:end] += 1.0
 
-        meta["window_index"] = i
-        meta["start"] = start
-        meta["end"] = end
-        window_metadata.append(meta)
+        window_info.append({
+            "window_index": i, "start": start, "end": end,
+            "logits": window_logits[i],
+            "probs": calibration.probs(window_logits[i]),
+        })
 
         if include_attention:
             with torch.no_grad():
@@ -163,4 +155,5 @@ def compute_record_contrastive_ig(
         attn_overlap[attn_overlap == 0] = 1.0
         attention_full = (attn_accum / attn_overlap).astype(np.float32)
 
-    return delta_ig_full, attention_full, window_metadata
+    record["windows"] = window_info
+    return delta_ig_full, attention_full, record

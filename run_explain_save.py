@@ -14,7 +14,6 @@ sys.path.insert(0, os.path.dirname(__file__))
 from configs.config_1d import (
     DATA_ROOT, CHECKPOINT_DIR, NUM_CLASSES, WINDOW_SIZE, STRIDE,
     LABEL_DECODER, EXPLAIN_RECORD_INDICES, IG_STEPS, SAMPLING_RATE,
-    PREDICTION_THRESHOLD,
 )
 from configs.config_1d import MODEL_CHECKPOINT
 from src_ecg_1d.utils.checkpoints import load_model_checkpoint
@@ -22,6 +21,7 @@ from src_ecg_1d.models.ecg_model import ECGClassifier1D
 from src_ecg_1d.data.loaders import PTBXLECGLoader
 from src_ecg_1d.data.windowing import sliding_window
 from src_ecg_1d.explainability.integrated_gradients import integrated_gradients
+from src_ecg_1d.training.calibration import load_calibration_for_checkpoint, record_prediction
 
 CHECKPOINT_PATH = MODEL_CHECKPOINT   # override with env ECG_CHECKPOINT=...
 OUT_DIR = "visuals"
@@ -42,7 +42,7 @@ def ig_lead_mean_abs(model, x, baseline, target_class, steps=50):
     return ig.abs().mean(dim=0).cpu().numpy()
 
 
-def explain_and_save(model, loader, records, record_idx):
+def explain_and_save(model, calibration, loader, records, record_idx):
     record = records[record_idx]
     ecg = loader.load_ecg(record["record_path"])
     true_label = record["label"]
@@ -52,23 +52,20 @@ def explain_and_save(model, loader, records, record_idx):
     windows = sliding_window(ecg, WINDOW_SIZE, STRIDE)
     global_ig = np.zeros(total_length, dtype=np.float32)
     ig_overlap = np.zeros(total_length, dtype=np.float32)
-    best_logits, best_abnormal_score = None, -1.0
+    # Record prediction from CALIBRATED probabilities (same rule as ΔIG and the
+    # RAG pipeline); its top class is the IG target in every window.
+    with torch.no_grad():
+        window_logits = np.stack([
+            model(torch.tensor(w, dtype=torch.float32).unsqueeze(0).to(DEVICE))[0].float().cpu().numpy()
+            for w in windows])
+    rec = record_prediction(window_logits, calibration)
 
     for i, window in enumerate(windows):
         start = i * STRIDE
         end = start + WINDOW_SIZE
         x = torch.tensor(window, dtype=torch.float32).unsqueeze(0).to(DEVICE)
 
-        with torch.no_grad():
-            logits, _ = model(x, return_attention=True)
-            probs = torch.sigmoid(logits)  # independent per-class probs, multi-label
-
-        score = 1.0 - probs[0, 0].item()
-        if score > best_abnormal_score:
-            best_abnormal_score = score
-            best_logits = logits
-
-        pred_class = logits.argmax(dim=1).item()
+        pred_class = rec["pred_class"]
         channel_means = ecg[:, start:end].mean(axis=1, keepdims=True)
         baseline_np = np.repeat(channel_means, WINDOW_SIZE, axis=1)
         baseline = torch.tensor(baseline_np, dtype=torch.float32).unsqueeze(0).to(DEVICE)
@@ -82,13 +79,9 @@ def explain_and_save(model, loader, records, record_idx):
     global_ig -= global_ig.min()
     global_ig /= (global_ig.max() + 1e-8)
 
-    probs = torch.sigmoid(best_logits)
-    pred_class = probs.argmax(dim=1).item()  # highest-probability class, for the plot title
-    above_threshold = (probs > PREDICTION_THRESHOLD).nonzero(as_tuple=True)[1].tolist()
-    predicted_labels = [LABEL_DECODER[c] for c in above_threshold]
     print(
-        f"  Predicted: {LABEL_DECODER[pred_class]} | Above threshold: {predicted_labels} "
-        f"| Probs: {probs.cpu().numpy()}"
+        f"  Predicted: {rec['pred_class_name']} | Above per-class threshold: {rec['positive_labels']} "
+        f"| Calibrated probs: {rec['probs'].round(3)}"
     )
 
     fig, ax1 = plt.subplots(figsize=(14, 4))
@@ -120,13 +113,14 @@ def main():
     model = ECGClassifier1D(num_classes=NUM_CLASSES).to(DEVICE)
     load_model_checkpoint(model, CHECKPOINT_PATH, DEVICE)  # warns loudly on the legacy checkpoint
     model.eval()
+    calibration = load_calibration_for_checkpoint(CHECKPOINT_PATH)   # fold-9 calibration + thresholds
 
     loader = PTBXLECGLoader(DATA_ROOT, sampling_rate=SAMPLING_RATE)
     records = loader.get_records()
 
     for record_idx in EXPLAIN_RECORD_INDICES:
         print("\n" + "=" * 60)
-        explain_and_save(model, loader, records, record_idx)
+        explain_and_save(model, calibration, loader, records, record_idx)
 
 
 if __name__ == "__main__":

@@ -4,8 +4,9 @@
 #
 # For each configured record, this script:
 #   1. Loads the ECG signal
-#   2. Runs the model over all sliding windows
-#   3. Computes Integrated Gradients (IG) per window
+#   2. Runs the model over all sliding windows; the record prediction comes
+#      from calibrated probabilities (training.calibration.record_prediction)
+#   3. Computes Integrated Gradients (IG) per window for that predicted class
 #   4. Stitches IG attributions back to the full signal length
 #   5. Displays/saves ECG + IG overlay plots
 #
@@ -32,7 +33,6 @@ from configs.config_1d import (
     EXPLAIN_RECORD_INDICES,
     IG_STEPS,
     SAMPLING_RATE,
-    PREDICTION_THRESHOLD,
 )
 from configs.config_1d import MODEL_CHECKPOINT
 from src_ecg_1d.utils.checkpoints import load_model_checkpoint
@@ -40,6 +40,7 @@ from src_ecg_1d.models.ecg_model import ECGClassifier1D
 from src_ecg_1d.data.loaders import PTBXLECGLoader
 from src_ecg_1d.data.windowing import sliding_window
 from src_ecg_1d.explainability.integrated_gradients import integrated_gradients
+from src_ecg_1d.training.calibration import load_calibration_for_checkpoint, record_prediction
 
 CHECKPOINT_PATH = MODEL_CHECKPOINT   # override with env ECG_CHECKPOINT=...
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -59,7 +60,7 @@ def ig_lead_mean_abs(model, x, baseline, target_class, steps=50):
     return ig.abs().mean(dim=0).cpu().numpy()
 
 
-def explain_record(model, loader, records, record_idx):
+def explain_record(model, calibration, loader, records, record_idx):
     """Run IG-based explanation for one record and display the result."""
     record = records[record_idx]
     # ecg shape: (12, T)
@@ -75,8 +76,13 @@ def explain_record(model, loader, records, record_idx):
     global_ig = np.zeros(total_length, dtype=np.float32)
     ig_overlap = np.zeros(total_length, dtype=np.float32)  # count of windows covering each position
 
-    best_logits = None
-    best_abnormal_score = -1.0
+    # Record prediction from CALIBRATED probabilities (same rule as ΔIG and the
+    # RAG pipeline); its top class is the IG target in every window.
+    with torch.no_grad():
+        window_logits = np.stack([
+            model(torch.tensor(w, dtype=torch.float32).unsqueeze(0).to(DEVICE))[0].float().cpu().numpy()
+            for w in windows])
+    rec = record_prediction(window_logits, calibration)
 
     for i, window in enumerate(windows):
         start = i * STRIDE
@@ -84,17 +90,7 @@ def explain_record(model, loader, records, record_idx):
 
         x = torch.tensor(window, dtype=torch.float32).unsqueeze(0).to(DEVICE)
 
-        with torch.no_grad():
-            logits, _ = model(x, return_attention=True)
-            probs = torch.sigmoid(logits)  # independent per-class probs, multi-label
-
-        # Track the window with the highest abnormality signal (least NORM prob)
-        abnormal_score = 1.0 - probs[0, 0].item()
-        if abnormal_score > best_abnormal_score:
-            best_abnormal_score = abnormal_score
-            best_logits = logits
-
-        pred_class = logits.argmax(dim=1).item()
+        pred_class = rec["pred_class"]
 
         # Baseline: per-channel mean of this window, broadcast across time
         # This gives a more meaningful baseline than zeros when signals are offset
@@ -121,16 +117,11 @@ def explain_record(model, loader, records, record_idx):
     global_ig -= global_ig.min()
     global_ig /= (global_ig.max() + 1e-8)
 
-    # Final prediction: from the most abnormal window
-    probs = torch.sigmoid(best_logits)
-    pred_class = probs.argmax(dim=1).item()  # highest-probability class, for the plot title
-    above_threshold = (probs > PREDICTION_THRESHOLD).nonzero(as_tuple=True)[1].tolist()
-    predicted_labels = [LABEL_DECODER[c] for c in above_threshold]
-
+    pred_class = rec["pred_class"]
     print("[RESULT]")
-    print(f"  Primary label      : {LABEL_DECODER[pred_class]}")
-    print(f"  Above threshold    : {predicted_labels}")
-    print(f"  Probabilities      : {probs.cpu().numpy()}")
+    print(f"  Primary label      : {rec['pred_class_name']}")
+    print(f"  Above threshold    : {rec['positive_labels']}  (calibrated, per-class fold-9 thresholds)")
+    print(f"  Probabilities      : {rec['probs'].round(3)}  (calibrated)")
 
     # Plot ECG signal (Lead I) with IG overlay on secondary axis
     fig, ax1 = plt.subplots(figsize=(14, 4))
@@ -158,6 +149,7 @@ def main():
     model = ECGClassifier1D(num_classes=NUM_CLASSES).to(DEVICE)
     load_model_checkpoint(model, CHECKPOINT_PATH, DEVICE)  # warns loudly on the legacy checkpoint
     model.eval()
+    calibration = load_calibration_for_checkpoint(CHECKPOINT_PATH)   # fold-9 calibration + thresholds
 
     loader = PTBXLECGLoader(DATA_ROOT, sampling_rate=SAMPLING_RATE)
     records = loader.get_records()
@@ -165,7 +157,7 @@ def main():
     for record_idx in EXPLAIN_RECORD_INDICES:
         print("\n" + "=" * 70)
         print(f"[INFO] Explaining record index: {record_idx}")
-        explain_record(model, loader, records, record_idx)
+        explain_record(model, calibration, loader, records, record_idx)
 
 
 if __name__ == "__main__":

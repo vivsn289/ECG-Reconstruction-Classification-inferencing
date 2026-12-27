@@ -113,6 +113,6 @@ def test_evaluate_classifier_allow_legacy_marks_outputs(tmp_path):
     from scripts.evaluate_classifier import main
     with pytest.warns(ContaminatedCheckpointWarning):
         report = main(["--checkpoint", LEGACY_CHECKPOINT_PATH, "--allow-legacy",
-                       "--max-records", "40", "--out-dir", str(tmp_path)])
+                       "--max-records", "40", "--out-dir", str(tmp_path), "--allow-dirty"])
     assert report["contaminated_checkpoint"] is True
     assert report["run_name"].startswith("LEGACY_CONTAMINATED_")

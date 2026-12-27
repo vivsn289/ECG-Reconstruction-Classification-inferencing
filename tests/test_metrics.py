@@ -113,3 +113,25 @@ def test_classification_metrics_bundle():
 def test_shape_mismatch_raises():
     with pytest.raises(ValueError):
         macro_auroc(Y, P[:, :1])
+
+
+def test_single_class_column_scores_the_positive_class():
+    # regression: sklearn treats an (N, 1) indicator as 1-D binary and
+    # labels=[0] would score the negative class (P=1, R=0.5 here)
+    y = np.array([[1], [1], [0], [0]])
+    p = np.array([[0.9], [0.4], [0.6], [0.1]])
+    prf = per_class_precision_recall_f1(y, p, 0.25)          # preds [1,1,1,0]
+    np.testing.assert_allclose(prf["precision"], [2 / 3])
+    np.testing.assert_allclose(prf["recall"], [1.0])
+    np.testing.assert_allclose(prf["f1"], [0.8])
+
+
+def test_prf_matches_sklearn_on_multilabel():
+    from sklearn.metrics import precision_recall_fscore_support
+    rng = np.random.default_rng(0)
+    y = rng.integers(0, 2, (200, 5))
+    p = rng.random((200, 5))
+    ours = per_class_precision_recall_f1(y, p, 0.5)
+    ref = precision_recall_fscore_support(y, (p >= 0.5).astype(int), average=None, zero_division=0)
+    for a, b in zip((ours["precision"], ours["recall"], ours["f1"], ours["support"]), ref):
+        np.testing.assert_allclose(a, b)

@@ -32,7 +32,7 @@ class CaseEntry:
     true_labels: List[str]       # ground truth superclasses (multi-hot decoded)
     pred_class: str              # model's highest-confidence prediction
     runner_up_class: str         # second-highest
-    pred_probs: List[float]      # sigmoid probabilities for all 5 classes
+    pred_probs: List[float]      # calibrated probabilities for all 5 classes
 
 
 @dataclass

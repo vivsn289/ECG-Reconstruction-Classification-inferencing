@@ -64,11 +64,21 @@ def fold1_records(loader):
 
 
 @pytest.fixture(scope="session")
-def record_delta_ig(model, loader, fold1_records, device):
+def calibration():
+    """The fold-9 calibration of MODEL_CHECKPOINT if both exist, else the
+    identity (uncalibrated sigmoid, threshold 0.5) for a random-init model."""
+    from src_ecg_1d.training.calibration import Calibration, calibration_path_for, load_calibration_for_checkpoint
+    if os.path.exists(MODEL_CHECKPOINT) and os.path.exists(calibration_path_for(MODEL_CHECKPOINT)):
+        return load_calibration_for_checkpoint(MODEL_CHECKPOINT)
+    return Calibration.identity()
+
+
+@pytest.fixture(scope="session")
+def record_delta_ig(model, calibration, loader, fold1_records, device):
     """ΔIG for one real fold-1 record with steps=8, computed once and shared."""
     from src_ecg_1d.contrastive.delta_ig import compute_record_contrastive_ig
     ecg = loader.load_ecg(fold1_records[0]["record_path"])
     delta_ig, attention, meta = compute_record_contrastive_ig(
-        model, ecg, device, include_attention=True, steps=8
+        model, ecg, device, calibration, include_attention=True, steps=8
     )
     return ecg, delta_ig, attention, meta

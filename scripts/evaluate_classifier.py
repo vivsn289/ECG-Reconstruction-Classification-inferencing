@@ -14,13 +14,25 @@
 #       window_probs         (W, C)   sigmoid(window_logits)
 #       window_record_index  (W,)     row in the record arrays each window belongs to
 #       class_names          (C,)
+#       calibrated_probs     (R, C)   only with --calibration: mean of calibrated window probs
 #   results_term/eval/<run_name>_fold<k>_metrics.json
-#       macro / per-class AUROC, F1, precision, recall at --threshold, the
-#       window-aggregation rule and window counts, checkpoint identity
-#       (path, SHA-256, training metadata), git commit, args and config.
+#       "metrics": macro / per-class AUROC, F1, precision, recall on the raw
+#       sigmoid probabilities at --threshold (0.5); "calibration_raw":
+#       ECE (15 equal-width and 15 equal-mass bins), Brier, NLL of the raw
+#       probabilities. With --calibration also "metrics_calibrated_tuned"
+#       (calibrated probs, fold-9 per-class thresholds), "metrics_calibrated_0p5"
+#       and "calibration_calibrated". With --bootstrap N, 95% percentile CIs
+#       over records. Plus the window-aggregation rule and window counts,
+#       checkpoint identity (path, SHA-256, training metadata), git commit,
+#       args and config.
 #
-# Fold discipline: default fold is 9 (validation). Fold 10 is the test fold
-# and is evaluated only when --fold 10 is passed explicitly.
+# Fold discipline: default fold is 9 (validation). Fold 10 is the test fold:
+# it is evaluated only when --fold 10 is passed explicitly, only with a
+# frozen --calibration, only from a clean git tree, and only once per run
+# name (an existing fold-10 result is never overwritten).
+#
+# Reportable runs need a clean working tree (CLAUDE.md); --allow-dirty is
+# for development and is refused on fold 10.
 #
 # The legacy checkpoints/best_model.pt (or any file with its SHA-256) has
 # seen folds 9/10: loading it raises ContaminatedCheckpointError unless
@@ -28,7 +40,8 @@
 #
 # Usage (from the repo root):
 #   python -m scripts.evaluate_classifier --checkpoint checkpoints/term/bce_full_seed42/best.pt
-#   python -m scripts.evaluate_classifier --checkpoint ... --fold 10     # final test only
+#   python -m scripts.evaluate_classifier --checkpoint ... --calibration checkpoints/term/<run>/calibration.json \
+#       --fold 10 --bootstrap 1000                                     # final test, once
 
 import argparse
 import datetime
@@ -36,6 +49,7 @@ import json
 import os
 import sys
 import time
+import warnings
 
 import numpy as np
 import torch
@@ -54,9 +68,10 @@ from configs.config_1d import (
 from src_ecg_1d.data.loaders import PTBXLECGLoader
 from src_ecg_1d.data.windowing import sliding_window
 from src_ecg_1d.models.ecg_model import ECGClassifier1D
-from src_ecg_1d.training.metrics import classification_metrics
+from src_ecg_1d.training.calibration import Calibration, bootstrap_ci, calibration_metrics, ece_per_class
+from src_ecg_1d.training.metrics import classification_metrics, per_class_auroc, per_class_f1
 from src_ecg_1d.utils.checkpoints import file_sha256, load_model_checkpoint
-from src_ecg_1d.utils.run_logging import config_snapshot, git_info
+from src_ecg_1d.utils.run_logging import config_snapshot, require_clean_tree
 
 OUT_DIR = os.path.join("results_term", "eval")
 TEST_FOLD = 10
@@ -77,6 +92,12 @@ def parse_args(argv=None):
                    help="recorded for provenance; evaluation itself has no randomness")
     p.add_argument("--allow-legacy", action="store_true",
                    help="permit the contaminated legacy checkpoint (debugging only; never report)")
+    p.add_argument("--calibration", default=None,
+                   help="calibration.json (from scripts.fit_calibration) to apply; required for fold 10")
+    p.add_argument("--bootstrap", type=int, default=0,
+                   help="number of bootstrap resamples (over records) for 95%% CIs; 0 = none")
+    p.add_argument("--allow-dirty", action="store_true",
+                   help="development only: allow uncommitted changes (refused on fold 10)")
     p.add_argument("--out-dir", default=OUT_DIR)
     p.add_argument("--max-records", type=int, default=None, help="debug/tests only: first N records of the fold")
     return p.parse_args(argv)
@@ -115,6 +136,55 @@ def aggregate_by_record(window_values, owner, n_records):
     return sums / counts[:, None], counts
 
 
+def _jsonable(d):
+    """calibration_metrics() output with numpy arrays turned into {class: value}."""
+    return {k: {"macro": v["macro"], "per_class": dict(zip(CLASS_NAMES, map(float, v["per_class"])))}
+            for k, v in d.items()}
+
+
+def bootstrap_block(labels, probs, cal_probs, threshold, tuned, n_boot, seed):
+    """95% percentile bootstrap CIs over records for the headline numbers.
+
+    Each statistic is a vector [macro, per-class...] so per-class CIs come
+    from the same resamples.
+    """
+    def vec(per):
+        return np.r_[np.nanmean(per), per]
+
+    stats = {
+        "auroc": lambda y, p: vec(per_class_auroc(y, p)),
+        "f1_raw_0p5": lambda y, p: vec(per_class_f1(y, p, threshold)),
+        "ece_uniform_raw": lambda y, p: vec(ece_per_class(y, p, 15, "uniform")),
+        "ece_adaptive_raw": lambda y, p: vec(ece_per_class(y, p, 15, "adaptive")),
+        "brier_raw": lambda y, p: vec(((p - y) ** 2).mean(0)),
+    }
+    out = {}
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")      # a resample can miss a class -> NaN AUROC, ignored by nanpercentile
+        for name, fn in stats.items():
+            out[name] = _ci_dict(*bootstrap_ci(fn, labels, probs, n_boot, seed))
+        if cal_probs is not None:
+            cal_stats = {
+                "f1_calibrated_tuned": lambda y, p: vec(per_class_f1(y, p, tuned)),
+                "ece_uniform_calibrated": stats["ece_uniform_raw"],
+                "ece_adaptive_calibrated": stats["ece_adaptive_raw"],
+                "brier_calibrated": stats["brier_raw"],
+            }
+            for name, fn in cal_stats.items():
+                out[name] = _ci_dict(*bootstrap_ci(fn, labels, cal_probs, n_boot, seed))
+    out["_note"] = (f"{n_boot} percentile-bootstrap resamples of records (seed {seed}); boot_mean - point is the "
+                    "bootstrap bias estimate (upward for ECE); raw and calibrated "
+                    "statistics use the same resample indices. Thresholds and calibration are fixed "
+                    "(fold 9), so these CIs cover test-set sampling only, not refitting.")
+    return out
+
+
+def _ci_dict(point, lo, hi, boot_mean):
+    keys = ["macro"] + list(CLASS_NAMES)
+    return {k: {"point": float(a), "lo": float(b), "hi": float(c), "boot_mean": float(m)}
+            for k, a, b, c, m in zip(keys, point, lo, hi, boot_mean)}
+
+
 def main(argv=None):
     args = parse_args(argv)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -124,10 +194,27 @@ def main(argv=None):
     meta = load_model_checkpoint(model, args.checkpoint, "cpu", refuse_contaminated=not args.allow_legacy)
     model.to(device).eval()
 
+    if args.fold == TEST_FOLD:
+        if args.allow_dirty:
+            raise SystemExit("[ERROR] --allow-dirty is not allowed on fold 10.")
+        if not args.calibration:
+            raise SystemExit("[ERROR] fold 10 is evaluated only with frozen calibration: pass --calibration.")
+        if args.max_records:
+            raise SystemExit("[ERROR] --max-records is not allowed on fold 10.")
+    git_at_start = require_clean_tree(args.allow_dirty, f"evaluation on fold {args.fold}")
+    calibration = None
+    if args.calibration:
+        calibration = Calibration.load(args.calibration, checkpoint_path=args.checkpoint)   # sha256 must match
+        if calibration.meta.get("fit_fold") != 9:
+            raise SystemExit(f"[ERROR] {args.calibration} was not fitted on fold 9.")
+
     run_name = args.run_name or meta.get("run_name") or os.path.basename(os.path.dirname(os.path.abspath(args.checkpoint)))
     if meta["contaminated"]:
         run_name = f"LEGACY_CONTAMINATED_{run_name}"
     stem = os.path.join(args.out_dir, f"{run_name}_fold{args.fold}")
+    if args.fold == TEST_FOLD and os.path.exists(stem + "_metrics.json"):
+        raise SystemExit(f"[ERROR] {stem}_metrics.json exists: fold 10 is evaluated once per model. "
+                         "Not overwriting it.")
 
     if args.fold == TEST_FOLD:
         print("[NOTICE] Evaluating on fold 10 (TEST). Do this once, with frozen calibration/thresholds.")
@@ -166,6 +253,27 @@ def main(argv=None):
     print(f"[AGG] windows per record: {wpr} (record prob = mean of window probs)")
 
     metrics = classification_metrics(labels, probs, CLASS_NAMES, thresholds=args.threshold)
+    calib_raw = _jsonable(calibration_metrics(labels, probs))
+    extra = {"calibration_raw": calib_raw}
+    cal_probs = None
+    if calibration is not None:
+        cal_window = calibration.probs(window_logits)
+        cal_probs, _ = aggregate_by_record(cal_window, owner, len(records))
+        extra.update({
+            "calibration_file": {"path": args.calibration, "method": calibration.method,
+                                 "params": calibration.params,
+                                 "thresholds": dict(zip(CLASS_NAMES, calibration.thresholds.tolist()))},
+            "metrics_calibrated_tuned": classification_metrics(labels, cal_probs, CLASS_NAMES,
+                                                               thresholds=calibration.thresholds),
+            "metrics_calibrated_0p5": classification_metrics(labels, cal_probs, CLASS_NAMES, thresholds=0.5),
+            "calibration_calibrated": _jsonable(calibration_metrics(labels, cal_probs)),
+        })
+    if args.bootstrap:
+        t0 = time.perf_counter()
+        extra["bootstrap"] = bootstrap_block(labels, probs, cal_probs, args.threshold,
+                                             None if calibration is None else calibration.thresholds,
+                                             args.bootstrap, args.seed)
+        print(f"[BOOT] {args.bootstrap} resamples in {time.perf_counter() - t0:.0f}s")
 
     os.makedirs(args.out_dir, exist_ok=True)
     np.savez_compressed(
@@ -179,6 +287,7 @@ def main(argv=None):
         window_probs=window_probs,
         window_record_index=owner,
         class_names=np.asarray(CLASS_NAMES),
+        **({} if cal_probs is None else {"calibrated_probs": cal_probs}),
     )
     report = {
         "run_name": run_name,
@@ -191,11 +300,12 @@ def main(argv=None):
         },
         "aggregation": aggregation,
         "metrics": metrics,
+        **extra,
         "provenance": {
             "created": datetime.datetime.now().isoformat(timespec="seconds"),
             "command": " ".join([os.path.basename(sys.executable)] + sys.argv),
             "args": vars(args),
-            "git": git_info(),
+            "git": git_at_start,
             "device": str(device),
             "config_1d": config_snapshot(),
         },
@@ -210,6 +320,12 @@ def main(argv=None):
         auc = "  n/a " if m["auroc"] is None else f"{m['auroc']:.4f}"
         print(f"  {c:5s} AUROC {auc}  F1 {m['f1']:.4f}  P {m['precision']:.4f}  "
               f"R {m['recall']:.4f}  n+ {m['support']}")
+    print(f"  ECE (15 equal-width) raw: {calib_raw['ece_uniform']['macro']:.4f}  "
+          f"Brier raw: {calib_raw['brier']['macro']:.4f}")
+    if calibration is not None:
+        mt, cc = extra["metrics_calibrated_tuned"], extra["calibration_calibrated"]
+        print(f"[CALIBRATED {calibration.method}] macro-F1@tuned {mt['macro_f1']:.4f} | "
+              f"ECE (15 equal-width) {cc['ece_uniform']['macro']:.4f} | Brier {cc['brier']['macro']:.4f}")
     print(f"[SAVED] {stem}.npz\n[SAVED] {stem}_metrics.json")
     return report
 

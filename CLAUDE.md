@@ -27,6 +27,12 @@ is `docs/TERM_PROJECT_PLAN.md`; read it before starting a task.
    metadata), or large checkpoints. Commit on branch `term-project`.
 6. **Explain decisions.** After every task, explain the key design decisions
    in plain language so the user can defend them in a viva.
+7. **Clean tree for reported numbers.** Every run whose numbers will be
+   reported starts from a clean working tree (no uncommitted changes to
+   tracked files): commit first, then run. `train_1d.py`,
+   `scripts/fit_calibration.py` and `scripts/evaluate_classifier.py` refuse a
+   dirty tree unless `--allow-dirty` is passed (development only; never
+   report those numbers), and fold 10 refuses `--allow-dirty` outright.
 
 ## Known caveats (as of 2026-12-26)
 
@@ -51,9 +57,21 @@ is `docs/TERM_PROJECT_PLAN.md`; read it before starting a task.
   `results_term/train/<run_name>/`; best checkpoint and early stopping use
   fold-9 macro-AUROC; macro/per-class F1 at 0.5 is logged alongside.
 - `scripts/evaluate_classifier.py` evaluates one fold (default 9) and saves
-  logits/probabilities/labels to `results_term/eval/<run>_fold<k>.npz`.
-  Fold 10 has not been evaluated yet: it is run once, at the end of
-  Prompt 2, after calibration and thresholds are frozen.
+  logits/probabilities/labels to `results_term/eval/<run>_fold<k>.npz`
+  (git-ignored; rebuild in ~15 s). Fold 10 requires `--calibration`, a
+  clean tree, and refuses to overwrite an existing fold-10 result.
+- Raw sigmoid outputs are inflated per class by `pos_weight`. Every
+  downstream decision uses `checkpoints/term/<run>/calibration.json`
+  (fitted on fold 9 by `scripts/fit_calibration.py`; method, per-class
+  params and F1-optimal thresholds; SHA-256-locked to its `best.pt`) via
+  `training/calibration.py` (`load_calibration_for_checkpoint`,
+  `record_prediction`). ΔIG's predicted/runner-up pair is the top two
+  CALIBRATED record probabilities, the same pair for every window.
+  `PREDICTION_THRESHOLD` (0.5, raw) is only for training logs and the
+  "@0.5" baseline column.
+- `results_term/frozen/FROZEN.md` lists the frozen checkpoints, calibration
+  and thresholds used for the single fold-10 evaluation. Nothing listed
+  there may change afterwards.
 - Integrated Gradients (`explainability/integrated_gradients.py`) uses the
   midpoint rule, batched, with TF32 disabled. With ReLU + LayerNorm the
   integrand is very rough near the baseline, so completeness needs many

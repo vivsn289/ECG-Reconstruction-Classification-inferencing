@@ -24,7 +24,6 @@ from configs.config_1d import (
     CHECKPOINT_DIR,
     DATA_ROOT,
     INDEX_DIR,
-    LABEL_DECODER,
     LEAD_NAMES,
     NUM_CLASSES,
     SAMPLING_RATE,
@@ -32,6 +31,7 @@ from configs.config_1d import (
 from configs.config_1d import MODEL_CHECKPOINT
 from src_ecg_1d.utils.checkpoints import load_model_checkpoint
 from src_ecg_1d.contrastive.delta_ig import compute_record_contrastive_ig
+from src_ecg_1d.training.calibration import load_calibration_for_checkpoint
 from src_ecg_1d.contrastive.evidence import evidence_to_query, extract_evidence
 from src_ecg_1d.data.loaders import PTBXLECGLoader
 from src_ecg_1d.models.ecg_model import ECGClassifier1D
@@ -78,20 +78,17 @@ def save_checkpoint(path: str, last_processed_index: int, entries) -> None:
     os.replace(tmp_path, path)
 
 
-def process_record(model, loader, record) -> CaseEntry:
+def process_record(model, calibration, loader, record) -> CaseEntry:
     """Run the ΔIG -> evidence -> query pipeline for one training record."""
     ecg = loader.load_ecg(record["record_path"])  # (12, T)
 
-    delta_ig_full, attention_full, window_metadata = compute_record_contrastive_ig(
-        model, ecg, DEVICE, include_attention=True
+    delta_ig_full, attention_full, rec_pred = compute_record_contrastive_ig(
+        model, ecg, DEVICE, calibration, include_attention=True
     )
 
-    mean_probs = torch.tensor([m["probs"] for m in window_metadata]).mean(dim=0).numpy()
-    sorted_idx = mean_probs.argsort()[::-1]
-    pred_class = int(sorted_idx[0])
-    runner_up_class = int(sorted_idx[1])
-    pred_name = LABEL_DECODER[pred_class]
-    runner_up_name = LABEL_DECODER[runner_up_class]
+    mean_probs = rec_pred["probs"]          # calibrated
+    pred_name = rec_pred["pred_class_name"]
+    runner_up_name = rec_pred["runner_up_class_name"]
 
     evidence = extract_evidence(
         delta_ig_full,
@@ -125,6 +122,9 @@ def main() -> None:
     model = ECGClassifier1D(num_classes=NUM_CLASSES).to(DEVICE)
     load_model_checkpoint(model, CHECKPOINT_PATH, DEVICE)  # warns loudly on the legacy checkpoint
     model.eval()
+    calibration = load_calibration_for_checkpoint(CHECKPOINT_PATH)   # fold-9 calibration + thresholds
+    print(f"[INFO] Calibration: {calibration.method}, thresholds "
+          f"{dict(zip(calibration.class_names, calibration.thresholds.round(3)))}")
 
     loader = PTBXLECGLoader(DATA_ROOT, sampling_rate=SAMPLING_RATE)
     all_records = loader.get_records()
@@ -155,7 +155,7 @@ def main() -> None:
     for i in pbar:
         record = train_records[i]
         try:
-            entry = process_record(model, loader, record)
+            entry = process_record(model, calibration, loader, record)
             entries.append(entry)
         except Exception as exc:
             print(f"\n[WARN] Skipping record ecg_id={record.get('ecg_id')} "
