@@ -103,3 +103,31 @@ def test_ig_restores_tf32_flags():
         assert torch.backends.cuda.matmul.allow_tf32 is True
     finally:
         torch.backends.cudnn.allow_tf32, torch.backends.cuda.matmul.allow_tf32 = old
+
+
+def test_ig_batch_matches_single_calls():
+    """Batching across inputs and targets gives the same IG as one call per input."""
+    from src_ecg_1d.explainability.integrated_gradients import integrated_gradients_batch
+    torch.manual_seed(3)
+    model = ECGClassifier1D(num_classes=5).double().eval()
+    x = torch.randn(3, 12, 1000, dtype=torch.float64)
+    base = x.mean(-1, keepdim=True).expand_as(x).contiguous()
+    targets = [0, 4, 2]
+    out = integrated_gradients_batch(model, x, targets, base, steps=12, batch_size=7)
+    for i, t in enumerate(targets):
+        ref = integrated_gradients(model, x[i:i + 1], t, base[i:i + 1], steps=12)
+        assert torch.allclose(out[i], ref, rtol=1e-9, atol=1e-12)
+
+
+def test_gradient_x_input_linear():
+    """For a linear model, Grad x Input sums to the logit minus the bias."""
+    from src_ecg_1d.explainability.integrated_gradients import gradient_x_input
+    torch.manual_seed(0)
+    conv = nn.Conv1d(12, 5, 1)
+    model = nn.Sequential(conv, nn.AdaptiveAvgPool1d(1), nn.Flatten()).double().eval()
+    x = torch.randn(2, 12, 50, dtype=torch.float64)
+    gxi = gradient_x_input(model, x, [1, 3])
+    with torch.no_grad():
+        z = model(x)
+    assert torch.allclose(gxi[0].sum(), z[0, 1] - conv.bias[1].double())
+    assert torch.allclose(gxi[1].sum(), z[1, 3] - conv.bias[3].double())
