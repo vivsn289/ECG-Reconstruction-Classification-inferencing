@@ -127,3 +127,55 @@ Mechanical fold-9 expectations for fold 10 (§4b) are every (pair, segment) with
 0 in `exploratory/fold9_pairs.json`. They are judged only for the 8 runner-up pairs and 1 confusable
 pair that reach n ≥ 15 in subset T. Pairs that cannot be tested on fold 10 (n < 15 in T): CD vs NORM
 (12), MI vs NORM (13), NORM vs MI (14), NORM vs HYP (13), CD vs STTC (11), and the rest.
+
+## 6. Fold-10 results (exploratory; from saved attributions, no model run)
+
+Written after `exploratory/fold10_pairs.md` was produced. §1–§5 above were committed (`6ea76c5`)
+before that. The only code change in between is a display bug fix in the priors table (eager
+`dict.get` default); no number or rule changed.
+
+Subset T (class-balanced, 300 records): 10 runner-up pairs and 1 confusable pair (NORM vs MI, 35
+records with runner-up < 0.1) have n ≥ 15.
+
+**Clinical priors (§4a), 9 testable of 18 (+2 in the confusable variant):**
+
+| pair | segment | net share > 0 | above pooled |
+|---|---|---|---|
+| MI vs STTC | QRS | holds (+0.089) | holds |
+| HYP vs STTC | precordial QRS | holds (+0.055) | holds |
+| NORM vs STTC | T | holds (+0.055) | holds |
+| NORM vs CD | QRS | holds (+0.012) | inconclusive |
+| STTC vs NORM | ST | holds, barely (+0.007 [+0.000, +0.014]) | inconclusive |
+| STTC vs NORM | T | **contradicted** (−0.015) | **contradicted** |
+| NORM vs STTC | ST | inconclusive | inconclusive |
+| HYP vs NORM | precordial QRS | inconclusive | inconclusive |
+| CD vs MI | QRS | inconclusive | inconclusive |
+| NORM vs MI (confusable) | QRS | holds (+0.030) | inconclusive |
+| NORM vs MI (confusable) | ST | inconclusive | inconclusive |
+
+Not testable on fold 10 (n < 15): CD vs NORM, MI vs NORM, NORM vs MI (runner-up), NORM vs HYP,
+CD vs STTC/HYP, HYP vs CD.
+
+**Fold-9 data-driven expectations (§4b):**
+- Net share: 49 expectations, holds 29, inconclusive 19, contradicted 1 (STTC vs NORM ST: −0.006 on
+  fold 9, +0.007 on fold 10).
+- Pair − pooled: 48 expectations, holds 25, inconclusive 23, contradicted 0.
+- Confusable NORM vs MI: net share 5/7 hold; pair − pooled 2/7 hold; none contradicted.
+
+**CD wide-QRS (§4c), fold 10:**
+- 12SL QRS > 120 ms (n = 19): ST |ΔIG| share 18.6% [14.1, 24.3].
+- QRS ≤ 120 ms (n = 41): 15.6% [13.8, 17.4].
+- Same direction as fold 9, but the CIs overlap. The ST net share is equal (+0.005 in both groups).
+- Only 1 CD vs NORM record has a wide QRS, so the CD vs NORM QRS pattern (fold 9) comes from
+  narrow-QRS CD records and is not explained by the truncation.
+
+**Reading.** Grouped by contrast, the sign of ΔIG carries reproducible, contrast-specific evidence,
+mostly in the QRS:
+- QRS favours MI over STTC and HYP over STTC.
+- The T wave favours NORM over STTC.
+- No pair-specific (pair − pooled) expectation was contradicted.
+
+Often the direction is fixed by the pair, not by the predicted side: in STTC-predicted records the T
+wave and the QRS still point towards NORM, MI and HYP. Effects are small (a few % of the record's
+|ΔIG|). ST carries almost no net evidence in any pair, contrary to the MI/STTC priors. None of this
+shows clinical correctness; the sign is relative to a flat baseline.
