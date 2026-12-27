@@ -9,7 +9,8 @@
 # decimals such as "+0.064" or "0.12 mV" stay inside their sentence. A
 # fragment consisting only of tags (e.g. "... NORM. [E1]") is attached to
 # the preceding sentence. Markdown headings and short label lines
-# ("Summary", "**Attribution evidence:**") are headings, not claims.
+# ("Summary", "**Attribution evidence:**") are headings, not claims. Tag
+# ranges such as [M2-M13] are expanded.
 
 from __future__ import annotations
 
@@ -18,7 +19,11 @@ from dataclasses import dataclass, field
 from typing import Dict, List, Tuple
 
 TAG_RE = re.compile(r"\b([PETCM]\d+)\b")
-_GROUP_RE = re.compile(r"\[\s*([PETCM]\d+(?:\s*[,;]\s*[PETCM]\d+)*)\s*\]")
+_ITEM = r"[PETCM]\d+(?:\s*[-–]\s*[PETCM]?\d+)?"
+_GROUP_RE = re.compile(rf"\[\s*({_ITEM}(?:\s*[,;]\s*{_ITEM})*)\s*\]")
+_RANGE_ITEM = re.compile(r"([PETCM])(\d+)\s*[-–]\s*[PETCM]?(\d+)")
+SECTION_HEADINGS = ("summary", "attribution evidence", "measured findings", "reference context",
+                    "limitations and confidence")
 _UNSUPPORTED_RE = re.compile(r"\[UNSUPPORTED\]", re.I)
 _SPLIT_RE = re.compile(r"(?<=[.!?])\s+(?=\S)")
 _LEAD_RE = re.compile(r"\b(I{1,3}|aVR|aVL|aVF|V[1-6])\b")
@@ -54,6 +59,8 @@ def _is_heading(line: str) -> bool:
     core = s.strip("*_ ").rstrip(":").strip("*_ ")
     if _GROUP_RE.search(s) or _UNSUPPORTED_RE.search(s):
         return False
+    if core.lower().startswith(SECTION_HEADINGS) and not re.search(r"[.!?]$", core):
+        return True
     return bool(core) and len(core.split()) <= 6 and not re.search(r"[.!?]$", core)
 
 
@@ -62,8 +69,11 @@ def extract_tag_ids(text: str) -> List[str]:
     for group in _GROUP_RE.findall(text):
         for t in re.split(r"[,;]", group):
             t = t.strip()
-            if t and t not in out:
-                out.append(t)
+            m = _RANGE_ITEM.fullmatch(t)
+            items = [f"{m.group(1)}{i}" for i in range(int(m.group(2)), int(m.group(3)) + 1)] if m else [t]
+            for t in items:
+                if t and t not in out:
+                    out.append(t)
     return out
 
 

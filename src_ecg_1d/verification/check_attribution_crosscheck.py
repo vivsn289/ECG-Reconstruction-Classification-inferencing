@@ -7,6 +7,9 @@
 # towards X over Y") and name at least one lead or segment. The claimed
 # region is the lead x segment cell(s) named; with only leads, the lead's
 # summed share; with only segments, the segment's share summed over leads.
+# When a claim names both, each lead is paired with its nearest segment
+# mention ("lead II QRS complex, lead aVR T wave" -> II QRS, aVR T), not with
+# every segment named in the sentence.
 #   supports (towards pred over contrast):
 #       FAIL if the region's signed share <= 0;
 #       FAIL if it is not among the SUPPORTING cells shown in the prompt
@@ -25,7 +28,9 @@ from typing import Dict
 from src_ecg_1d.contrastive.evidence import RecordEvidence
 from src_ecg_1d.generation.parser import ParsedClaim
 from src_ecg_1d.generation.prompt_builder import TaggedEvidence
-from src_ecg_1d.verification.claim_semantics import extract_direction, extract_leads, extract_segments
+from src_ecg_1d.verification.claim_semantics import (
+    extract_cells, extract_direction, extract_leads, extract_segments,
+)
 from src_ecg_1d.verification.report import CheckResult, CheckStatus
 
 NAME = "attribution_crosscheck"
@@ -50,11 +55,11 @@ def check_attribution_crosscheck(claim: ParsedClaim, tag_registry: Dict[str, Tag
     sign = 1 if direction == "supports" else -1
     regions = []
     if leads and segs:
-        for l in sorted(leads):
-            for s in sorted(segs):
-                c = evidence.cell(l, s)
-                regions.append((f"{l} {s}", None if c is None else c.signed_share,
-                                any(x.lead == l and x.segment == s for x in listed)))
+        pairs, _, _ = extract_cells(claim.claim_text)
+        for l, s in sorted(pairs):
+            c = evidence.cell(l, s)
+            regions.append((f"{l} {s}", None if c is None else c.signed_share,
+                            any(x.lead == l and x.segment == s for x in listed)))
     elif leads:
         for l in sorted(leads):
             v = [c.signed_share for c in evidence.cells if c.lead == l]

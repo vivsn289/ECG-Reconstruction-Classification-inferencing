@@ -13,13 +13,17 @@
 #   3. Direction ("pushed the model towards X over Y"): a claim that a region
 #      supports the prediction must cite only SUPPORTING cells (positive
 #      signed share); a claim that it argues for the contrast class must cite
-#      only OPPOSING cells (negative share). A directional claim without any
-#      E tag fails.
+#      only OPPOSING cells (negative share). A claim about the record's NET
+#      direction that cites the evidence status [E0] (and no cell) is checked
+#      against the sign of the total net ΔIG instead. A directional claim
+#      citing neither a cell nor E0 fails.
 #   4. Waveform findings (ST elevation / depression, T inversion / flat T,
 #      prolonged QRS / bundle branch block, voltage criteria, Q waves) about
 #      this record need a cited M tag whose measured value shows the finding
 #      (or, for "no X", shows its absence). Q waves are not measured, so they
-#      can only appear in a statement that they were not measured.
+#      can only appear in a statement that they were not measured. Leads
+#      are taken from the finding's own clause ("flat T in I and V1, while
+#      upright in II..." checks flat T in I and V1 only).
 #      Sentences citing only textbook/case tags and naming no lead are
 #      reference context, not record findings, and skip this rule.
 #   5. Weak-evidence records (negative total or < 2 supporting cells):
@@ -108,6 +112,7 @@ def check_semantic_consistency(claim: ParsedClaim, tag_registry: Dict[str, Tagge
 
     text = claim.claim_text
     cells = [i for i in items if i.source_type == "cell"]
+    status = [i for i in items if i.source_type == "evidence_status"]
     m_items = [i for i in items if i.source_type == "measured"]
     prose = [i for i in items if i.source_type in ("textbook", "case")]
     leads, segs = extract_leads(text), extract_segments(text)
@@ -137,7 +142,13 @@ def check_semantic_consistency(claim: ParsedClaim, tag_registry: Dict[str, Tagge
 
     # 3. direction against the SIGN of the cited cells
     if direction in ("supports", "opposes"):
-        if not cells:
+        if not cells and status:
+            tot = evidence.total_net_share
+            if (tot > 0) != (direction == "supports"):
+                fails.append(f"claim says the net evidence pushed towards "
+                             f"{evidence.pred_class if direction == 'supports' else evidence.contrast_class}, but "
+                             f"the total net share is {tot:+.3f}")
+        elif not cells:
             fails.append("directional attribution claim without an E tag")
         want = "supporting" if direction == "supports" else "opposing"
         wrong = [i.tag_id for i in cells if i.metadata["role"] != want]
@@ -153,9 +164,9 @@ def check_semantic_consistency(claim: ParsedClaim, tag_registry: Dict[str, Tagge
     # 4. waveform findings
     reference_only = not leads and all(i.source_type in ("textbook", "case") for i in items)
     findings = [] if (reference_only or _LIMITATION.search(text)) else extract_findings(text)
-    details["findings"] = [(f.kind, f.negated) for f in findings]
+    details["findings"] = [(f.kind, f.negated, sorted(f.leads or [])) for f in findings]
     for f in findings:
-        st, msg = _finding_supported(f.kind, f.negated, m_items, leads)
+        st, msg = _finding_supported(f.kind, f.negated, m_items, f.leads or leads)
         (fails if st == CheckStatus.FAIL else warns if st == CheckStatus.WARN else []).append(msg)
 
     # 5. overclaiming on weak evidence

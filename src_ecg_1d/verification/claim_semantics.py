@@ -50,6 +50,7 @@ _FINDINGS = {
 class Finding:
     kind: str
     negated: bool
+    leads: Set[str] = None          # leads named in the finding's own clause (None = none named there)
 
 
 def _strip_classes(text: str) -> str:
@@ -99,14 +100,68 @@ def extract_direction(text: str, pred: str, contrast: str) -> Optional[str]:
     return "mixed" if seen else None
 
 
+_CLAUSE_SPLIT = re.compile(r";|\bwhile\b|\bwhereas\b|\bbut\b|\bexcept\b|\bhowever\b", re.I)
+_POST_NEG = re.compile(r"^\W*(?:\w+\W+){0,3}?(?:(?:is|are|was|were)\s+)?(?:not|no)\s+(?:\w+\s+)?"
+                       r"(?:met|present|seen|reached|fulfilled|satisfied|observed|measured|shown)\b|"
+                       r"^\W*(?:\w+\W+){0,3}?(?:absent|not met)\b", re.I)
+
+
 def extract_findings(text: str) -> List[Finding]:
+    """Waveform findings with negation ("no ST elevation", "criteria are not met") and the
+    leads named in the finding's own clause (clauses split at ; while whereas but except however)."""
     t = _strip_tags(text)
+    clauses, pos = [], 0
+    for m in _CLAUSE_SPLIT.finditer(t):
+        clauses.append((pos, m.start()))
+        pos = m.end()
+    clauses.append((pos, len(t)))
     out = []
     for kind, rx in _FINDINGS.items():
         for m in rx.finditer(t):
-            before = t[max(0, m.start() - 40):m.start()]
-            # negation in the same clause, shortly before the finding
-            clause = re.split(r"[;:,]|\bbut\b|\bwhile\b|\bwhereas\b", before)[-1]
-            out.append(Finding(kind, bool(re.search(_NEG, clause, re.I))))
+            a, b = next((c for c in clauses if c[0] <= m.start() < c[1]), (0, len(t)))
+            before = t[max(a, m.start() - 40):m.start()]
+            before = re.split(r"[:,]", before)[-1]
+            after = t[m.end():min(b, m.end() + 40)]
+            neg = bool(re.search(_NEG, before, re.I)) or bool(_POST_NEG.search(after))
+            leads = extract_leads(t[a:b]) or None
+            out.append(Finding(kind, neg, leads))
             break
     return out
+
+
+def _mentions(text: str):
+    """Ordered (start, end, kind, value) for lead and segment mentions."""
+    t = _strip_classes(_strip_tags(text))
+    out = []
+    for m in _RANGE_RE.finditer(t):
+        lo, hi = sorted((int(m.group(1)), int(m.group(2))))
+        out += [(m.start(), m.end(), "lead", f"V{i}") for i in range(lo, hi + 1)]
+    masked = _RANGE_RE.sub(lambda m: " " * len(m.group(0)), t)
+    for m in _LEAD_RE.finditer(masked):
+        if m.group(0) in extract_leads(masked[max(0, m.start() - 12):m.end() + 12]) or m.group(0) != "I":
+            out.append((m.start(), m.end(), "lead", m.group(0)))
+    for name, rx in _SEGMENT_PATTERNS:
+        out += [(m.start(), m.end(), "seg", name) for m in rx.finditer(masked)]
+    return sorted(out)
+
+
+def extract_cells(text: str):
+    """Pair each named lead with its nearest segment mention (by character distance).
+
+    "lead II QRS complex, lead aVR T wave" -> {(II, QRS), (aVR, T)};
+    "QRS complex in V2, V3" -> {(V2, QRS), (V3, QRS)}.
+    Returns (pairs, leads_without_segment, segments_without_lead).
+    """
+    ms = _mentions(text)
+    segs = [m for m in ms if m[2] == "seg"]
+    leads = [m for m in ms if m[2] == "lead"]
+    pairs, used = set(), set()
+    if not segs:
+        return pairs, {l[3] for l in leads}, set()
+    for l in leads:
+        def dist(s):
+            return l[0] - s[1] if s[1] <= l[0] else s[0] - l[1]
+        best = min(segs, key=dist)
+        pairs.add((l[3], best[3]))
+        used.add(best)
+    return pairs, set(), {s[3] for s in segs if s not in used} if leads else {s[3] for s in segs}

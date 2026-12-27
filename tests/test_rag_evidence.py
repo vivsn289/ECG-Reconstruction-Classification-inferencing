@@ -215,3 +215,27 @@ def test_waveform_finding_needs_measured_value():
     assert _verify(f"There is no ST elevation in V5 [{m_v5}].", features=f)[0] == "pass"
     assert _verify("Q waves were not measured [M1].", features=f)[0] == "pass"
     assert _verify("Pathological Q waves are present in V2 [M1].", features=f)[0] == "fail"
+
+
+def test_regressions_from_first_gemini_run():
+    """False positives seen in results_term/rag_dev (first run, 2026-12-27)."""
+    from src_ecg_1d.generation.parser import extract_tag_ids, parse_llm_response
+    from src_ecg_1d.verification.claim_semantics import extract_cells, extract_findings
+    # net-direction claims citing only the status tag E0 are checked against the total's sign
+    assert _verify("The net evidence pushed the model towards MI over NORM [E0].")[0] == "pass"
+    assert _verify("The net evidence pushed the model towards NORM over MI [E0].")[0] == "fail"
+    neg = make_evidence(net_negative=True)
+    assert _verify("Overall the attributed regions pushed towards NORM over MI [E0].", ev=neg)[0] == "pass"
+    # tag ranges are expanded
+    assert extract_tag_ids("x [M2-M4] and [C1–C3, T2]") == ["M2", "M3", "M4", "C1", "C2", "C3", "T2"]
+    # the response's section headings are not claims
+    p = parse_llm_response("Attribution evidence: what pushed the model towards MI over NORM\n\n"
+                           "The QRS complex in V2 pushed the model towards MI over NORM [E1].")
+    assert len(p.claims) == 1 and not p.untagged_sentences
+    # lead/segment pairing by proximity, not the cartesian product
+    pairs, _, _ = extract_cells("The lead II QRS complex, lead V6 QRS complex and lead aVR T wave pushed")
+    assert pairs == {("II", "QRS"), ("V6", "QRS"), ("aVR", "T")}
+    # post-posed negation and clause-scoped leads
+    assert extract_findings("Voltage criteria for hypertrophy are not met")[0].negated
+    f = extract_findings("T waves are flat in lead I and lead V1, while remaining upright in leads II, III")[0]
+    assert f.kind == "t_flat" and f.leads == {"I", "V1"}
