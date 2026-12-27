@@ -84,13 +84,26 @@ def extract_segments(text: str) -> Set[str]:
     return {name for name, rx in _SEGMENT_PATTERNS if rx.search(t)}
 
 
+_COUNT_BEFORE = re.compile(r"\bcells?\s+(?:\w+\s+){0,4}$", re.I)
+
+
 def extract_direction(text: str, pred: str, contrast: str) -> Optional[str]:
+    """"supports" (towards pred over contrast), "opposes", "mixed" or None.
+
+    Recognised: "towards / favouring / supporting X over / rather than / versus Y" and
+    "towards / for X, not (for) Y". A phrase that only counts cells ("3 cells supporting X
+    over Y", "no cells meeting the threshold to support Y over X") states no direction.
+    """
     t = _strip_tags(text)
     names = "|".join(CLASS_NAMES)
-    rx = re.compile(rf"(?:towards?|favou?r\w*|support\w*)\s+(?:the\s+)?(?:class\s+)?\(?({names})\)?\s+"
-                    rf"(?:rather\s+than|over|versus|vs\.?)\s+(?:the\s+)?\(?({names})\)?")
+    rx = re.compile(rf"(?:towards?|favou?r\w*|support\w*|argu\w*\s+for|for)\s+(?:the\s+)?(?:class\s+)?"
+                    rf"\(?({names})\)?(?:\s+(?:rather\s+than|over|versus|vs\.?)|,?\s+not(?:\s+for|\s+towards?)?)"
+                    rf"\s+(?:the\s+)?\(?({names})\)?")
     seen = set()
-    for x, y in rx.findall(t):
+    for m in rx.finditer(t):
+        if _COUNT_BEFORE.search(t[max(0, m.start() - 40):m.start()]):
+            continue
+        x, y = m.group(1), m.group(2)
         if (x, y) == (pred, contrast):
             seen.add("supports")
         elif (x, y) == (contrast, pred):

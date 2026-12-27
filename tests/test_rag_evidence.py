@@ -239,3 +239,12 @@ def test_regressions_from_first_gemini_run():
     assert extract_findings("Voltage criteria for hypertrophy are not met")[0].negated
     f = extract_findings("T waves are flat in lead I and lead V1, while remaining upright in leads II, III")[0]
     assert f.kind == "t_flat" and f.leads == {"I", "V1"}
+
+
+def test_direction_ignores_cell_counts():
+    from src_ecg_1d.verification.claim_semantics import extract_direction as d
+    s = "only 3 cells supporting STTC over CD, meaning the regions mainly argue for CD, not for STTC"
+    assert d(s, "STTC", "CD") == "opposes"
+    assert d("9 cells supporting HYP over STTC and no cells meeting the threshold to support STTC over HYP",
+             "HYP", "STTC") is None
+    assert d("The QRS in V2 pushed the model towards MI over NORM", "MI", "NORM") == "supports"
