@@ -1,0 +1,15 @@
+[NOTICE] Evaluating on fold 10 (TEST). Do this once, with frozen calibration/thresholds.
+[DATA] fold 10: 2158 records, 2158 windows (10s)
+[MODEL] inference 0.7s on cuda
+[AGG] windows per record: {'1': 2158} (record prob = mean of window probs)
+[BOOT] 1000 resamples in 14s
+[RESULT] fold 10 | macro-AUROC 0.9155 | macro-F1@0.5 0.7032
+  NORM  AUROC 0.9379  F1 0.8545  P 0.7993  R 0.9180  n+ 963
+  MI    AUROC 0.9154  F1 0.7193  P 0.6571  R 0.7945  n+ 550
+  STTC  AUROC 0.9282  F1 0.7010  P 0.5732  R 0.9021  n+ 521
+  CD    AUROC 0.9043  F1 0.7083  P 0.6498  R 0.7782  n+ 496
+  HYP   AUROC 0.8918  F1 0.5328  P 0.4060  R 0.7748  n+ 262
+  ECE (15 equal-width) raw: 0.1071  Brier raw: 0.1135
+[CALIBRATED platt] macro-F1@tuned 0.7322 | ECE (15 equal-width) 0.0199 | Brier 0.0880
+[SAVED] results_term/eval/bce_full_seed43_fold10.npz
+[SAVED] results_term/eval/bce_full_seed43_fold10_metrics.json
