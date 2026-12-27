@@ -59,7 +59,13 @@ is `docs/TERM_PROJECT_PLAN.md`; read it before starting a task.
 - `scripts/evaluate_classifier.py` evaluates one fold (default 9) and saves
   logits/probabilities/labels to `results_term/eval/<run>_fold<k>.npz`
   (git-ignored; rebuild in ~15 s). Fold 10 requires `--calibration`, a
-  clean tree, and refuses to overwrite an existing fold-10 result.
+  clean tree, the frozen pair from `results_term/frozen/frozen.json`, and
+  refuses to overwrite an existing fold-10 result.
+- Fold 10 HAS BEEN EVALUATED (2026-12-27, once, seeds 42/43/44, frozen at
+  commit `4906f4d`): `results_term/eval/fold10_summary.md`. From now on no
+  checkpoint, calibration, threshold or classifier hyperparameter may be
+  chosen with fold-10 numbers in mind; later prompts that evaluate on fold
+  10 (faithfulness, hallucination) use these frozen models unchanged.
 - Raw sigmoid outputs are inflated per class by `pos_weight`. Every
   downstream decision uses `checkpoints/term/<run>/calibration.json`
   (fitted on fold 9 by `scripts/fit_calibration.py`; method, per-class
