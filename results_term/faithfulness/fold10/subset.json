@@ -1,0 +1,1536 @@
+{
+  "fold": 10,
+  "seed": 0,
+  "n": 300,
+  "quota": {
+    "NORM": 60,
+    "MI": 60,
+    "STTC": 60,
+    "CD": 60,
+    "HYP": 60
+  },
+  "rule": "equal allocation per calibrated top-1 class; delineation quality ok or partial; numpy default_rng(seed).choice without replacement within class",
+  "fold_records": 2158,
+  "fold_failed": 3,
+  "failed_by_pred": {
+    "NORM": 0,
+    "MI": 1,
+    "STTC": 0,
+    "CD": 2,
+    "HYP": 0
+  },
+  "fold_quality_counts": {
+    "ok": 1941,
+    "partial": 214,
+    "failed": 3
+  },
+  "fold_pred_counts": {
+    "NORM": 1061,
+    "MI": 342,
+    "STTC": 379,
+    "CD": 302,
+    "HYP": 74
+  },
+  "records": [
+    {
+      "ecg_id": 57,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 65,
+      "pred": "CD",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 76,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 100,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 129,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 210,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 299,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 361,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 405,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 430,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 499,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 516,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 559,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 685,
+      "pred": "CD",
+      "quality": "partial"
+    },
+    {
+      "ecg_id": 789,
+      "pred": "CD",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 795,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 805,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 854,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 943,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 1013,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 1078,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 1166,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 1220,
+      "pred": "CD",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 1282,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 1456,
+      "pred": "STTC",
+      "quality": "partial"
+    },
+    {
+      "ecg_id": 1480,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 1736,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 1737,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 1785,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 1944,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 2019,
+      "pred": "CD",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 2101,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 2103,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 2170,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 2285,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 2317,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 2370,
+      "pred": "CD",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 2387,
+      "pred": "STTC",
+      "quality": "partial"
+    },
+    {
+      "ecg_id": 2419,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 2476,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 2492,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 2602,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 2941,
+      "pred": "CD",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 3092,
+      "pred": "HYP",
+      "quality": "partial"
+    },
+    {
+      "ecg_id": 3246,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 3275,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 3326,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 3406,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 3454,
+      "pred": "CD",
+      "quality": "partial"
+    },
+    {
+      "ecg_id": 3544,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 3689,
+      "pred": "STTC",
+      "quality": "partial"
+    },
+    {
+      "ecg_id": 3696,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 3704,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 3712,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 3756,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 3791,
+      "pred": "CD",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 3842,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 3855,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 3869,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 3895,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 3910,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 3913,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 3925,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 3947,
+      "pred": "CD",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 3986,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 4220,
+      "pred": "CD",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 4230,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 4257,
+      "pred": "CD",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 4278,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 4336,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 4458,
+      "pred": "HYP",
+      "quality": "partial"
+    },
+    {
+      "ecg_id": 4506,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 4565,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 4672,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 4687,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 4785,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 4825,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 4979,
+      "pred": "MI",
+      "quality": "partial"
+    },
+    {
+      "ecg_id": 5087,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 5172,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 5343,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 5810,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 5826,
+      "pred": "CD",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 5868,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 6251,
+      "pred": "MI",
+      "quality": "partial"
+    },
+    {
+      "ecg_id": 6270,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 6304,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 6312,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 6352,
+      "pred": "CD",
+      "quality": "partial"
+    },
+    {
+      "ecg_id": 6353,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 6428,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 6471,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 6552,
+      "pred": "MI",
+      "quality": "partial"
+    },
+    {
+      "ecg_id": 6625,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 6912,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 6924,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 6925,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 7025,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 7348,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 7354,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 7471,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 7529,
+      "pred": "MI",
+      "quality": "partial"
+    },
+    {
+      "ecg_id": 7560,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 7598,
+      "pred": "CD",
+      "quality": "partial"
+    },
+    {
+      "ecg_id": 7668,
+      "pred": "CD",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 7670,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 7744,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 7812,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 7813,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 7822,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 7916,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 8114,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 8203,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 8442,
+      "pred": "CD",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 8460,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 8482,
+      "pred": "MI",
+      "quality": "partial"
+    },
+    {
+      "ecg_id": 8535,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 8704,
+      "pred": "HYP",
+      "quality": "partial"
+    },
+    {
+      "ecg_id": 8744,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 8813,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 8844,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 8880,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 9036,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 9133,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 9167,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 9183,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 9260,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 9306,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 9410,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 9570,
+      "pred": "CD",
+      "quality": "partial"
+    },
+    {
+      "ecg_id": 9613,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 9732,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 9833,
+      "pred": "STTC",
+      "quality": "partial"
+    },
+    {
+      "ecg_id": 9850,
+      "pred": "CD",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 9860,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 9891,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 9943,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 9962,
+      "pred": "CD",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 9982,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 9995,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 10029,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 10054,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 10200,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 10215,
+      "pred": "CD",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 10238,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 10261,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 10272,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 10342,
+      "pred": "CD",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 10344,
+      "pred": "HYP",
+      "quality": "partial"
+    },
+    {
+      "ecg_id": 10359,
+      "pred": "CD",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 10501,
+      "pred": "CD",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 10517,
+      "pred": "CD",
+      "quality": "partial"
+    },
+    {
+      "ecg_id": 10563,
+      "pred": "CD",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 10615,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 10755,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 10837,
+      "pred": "HYP",
+      "quality": "partial"
+    },
+    {
+      "ecg_id": 10860,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 10888,
+      "pred": "CD",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 11125,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 11230,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 11319,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 11686,
+      "pred": "CD",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 11788,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 11799,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 11832,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 11843,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 11853,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 11872,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 11885,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 11916,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 11932,
+      "pred": "CD",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 11937,
+      "pred": "CD",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 12031,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 12147,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 12156,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 12176,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 12192,
+      "pred": "CD",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 12230,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 12338,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 12475,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 12545,
+      "pred": "CD",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 12585,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 12607,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 12646,
+      "pred": "HYP",
+      "quality": "partial"
+    },
+    {
+      "ecg_id": 12677,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 12703,
+      "pred": "CD",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 12710,
+      "pred": "CD",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 12719,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 13006,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 13337,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 13361,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 13405,
+      "pred": "CD",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 13479,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 13595,
+      "pred": "NORM",
+      "quality": "partial"
+    },
+    {
+      "ecg_id": 13867,
+      "pred": "CD",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 13912,
+      "pred": "NORM",
+      "quality": "partial"
+    },
+    {
+      "ecg_id": 13926,
+      "pred": "CD",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 14004,
+      "pred": "CD",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 14138,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 14201,
+      "pred": "CD",
+      "quality": "partial"
+    },
+    {
+      "ecg_id": 14217,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 14382,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 14392,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 14628,
+      "pred": "MI",
+      "quality": "partial"
+    },
+    {
+      "ecg_id": 14775,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 14836,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 14937,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 14965,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 15034,
+      "pred": "CD",
+      "quality": "partial"
+    },
+    {
+      "ecg_id": 15101,
+      "pred": "CD",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 15136,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 15227,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 15297,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 15438,
+      "pred": "CD",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 15573,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 15715,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 15744,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 15787,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 15798,
+      "pred": "CD",
+      "quality": "partial"
+    },
+    {
+      "ecg_id": 15900,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 15926,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 16038,
+      "pred": "CD",
+      "quality": "partial"
+    },
+    {
+      "ecg_id": 16061,
+      "pred": "HYP",
+      "quality": "partial"
+    },
+    {
+      "ecg_id": 16119,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 16147,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 16187,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 16205,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 16214,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 16224,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 16225,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 16357,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 16465,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 16529,
+      "pred": "CD",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 16563,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 16591,
+      "pred": "STTC",
+      "quality": "partial"
+    },
+    {
+      "ecg_id": 16609,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 16647,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 16748,
+      "pred": "CD",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 16783,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 16803,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 16807,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 16876,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 16883,
+      "pred": "CD",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 16905,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 16944,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 17007,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 17192,
+      "pred": "MI",
+      "quality": "partial"
+    },
+    {
+      "ecg_id": 17193,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 17252,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 17297,
+      "pred": "CD",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 17482,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 17638,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 17689,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 17744,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 17748,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 17868,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 18131,
+      "pred": "CD",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 18364,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 18421,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 18422,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 18432,
+      "pred": "HYP",
+      "quality": "partial"
+    },
+    {
+      "ecg_id": 18464,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 18501,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 18676,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 18712,
+      "pred": "STTC",
+      "quality": "partial"
+    },
+    {
+      "ecg_id": 18737,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 18808,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 18914,
+      "pred": "CD",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 19226,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 19251,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 19254,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 19268,
+      "pred": "CD",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 19287,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 19291,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 19370,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 19388,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 19409,
+      "pred": "CD",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 19432,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 19526,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 19571,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 19695,
+      "pred": "CD",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 19703,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 19858,
+      "pred": "CD",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 19906,
+      "pred": "CD",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 20211,
+      "pred": "HYP",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 20214,
+      "pred": "HYP",
+      "quality": "partial"
+    },
+    {
+      "ecg_id": 20224,
+      "pred": "HYP",
+      "quality": "partial"
+    },
+    {
+      "ecg_id": 20402,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 20602,
+      "pred": "CD",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 20674,
+      "pred": "CD",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 20873,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 20902,
+      "pred": "CD",
+      "quality": "partial"
+    },
+    {
+      "ecg_id": 20974,
+      "pred": "MI",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 21011,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 21036,
+      "pred": "NORM",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 21173,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 21181,
+      "pred": "CD",
+      "quality": "partial"
+    },
+    {
+      "ecg_id": 21205,
+      "pred": "MI",
+      "quality": "partial"
+    },
+    {
+      "ecg_id": 21555,
+      "pred": "STTC",
+      "quality": "ok"
+    },
+    {
+      "ecg_id": 21819,
+      "pred": "CD",
+      "quality": "ok"
+    }
+  ]
+}

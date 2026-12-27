@@ -96,6 +96,15 @@ is `docs/TERM_PROJECT_PLAN.md`; read it before starting a task.
   (1-s beats from t=0) is deprecated, behind `use_legacy_heuristic=True`,
   for comparison only. Agreement with PTB-XL+ ECGDeli points:
   `results_term/segments/reference_check*.md`.
+- Faithfulness of ΔIG HAS BEEN EVALUATED on fold 10 (2026-12-27, once,
+  subset T = 300 records, protocol `results_term/faithfulness/PROTOCOL.md`
+  committed at `1144ad7` before the run): `results_term/faithfulness/fold10/`.
+  `scripts/run_faithfulness.py --fold 10` refuses to run again (output exists).
+  ΔIG beats the |x − b| amplitude control on deletion and insertion, but
+  |·|-cell rankings correlate ρ ≈ 0.8 with amplitude and stay ρ ≈ 0.7 under
+  full model randomization; segment enrichment is the same for all classes
+  (see fold10/POSTHOC_NOTES.md). Develop further work on
+  `results_term/faithfulness/fold9_dev/` only.
 - WSL's wall clock jumps (even backwards); time things with
   `time.perf_counter()`, never `time.time()`.
 - `scripts/fix_train_val_split.py` belongs to the legacy image pipeline and
