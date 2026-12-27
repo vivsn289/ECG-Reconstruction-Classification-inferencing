@@ -189,9 +189,9 @@ def plot_reliability(y, p_raw, p_cal, method, path, title):
                 ax.spines[s].set_visible(False)
             ax.tick_params(colors=INK2, labelsize=8)
     h, lab = axes[0, 0].get_legend_handles_labels()
-    fig.legend(h, lab, loc="upper center", ncol=2, frameon=False, fontsize=9)
     fig.suptitle(title, y=0.995, fontsize=10, color=INK)
-    fig.tight_layout(rect=(0, 0, 1, 0.94))
+    fig.legend(h, lab, loc="upper center", bbox_to_anchor=(0.5, 0.955), ncol=2, frameon=False, fontsize=9)
+    fig.tight_layout(rect=(0, 0, 1, 0.9))
     fig.savefig(path, dpi=150)
     plt.close(fig)
 
