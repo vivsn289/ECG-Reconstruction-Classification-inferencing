@@ -29,7 +29,7 @@ _LEAD_PATTERN = re.compile(r"\b(I{1,3}|aVR|aVL|aVF|V[1-6])\b")
 _MORPHOLOGY_TERMS = {
     "elevation", "depression", "inversion", "flattening",
     "prolongation", "shortening", "widening",
-    "P-wave", "QRS", "ST", "T-wave", "U-wave",
+    "P-wave", "PR-segment", "QRS", "ST", "T-wave", "U-wave", "baseline",
     "bundle branch", "LBBB", "RBBB",
     "hypertrophy", "LVH", "RVH",
     "ischemia", "infarction",

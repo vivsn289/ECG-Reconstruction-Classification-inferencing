@@ -369,6 +369,12 @@ def record_delineation(record: dict, source_fs: int = DEFAULT_SOURCE_FS, T: int 
     return d
 
 
+def evidence_mask(record: dict, **kw):
+    """Mask for extract_evidence(segment_mask=...): None if delineation failed."""
+    d = record_delineation(record, **kw)
+    return None if d.quality == "failed" else d.mask
+
+
 # ----------------------------------------------------------------------
 # Using the mask
 # ----------------------------------------------------------------------

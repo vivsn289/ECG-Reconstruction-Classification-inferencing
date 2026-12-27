@@ -23,7 +23,7 @@ _SENTENCE_PATTERN = re.compile(r"[^.!?\n]+[.!?]*")
 # guarantee (see the module docstring in run_generation.py's test plan).
 _CLINICAL_KEYWORDS = [
     "elevation", "depression", "inversion", "qrs", "st segment", "st-segment",
-    "p-wave", "t-wave", "u-wave", "lead", "leads", "morphology", "arrhythmia",
+    "p-wave", "pr-segment", "t-wave", "u-wave", "lead", "leads", "morphology", "arrhythmia",
     "hypertrophy", "conduction", "infarction", "ischemia", "ischemic", "axis",
     "bundle branch", "block", "tachycardia", "bradycardia", "wave", "segment",
 ]

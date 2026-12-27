@@ -32,6 +32,7 @@ from src_ecg_1d.utils.checkpoints import load_model_checkpoint
 from src_ecg_1d.contrastive.delta_ig import compute_record_contrastive_ig
 from src_ecg_1d.training.calibration import load_calibration_for_checkpoint
 from src_ecg_1d.contrastive.evidence import evidence_to_query, extract_evidence
+from src_ecg_1d.segments.delineation import evidence_mask
 from src_ecg_1d.data.loaders import PTBXLECGLoader
 from src_ecg_1d.models.ecg_model import ECGClassifier1D
 
@@ -148,6 +149,7 @@ def explain_record(model, calibration, loader, records, record_idx: int) -> None
         delta_ig_full,
         lead_names=LEAD_NAMES,
         attention_upsampled=attention_full,
+        segment_mask=evidence_mask(record),
     )
     print(f"  Found {len(evidence)} evidence items  (showing top 10):")
     print(

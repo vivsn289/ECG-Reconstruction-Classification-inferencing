@@ -36,6 +36,7 @@ from src_ecg_1d.utils.checkpoints import load_model_checkpoint
 from src_ecg_1d.contrastive.delta_ig import compute_record_contrastive_ig
 from src_ecg_1d.training.calibration import load_calibration_for_checkpoint
 from src_ecg_1d.contrastive.evidence import evidence_to_query, extract_evidence
+from src_ecg_1d.segments.delineation import evidence_mask
 from src_ecg_1d.data.loaders import PTBXLECGLoader
 from src_ecg_1d.generation.generator import ExplanationGenerator
 from src_ecg_1d.generation.llm_client import build_llm_client
@@ -67,7 +68,8 @@ def explain_and_generate(model, calibration, loader, records, retriever, generat
     runner_up_class = rec_pred["runner_up_class_name"]
     positive_labels = rec_pred["positive_labels"]
 
-    evidence = extract_evidence(delta_ig_full, lead_names=LEAD_NAMES, attention_upsampled=attention_full)
+    evidence = extract_evidence(delta_ig_full, lead_names=LEAD_NAMES, attention_upsampled=attention_full,
+                                segment_mask=evidence_mask(record))
     print(f"  Predicted: {pred_class}  |  Runner-up: {runner_up_class}  |  {len(evidence)} evidence items")
 
     # ── Layer 2-3: Retrieval ─────────────────────────────────────────────────

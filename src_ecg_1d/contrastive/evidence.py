@@ -5,17 +5,33 @@
 # Converts a (12, T) ΔIG tensor into a list of EvidenceItem dataclasses,
 # each describing a significant attribution window in one ECG lead with
 # polarity, magnitude, morphological region, and optional attention agreement.
+#
+# morphology_region comes from the record's real segment mask
+# (src_ecg_1d/segments/delineation.py: NeuroKit2 delineation of lead II,
+# same boundaries for all 12 leads): the majority label inside the window,
+# one of "P-wave", "PR-segment", "QRS", "ST-segment", "T-wave",
+# "TP/baseline", or "unknown" when the record could not be delineated
+# (segment_mask=None).
+#
+# DEPRECATED, comparison only: estimate_morphology_region() /
+# extract_evidence(..., use_legacy_heuristic=True), the old fixed-cycle rule
+# that assumed every beat lasts exactly 1 s and starts at t = 0. Its labels
+# are not physiological; never use them for reported results.
 
 from __future__ import annotations
 
+import warnings
 from dataclasses import dataclass
 from typing import List, Optional
 
 import numpy as np
 
 from configs.config_1d import LEAD_NAMES, LABEL_DECODER, SAMPLING_RATE
+from src_ecg_1d.segments.delineation import REGION_NAMES, majority_label
 
+UNKNOWN_REGION = "unknown"
 
+# ---- DEPRECATED legacy heuristic (comparison only) ----------------------
 # One cardiac cycle is approximated as 1 second (60 BPM) = SAMPLING_RATE samples.
 # Morphological boundaries are expressed as fractions of that cycle duration.
 _CARDIAC_CYCLE_SAMPLES = SAMPLING_RATE
@@ -39,7 +55,13 @@ _REGION_POLARITY_DESCRIPTOR = {
     ("T-wave",          "positive"): "tall T-wave",
     ("T-wave",          "negative"): "T-wave inversion",
     ("U-wave/baseline", "positive"): "U-wave/baseline changes",
-    ("U-wave/baseline", "negative"): "U-wave/baseline changes",
+    ("U-wave/baseline", "negative"): "U-wave/baseline changes",   # legacy label only
+    ("PR-segment",      "positive"): "PR-segment changes",
+    ("PR-segment",      "negative"): "PR-segment changes",
+    ("TP/baseline",     "positive"): "baseline (TP) changes",
+    ("TP/baseline",     "negative"): "baseline (TP) changes",
+    (UNKNOWN_REGION,    "positive"): "signal changes (wave not delineated)",
+    (UNKNOWN_REGION,    "negative"): "signal changes (wave not delineated)",
 }
 
 
@@ -70,9 +92,11 @@ class EvidenceItem:
         polarity: "positive" — window favors predicted class;
                   "negative" — window favors runner-up class.
         magnitude: mean absolute ΔIG within this window.
-        morphology_region: estimated ECG region based on position within
-            the cardiac cycle: "P-wave", "QRS", "ST-segment", "T-wave",
-            or "U-wave/baseline".
+        morphology_region: majority segment label of the window in the
+            record's delineation mask: "P-wave", "PR-segment", "QRS",
+            "ST-segment", "T-wave", "TP/baseline", or "unknown" (no mask).
+            Legacy heuristic labels ("U-wave/baseline" etc.) only with
+            use_legacy_heuristic=True.
         attention_agreement: True when the attention rollout also highlights
             this window (only meaningful when attention was passed to
             extract_evidence; otherwise always False).
@@ -85,10 +109,15 @@ class EvidenceItem:
     magnitude: float
     morphology_region: str
     attention_agreement: bool = False
+    region_fraction: Optional[float] = None   # share of the window carrying the majority label
 
 
 def estimate_morphology_region(start: int, end: int) -> str:
-    """Estimate the ECG morphological region for a timestep window.
+    """DEPRECATED (comparison only): fixed-cycle region guess.
+
+    Assumes every beat is exactly 1 s long and starts at t = 0, so the
+    labels are not physiological. Use the delineation mask instead
+    (extract_evidence(..., segment_mask=...)).
 
     Maps the window midpoint into one cardiac cycle using modular arithmetic,
     then matches it against standard ECG interval boundaries at SAMPLING_RATE Hz.
@@ -149,6 +178,8 @@ def extract_evidence(
     threshold_percentile: float = 85.0,
     max_gap: int = 20,
     attention_threshold: float = 0.5,
+    segment_mask: Optional[np.ndarray] = None,
+    use_legacy_heuristic: bool = False,
 ) -> List[EvidenceItem]:
     """Extract structured evidence items from a contrastive IG map.
 
@@ -169,12 +200,22 @@ def extract_evidence(
             merge into a single window. Prevents fragmentation from noise.
         attention_threshold: mean attention value in a window above which
             attention_agreement is set to True.
+        segment_mask: (T,) labels from segments.delineation (Delineation.mask)
+            for this record. None means the record could not be delineated
+            (quality "failed"): regions are then "unknown".
+        use_legacy_heuristic: DEPRECATED, comparison only. Label regions with
+            estimate_morphology_region() and ignore segment_mask.
 
     Returns:
         List of EvidenceItem objects sorted by magnitude, highest first.
     """
     num_leads, T = delta_ig.shape
     evidence: List[EvidenceItem] = []
+    if use_legacy_heuristic:
+        warnings.warn("use_legacy_heuristic=True: fixed-cycle region labels are not physiological "
+                      "(comparison only)", DeprecationWarning, stacklevel=2)
+    elif segment_mask is not None and len(segment_mask) != T:
+        raise ValueError(f"segment_mask has length {len(segment_mask)}, ΔIG has T={T}")
 
     for lead_idx in range(num_leads):
         lead_delta = delta_ig[lead_idx]
@@ -191,7 +232,15 @@ def extract_evidence(
             window_delta = lead_delta[start:end]
             magnitude = float(np.abs(window_delta).mean())
             polarity = "positive" if float(window_delta.mean()) >= 0 else "negative"
-            region = estimate_morphology_region(start, end)
+            frac = None
+            if use_legacy_heuristic:
+                region = estimate_morphology_region(start, end)
+            elif segment_mask is None:
+                region = UNKNOWN_REGION
+            else:
+                lab = majority_label(segment_mask, start, end)
+                region = REGION_NAMES[lab]
+                frac = float(np.mean(np.asarray(segment_mask[start:end]) == lab))
 
             attn_agree = False
             if attention_upsampled is not None:
@@ -206,6 +255,7 @@ def extract_evidence(
                 magnitude=magnitude,
                 morphology_region=region,
                 attention_agreement=attn_agree,
+                region_fraction=frac,
             ))
 
     evidence.sort(key=lambda e: e.magnitude, reverse=True)
