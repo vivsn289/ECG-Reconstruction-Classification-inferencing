@@ -81,8 +81,10 @@ is `docs/TERM_PROJECT_PLAN.md`; read it before starting a task.
 - Integrated Gradients (`explainability/integrated_gradients.py`) uses the
   midpoint rule, batched, with TF32 disabled. With ReLU + LayerNorm the
   integrand is very rough near the baseline, so completeness needs many
-  steps (legacy model: 29% mean gap at 50 steps, ~1-4% at 256-512). Choose
-  IG_STEPS by measuring `completeness_gap()` on fold 9, don't assume it.
+  steps. `IG_STEPS = 256` was chosen by `scripts/choose_ig_steps.py` on
+  fold 9 (bce_full_seed42: per-pass gap median 1.6%, p90 8.8%; 10% of
+  passes still exceed 10%, mostly runner-up passes with a tiny logit
+  change). Re-measure if the model changes.
 - `estimate_morphology_region()` in `contrastive/evidence.py` assumes 1-s
   beats starting at t=0; its P/QRS/ST/T labels are not physiological
   (fixed in Prompt 3 of the plan).

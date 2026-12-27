@@ -137,9 +137,15 @@ AUG_TIME_SHIFT_P = 0.3
 # Explainability
 # ------------------------------------------------------------------
 
-# Number of interpolation steps for Integrated Gradients.
-# More steps → smoother attributions, but slower.
-IG_STEPS = 50
+# Number of interpolation steps for Integrated Gradients (midpoint rule).
+# Chosen by measured completeness, not assumed: scripts/choose_ig_steps.py on
+# 50 random fold-9 records, both ΔIG passes (predicted + runner-up), rule
+# "smallest steps with per-pass relative gap median < 5% and p90 < 10%".
+# 256 steps: median 1.6%, p90 8.8% (64: 8.9% / 80%; 128: 3.0% / 16.7%;
+# 512: 0.7% / 4.7%); ~0.11 s per record for both passes on the RTX 4050.
+# Tail: 10/100 passes > 10%, mostly runner-up passes with |Δlogit| < 1.
+# See results_term/ig_steps/ig_steps.md.
+IG_STEPS = 256
 
 # Default record indices for explainability scripts
 # (indices into the records list returned by PTBXLECGLoader.get_records())
