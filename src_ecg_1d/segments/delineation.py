@@ -11,9 +11,20 @@ Pipeline (lead II only)
    0.5 Hz high-pass Butterworth + 50 Hz powerline filter).
 2. ``nk.ecg_peaks(clean, sampling_rate=fs)`` for R peaks.
 3. ``nk.ecg_delineate(clean, rpeaks, sampling_rate=fs, method="dwt")`` for
-   P onset/offset, QRS onset ("ECG_R_Onsets") and offset ("ECG_R_Offsets",
-   the J point), T onset/peak/offset. One value per R peak, NaN if missing.
-   (API checked against neurokit2 0.3.0.)
+   P onset/offset, Q peak, R onset ("ECG_R_Onsets"), R offset
+   ("ECG_R_Offsets"), S peak, T onset/peak/offset. One value per R peak,
+   NaN if missing. (API checked against neurokit2 0.3.0.)
+4. QRS boundaries (``choose_qrs``), rule Q1:
+   QRS onset  = Q peak if it lies in [R - 120 ms, R), else R onset if it lies
+                in [R - 120 ms, R), else missing.
+   QRS offset = R offset if it lies in (R, R + 120 ms], else S peak if it lies
+                in (R, R + 120 ms], else missing.
+   Why the Q peak: on fold-9 records NeuroKit's dwt "R onset" at 100 Hz lands
+   a median 54 ms BEFORE the PTB-XL+ ECGDeli QRS onset (inside the PR
+   segment), while the Q peak is a median 8 ms after it (|error| 16 ms). At
+   100 Hz the Q peak is about one sample after the true onset. Found on 120
+   of the 300 reference-check records; the fixed rule is re-checked on 300
+   disjoint fold-9 records (results_term/segments/reference_check.md).
 
 ``source_fs`` selects the signal that is delineated: the 100 Hz record the
 classifier sees, or the 500 Hz version of the same record with every index
@@ -48,8 +59,8 @@ Validation and fallback rules (applied per beat, in this order)
 V1. A detected point outside the record, or out of physiological order, is
     discarded (treated as missing): required order is
     P_on < P_off <= QRS_on < R <= ... < QRS_off <= T_on < T_peak < T_off,
-    checked pairwise for the points present. QRS_on must be before R and
-    QRS_off after R; a QRS wider than 200 ms is discarded (both ends).
+    checked pairwise for the points present. (The QRS ends are already
+    restricted to R +- 120 ms by Q1.)
 F1. QRS onset missing  -> R peak - 50 ms.            (flag "qrs_on_from_r")
 F2. QRS offset (J) missing -> R peak + 60 ms.        (flag "qrs_off_from_r")
     F1/F2 keep the QRS label on every detected beat; the quality flag below
@@ -97,14 +108,15 @@ REGION_NAMES = {L_TP: "TP/baseline", L_P: "P-wave", L_PR: "PR-segment", L_QRS: "
 
 LEAD_II = 1
 METHOD = "nk_dwt_leadII"
-VERSION = 1                    # bump when the rules change: invalidates the cache
+VERSION = 2                    # bump when the rules change: invalidates the cache
 DEFAULT_SOURCE_FS = 100        # set from the PTB-XL+ reference check (see module docstring)
 CACHE_ROOT = os.path.join("data", "cache", "segments")
 
 FIDUCIALS = ("p_on", "p_off", "qrs_on", "r", "qrs_off", "t_on", "t_peak", "t_off")
-_NK_KEYS = {"p_on": "ECG_P_Onsets", "p_off": "ECG_P_Offsets", "qrs_on": "ECG_R_Onsets",
-            "qrs_off": "ECG_R_Offsets", "t_on": "ECG_T_Onsets", "t_peak": "ECG_T_Peaks",
-            "t_off": "ECG_T_Offsets"}
+_NK_KEYS = {"p_on": "ECG_P_Onsets", "p_off": "ECG_P_Offsets", "q_peak": "ECG_Q_Peaks",
+            "r_on": "ECG_R_Onsets", "r_off": "ECG_R_Offsets", "s_peak": "ECG_S_Peaks",
+            "t_on": "ECG_T_Onsets", "t_peak": "ECG_T_Peaks", "t_off": "ECG_T_Offsets"}
+QRS_WINDOW_MS = 120
 
 _MS = MASK_FS / 1000.0         # samples per ms at 100 Hz
 
@@ -140,7 +152,7 @@ def nk_fiducials(x: np.ndarray, fs: int) -> dict:
         r = np.asarray(info["ECG_R_Peaks"], dtype=np.float64)
         out = {"r": r}
         if len(r) < 3:
-            return {k: np.full(len(r), np.nan) for k in FIDUCIALS} | {"r": r}
+            return {k: np.full(len(r), np.nan) for k in _NK_KEYS} | {"r": r}
         _, waves = nk.ecg_delineate(clean, info["ECG_R_Peaks"], sampling_rate=fs, method="dwt")
     for k, nk_key in _NK_KEYS.items():
         v = np.asarray(waves.get(nk_key, [np.nan] * len(r)), dtype=np.float64)
@@ -152,6 +164,29 @@ def to_mask_fs(fid: dict, fs: int) -> dict:
     """Map fiducials from `fs` to 100 Hz sample indices (round(i * 100 / fs))."""
     f = MASK_FS / fs
     return {k: np.where(np.isnan(v), np.nan, np.round(v * f)) for k, v in fid.items()}
+
+
+def choose_qrs(fid: dict) -> dict:
+    """Rule Q1: QRS onset/offset from the Q peak / R onset and R offset / S peak
+    (see module docstring). Returns a dict with keys FIDUCIALS (+ "qrs_src")."""
+    r = fid["r"]
+    w = QRS_WINDOW_MS * _MS
+    def pick(cands, lo, hi):
+        out = np.full(len(r), np.nan)
+        for c in cands:
+            v = fid.get(c, np.full(len(r), np.nan))
+            ok = np.isnan(out) & ~np.isnan(v) & (v >= lo) & (v <= hi)
+            out[ok] = v[ok]
+        return out
+    out = {k: fid[k] for k in ("p_on", "p_off", "r", "t_on", "t_peak", "t_off")}
+    out["qrs_on"] = pick(("q_peak", "r_on"), r - w, r - 1)
+    out["qrs_off"] = pick(("r_off", "s_peak"), r + 1, r + w)
+    return out
+
+
+def fiducials_100(lead_signal: np.ndarray, source_fs: int) -> dict:
+    """NeuroKit2 -> 100 Hz indices -> rule Q1. Keys FIDUCIALS; NaN = missing."""
+    return choose_qrs(to_mask_fs(nk_fiducials(lead_signal, source_fs), source_fs))
 
 
 # ----------------------------------------------------------------------
@@ -168,8 +203,6 @@ def _validate(b: np.ndarray, T: int) -> np.ndarray:
         b[i["qrs_on"]] = np.nan
     if not np.isnan(b[i["qrs_off"]]) and not b[i["qrs_off"]] > r:
         b[i["qrs_off"]] = np.nan
-    if not np.isnan(b[i["qrs_on"]]) and not np.isnan(b[i["qrs_off"]]) and b[i["qrs_off"]] - b[i["qrs_on"]] > _ms(200):
-        b[i["qrs_on"]] = b[i["qrs_off"]] = np.nan
     # pairwise order among the points present (strict except where noted)
     order = [("p_on", "p_off", False), ("p_off", "qrs_on", True), ("p_off", "r", False),
              ("qrs_off", "t_on", True), ("t_on", "t_peak", False), ("t_peak", "t_off", False),
@@ -268,7 +301,7 @@ def assess_quality(fid100: dict, flags: dict) -> tuple:
 def delineate(lead_signal: np.ndarray, source_fs: int, T: int = 1000, ecg_id: int = -1) -> Delineation:
     """Delineate one lead sampled at `source_fs`; mask at 100 Hz of length T."""
     try:
-        fid = to_mask_fs(nk_fiducials(lead_signal, source_fs), source_fs)
+        fid = fiducials_100(lead_signal, source_fs)
     except Exception as exc:                       # NeuroKit raises on very noisy / flat signals
         return Delineation(ecg_id, source_fs, "failed", [f"neurokit error: {type(exc).__name__}: {exc}"],
                            np.full(T, L_TP, np.int8), {k: np.zeros(0) for k in FIDUCIALS},

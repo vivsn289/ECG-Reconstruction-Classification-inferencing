@@ -34,8 +34,7 @@ import numpy as np
 
 from configs.config_1d import DATA_ROOT, SAMPLING_RATE
 from src_ecg_1d.data.loaders import PTBXLECGLoader
-from src_ecg_1d.segments.delineation import (FIDUCIALS, LEAD_II, MASK_FS, _validate, hr_path,
-                                             nk_fiducials, to_mask_fs)
+from src_ecg_1d.segments.delineation import FIDUCIALS, LEAD_II, MASK_FS, _validate, fiducials_100, hr_path
 from src_ecg_1d.utils.run_logging import config_snapshot, require_clean_tree
 
 PLUS_ROOT = os.path.join("data", "raw", "ptb-xl-plus")
@@ -96,7 +95,7 @@ def nk_points_ms(ecg_id_path: str, source_fs: int, T: int) -> dict:
     src = ecg_id_path if source_fs == 100 else hr_path(ecg_id_path)
     sig, _ = wfdb.rdsamp(src, channels=[LEAD_II])
     try:
-        fid = to_mask_fs(nk_fiducials(sig[:, 0], source_fs), source_fs)
+        fid = fiducials_100(sig[:, 0], source_fs)
     except Exception:          # NeuroKit failure = no points (the record is "failed" in delineate())
         return {k: np.zeros(0) for k in FIDUCIALS}
     n = len(fid["r"])
@@ -124,12 +123,18 @@ def main(argv=None):
     p = argparse.ArgumentParser()
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--n-records", type=int, default=300)
+    p.add_argument("--exclude-from", default=None,
+                   help="reference_check JSON whose records are excluded (fresh, disjoint sample)")
+    p.add_argument("--tag", default="", help="suffix for the output files")
     p.add_argument("--allow-dirty", action="store_true")
     args = p.parse_args(argv)
     git = require_clean_tree(args.allow_dirty, "delineation reference check")
 
     loader = PTBXLECGLoader(DATA_ROOT, sampling_rate=SAMPLING_RATE)
     fold9 = [r for r in loader.get_records() if r["strat_fold"] == 9]
+    if args.exclude_from:
+        excl = set(json.load(open(args.exclude_from))["records"])
+        fold9 = [r for r in fold9 if int(r["ecg_id"]) not in excl]
     rng = np.random.default_rng(args.seed)
     chosen = [fold9[i] for i in sorted(rng.choice(len(fold9), args.n_records, replace=False))]
 
@@ -181,11 +186,13 @@ def main(argv=None):
            "records": [int(r["ecg_id"]) for r in chosen], "reference": "PTB-XL+ v1.0.1 ECGDeli fiducial points, "
            "https://physionet.org/content/ptb-xl-plus/1.0.1/", "git": git, "args": vars(args),
            "command": " ".join(sys.argv), "config_1d": config_snapshot()}
-    with open(os.path.join(OUT_DIR, "reference_check.json"), "w") as f:
+    with open(os.path.join(OUT_DIR, f"reference_check{args.tag}.json"), "w") as f:
         json.dump(out, f, indent=2)
 
     L = ["# NeuroKit2 (dwt, lead II) vs PTB-XL+ ECGDeli fiducial points", "",
-         f"{args.n_records} random fold-9 records (seed {args.seed}). Beats matched by R peak (±{MATCH_MS} ms). "
+         f"{args.n_records} random fold-9 records (seed {args.seed}"
+         + (f", excluding the records of {args.exclude_from}" if args.exclude_from else "") + "). "
+         f"QRS onset/offset by rule Q1 (delineation.py). Beats matched by R peak (±{MATCH_MS} ms). "
          "Points after validation, before fallbacks. |error| in ms; NK points are on the 100 Hz grid "
          "(10 ms quantisation, ±5 ms rounding).", ""]
     for key, t in table.items():
@@ -198,7 +205,7 @@ def main(argv=None):
                      f"{100 * s['within_20ms']:.0f}% | {100 * s['nk_detected_given_ref']:.0f}% |")
         L += ["", f"Mean of medians: {t['mean_of_medians_ms']:.1f} ms", ""]
     L += [f"**Chosen source rate: {chosen_fs} Hz** ({out['rule']}; 100 Hz {m100:.1f} ms, 500 Hz {m500:.1f} ms)", ""]
-    with open(os.path.join(OUT_DIR, "reference_check.md"), "w") as f:
+    with open(os.path.join(OUT_DIR, f"reference_check{args.tag}.md"), "w") as f:
         f.write("\n".join(L))
     print("\n".join(L))
 
