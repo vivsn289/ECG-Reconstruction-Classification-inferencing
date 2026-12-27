@@ -85,8 +85,50 @@
       }
     }
   },
+  "calibration_raw": {
+    "ece_uniform": {
+      "macro": 0.07811575600702454,
+      "per_class": {
+        "NORM": 0.0491241280985435,
+        "MI": 0.0586708435470565,
+        "STTC": 0.10071995093579539,
+        "CD": 0.09022986076553911,
+        "HYP": 0.0918339966881882
+      }
+    },
+    "ece_adaptive": {
+      "macro": 0.0784767332571924,
+      "per_class": {
+        "NORM": 0.04709728189196202,
+        "MI": 0.05889770725570659,
+        "STTC": 0.10103897511848531,
+        "CD": 0.09143531897953716,
+        "HYP": 0.09391438304027086
+      }
+    },
+    "brier": {
+      "macro": 0.09972037758088192,
+      "per_class": {
+        "NORM": 0.0971546979412211,
+        "MI": 0.09680532458598314,
+        "STTC": 0.11172863679681462,
+        "CD": 0.09893761730251541,
+        "HYP": 0.09397561127787532
+      }
+    },
+    "nll": {
+      "macro": 0.3211221786456845,
+      "per_class": {
+        "NORM": 0.3160048735880361,
+        "MI": 0.3097831631862443,
+        "STTC": 0.34930120166237094,
+        "CD": 0.32375106586508706,
+        "HYP": 0.3067705889266841
+      }
+    }
+  },
   "provenance": {
-    "created": "2026-12-26T20:57:39",
+    "created": "2026-12-27T06:13:17",
     "command": "python /home/vivaswan/DL/nag_proj/scripts/evaluate_classifier.py --checkpoint checkpoints/term/bce_full_seed44/best.pt --seed 44",
     "args": {
       "checkpoint": "checkpoints/term/bce_full_seed44/best.pt",
@@ -96,13 +138,21 @@
       "batch_size": 256,
       "seed": 44,
       "allow_legacy": false,
+      "calibration": null,
+      "bootstrap": 0,
+      "allow_dirty": false,
       "out_dir": "results_term/eval",
       "max_records": null
     },
     "git": {
-      "commit": "bdf3fa7410c2b4fdc349c1b32489132d70575c6b",
+      "commit": "57664b669b86cda9addb0b30d75624c8d5e70984",
       "branch": "term-project",
-      "dirty": true
+      "dirty": false,
+      "dirty_paths": [],
+      "uncommitted_results": [
+        "results_term/eval/bce_full_seed42_fold9_metrics.json",
+        "results_term/eval/bce_full_seed43_fold9_metrics.json"
+      ]
     },
     "device": "cuda",
     "config_1d": {
@@ -130,6 +180,7 @@
         "HYP"
       ],
       "DATA_ROOT": "data/raw/ptb-xl/ptb-xl-a-large-publicly-available-electrocardiography-dataset-1.0.3",
+      "DEFAULT_MODEL_CHECKPOINT": "checkpoints/term/bce_full_seed42/best.pt",
       "DROPOUT": 0.1,
       "EARLY_STOPPING_PATIENCE": 10,
       "EMBEDDING_DIM": 384,
@@ -181,7 +232,7 @@
       "LLM_PROVIDER": "anthropic",
       "LLM_SYSTEM_PROMPT_PATH": "src_ecg_1d/generation/prompts/system_prompt.txt",
       "LLM_TEMPERATURE": 0.3,
-      "MODEL_CHECKPOINT": "checkpoints/best_model.pt",
+      "MODEL_CHECKPOINT": "checkpoints/term/bce_full_seed42/best.pt",
       "NUM_CLASSES": 5,
       "NUM_WORKERS": 2,
       "PREDICTION_THRESHOLD": 0.5,

@@ -1,0 +1,94 @@
+{
+  "method": "platt",
+  "params": {
+    "a": [
+      0.809290589689144,
+      0.7875929790538149,
+      0.7981472095553185,
+      0.7968723804758678,
+      0.7481946243210376
+    ],
+    "b": [
+      -0.5486665756062828,
+      -1.2336598354796,
+      -0.7329514097562428,
+      -1.4883916782570497,
+      -1.4338200458887997
+    ]
+  },
+  "thresholds": {
+    "NORM": 0.43772868021987354,
+    "MI": 0.33004072036462573,
+    "STTC": 0.338865446312908,
+    "CD": 0.4400620229006096,
+    "HYP": 0.300596015769764
+  },
+  "class_names": [
+    "NORM",
+    "MI",
+    "STTC",
+    "CD",
+    "HYP"
+  ],
+  "fit_fold": 9,
+  "fit_on": "record-level fold-9 logits (window logits; 1 window per record) from evaluate_classifier",
+  "n_records": 2146,
+  "threshold_rule": "per class, maximise fold-9 F1 of calibrated probability >= t; t = midpoint between the chosen fold-9 score and the next lower one",
+  "fold9_best_f1": {
+    "NORM": 0.8591478696741854,
+    "MI": 0.7386172006745363,
+    "STTC": 0.7497835497835498,
+    "CD": 0.7568710359408034,
+    "HYP": 0.6279863481228669
+  },
+  "selection": {
+    "rule": "simplest method not clearly beaten on 5-fold CV held-out macro NLL (better in >= 4/5 folds and mean improvement > 2 SE)",
+    "rule_selected": "platt",
+    "used": "platt",
+    "forced": false,
+    "steps": [
+      {
+        "current": "none",
+        "candidate": "temperature",
+        "mean_nll_improvement": 0.008708388660650868,
+        "se": 0.0010590662961833125,
+        "folds_better": 5,
+        "clearly_better": true
+      },
+      {
+        "current": "temperature",
+        "candidate": "class_temperature",
+        "mean_nll_improvement": 0.00022574143932851953,
+        "se": 0.00018924441704390742,
+        "folds_better": 4,
+        "clearly_better": false
+      },
+      {
+        "current": "temperature",
+        "candidate": "platt",
+        "mean_nll_improvement": 0.05803712416200953,
+        "se": 0.0026470703896032126,
+        "folds_better": 5,
+        "clearly_better": true
+      }
+    ]
+  },
+  "checkpoint": "checkpoints/term/bce_full_seed42/best.pt",
+  "checkpoint_sha256": "974b2904ac9848111a5b6973474516c4846bb8d00fce86a6c7a2dfbb707372ad",
+  "eval_npz": "results_term/eval/bce_full_seed42_fold9.npz",
+  "eval_npz_sha256": "d7cb6993d3b27b327128e27f9ffc195f4a3ecaba42271d15d4e292c261f7340c",
+  "git": {
+    "commit": "5ae183f68d3b623ee21e7264868465f0de1faac4",
+    "branch": "term-project",
+    "dirty": false,
+    "dirty_paths": [],
+    "uncommitted_results": [
+      "results_term/eval/bce_full_seed42_fold9_metrics.json",
+      "results_term/eval/bce_full_seed43_fold9_metrics.json",
+      "results_term/eval/bce_full_seed44_fold9_metrics.json"
+    ]
+  },
+  "created": "2026-12-27T06:14:42",
+  "seed": 0,
+  "note": "Per-class calibration maps are strictly increasing, so they do not change per-class AUROC or the best achievable per-class F1; they change what the probabilities mean and where the decision threshold sits. They can change the ranking ACROSS classes (predicted/runner-up)."
+}
