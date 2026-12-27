@@ -1,0 +1,350 @@
+{
+  "summary": {
+    "overall": {
+      "n": 19230,
+      "ok": 0.8884555382215289,
+      "partial": 0.10920436817472699,
+      "failed": 0.00234009360374415
+    },
+    "by_superclass": {
+      "NORM": {
+        "n": 8551,
+        "ok": 0.9728686703309555,
+        "partial": 0.027131329669044555,
+        "failed": 0.0
+      },
+      "MI": {
+        "n": 4919,
+        "ok": 0.8123602358202887,
+        "partial": 0.18113437690587517,
+        "failed": 0.006505387273836145
+      },
+      "STTC": {
+        "n": 4714,
+        "ok": 0.8031395842172253,
+        "partial": 0.19601187950784896,
+        "failed": 0.0008485362749257531
+      },
+      "CD": {
+        "n": 4402,
+        "ok": 0.7860063607451159,
+        "partial": 0.20558836892321672,
+        "failed": 0.008405270331667424
+      },
+      "HYP": {
+        "n": 2387,
+        "ok": 0.7934645999162128,
+        "partial": 0.20444072056975282,
+        "failed": 0.0020946795140343527
+      }
+    },
+    "by_signal_quality": {
+      "static_noise": {
+        "present": {
+          "n": 2899,
+          "ok": 0.9244567092100724,
+          "partial": 0.07278371852362883,
+          "failed": 0.0027595722662987236
+        },
+        "absent": {
+          "n": 16331,
+          "ok": 0.8820647847651706,
+          "partial": 0.1156695854509828,
+          "failed": 0.002265629783846672
+        }
+      },
+      "baseline_drift": {
+        "present": {
+          "n": 1348,
+          "ok": 0.9102373887240356,
+          "partial": 0.08902077151335312,
+          "failed": 0.000741839762611276
+        },
+        "absent": {
+          "n": 17882,
+          "ok": 0.8868135555307013,
+          "partial": 0.11072586958953137,
+          "failed": 0.0024605748797673637
+        }
+      },
+      "burst_noise": {
+        "present": {
+          "n": 542,
+          "ok": 0.8671586715867159,
+          "partial": 0.12546125461254612,
+          "failed": 0.007380073800738007
+        },
+        "absent": {
+          "n": 18688,
+          "ok": 0.8890732020547946,
+          "partial": 0.10873287671232877,
+          "failed": 0.0021939212328767124
+        }
+      },
+      "electrodes_problems": {
+        "present": {
+          "n": 26,
+          "ok": 0.8846153846153846,
+          "partial": 0.11538461538461539,
+          "failed": 0.0
+        },
+        "absent": {
+          "n": 19204,
+          "ok": 0.8884607373463862,
+          "partial": 0.10919600083315976,
+          "failed": 0.002343261820454072
+        }
+      }
+    },
+    "any_noise_flag": {
+      "present": {
+        "n": 4399,
+        "ok": 0.9122527847238009,
+        "partial": 0.08479199818140487,
+        "failed": 0.0029552170947942714
+      },
+      "absent": {
+        "n": 14831,
+        "ok": 0.881397073696986,
+        "partial": 0.11644528352774594,
+        "failed": 0.00215764277526802
+      }
+    },
+    "by_fold": {
+      "1": {
+        "n": 2139,
+        "ok": 0.8929406264609631,
+        "partial": 0.10378681626928471,
+        "failed": 0.0032725572697522207
+      },
+      "2": {
+        "n": 2138,
+        "ok": 0.8886810102899907,
+        "partial": 0.10944808231992516,
+        "failed": 0.0018709073900841909
+      },
+      "3": {
+        "n": 2150,
+        "ok": 0.8888372093023256,
+        "partial": 0.10976744186046512,
+        "failed": 0.0013953488372093023
+      },
+      "4": {
+        "n": 2130,
+        "ok": 0.8802816901408451,
+        "partial": 0.11830985915492957,
+        "failed": 0.0014084507042253522
+      },
+      "5": {
+        "n": 2135,
+        "ok": 0.8852459016393442,
+        "partial": 0.11194379391100702,
+        "failed": 0.002810304449648712
+      },
+      "6": {
+        "n": 2129,
+        "ok": 0.8755284170972287,
+        "partial": 0.1240018788163457,
+        "failed": 0.0004697040864255519
+      },
+      "7": {
+        "n": 2134,
+        "ok": 0.8889409559512652,
+        "partial": 0.10731021555763824,
+        "failed": 0.0037488284910965324
+      },
+      "8": {
+        "n": 2129,
+        "ok": 0.8900892437764208,
+        "partial": 0.10803193987787693,
+        "failed": 0.0018788163457022077
+      },
+      "9": {
+        "n": 2146,
+        "ok": 0.9054054054054054,
+        "partial": 0.09040074557315937,
+        "failed": 0.004193849021435228
+      }
+    },
+    "partial_reasons": {
+      "T onset and T peak missing": 1202,
+      "QRS onset missing": 1073,
+      "QRS offset missing": 436
+    },
+    "failed_reasons": {
+      "only  R peaks": 33,
+      "neurokit error": 9,
+      "median RR  ms": 3
+    },
+    "mean_label_share_ok": {
+      "TP/baseline": 0.40311495463857183,
+      "P": 0.11861896400351185,
+      "PR": 0.06251319871232075,
+      "QRS": 0.12886473514779045,
+      "ST": 0.14500556043312848,
+      "T": 0.14188258706467663
+    },
+    "median_beats": 11.0,
+    "fallback_rates_all_beats_mean": {
+      "frac_qrs_on_from_r": 0.05117789418816784,
+      "frac_qrs_off_from_r": 0.028729898358092257,
+      "frac_t_on_from_j80": 0.12738705759708105,
+      "frac_t_off_fallback": 0.06923958821996351,
+      "frac_no_p": 0.024648355486056813,
+      "frac_no_t_anchor": 0.07157198332030232
+    },
+    "seconds": 281.7651767869975,
+    "ms_per_record": 14.652375287935387
+  },
+  "method": "nk_dwt_leadII",
+  "version": 3,
+  "source_fs": 100,
+  "fiducials": [
+    "p_on",
+    "p_off",
+    "qrs_on",
+    "r",
+    "qrs_off",
+    "t_on",
+    "t_peak",
+    "t_off"
+  ],
+  "examples": [
+    [
+      "ok, NORM",
+      12268
+    ],
+    [
+      "ok, NORM",
+      15706
+    ],
+    [
+      "partial",
+      16593
+    ],
+    [
+      "partial",
+      20661
+    ],
+    [
+      "MI",
+      17823
+    ],
+    [
+      "CD",
+      20706
+    ]
+  ],
+  "git": {
+    "commit": "df15c123defde57ae5a5354a1d7939b35606a1e3",
+    "branch": "term-project",
+    "dirty": false,
+    "dirty_paths": [],
+    "uncommitted_results": []
+  },
+  "args": {
+    "seed": 0,
+    "folds": "1-9",
+    "workers": 4,
+    "source_fs": 100,
+    "max_records": null,
+    "allow_dirty": false
+  },
+  "command": "/home/vivaswan/DL/nag_proj/scripts/run_delineation.py --seed 0 --workers 4",
+  "config_1d": {
+    "ATTRIBUTION_SIGNIFICANCE_PERCENTILE": 75.0,
+    "AUG_AMPLITUDE_SCALE_P": 0.5,
+    "AUG_AMPLITUDE_SCALE_RANGE": [
+      0.9,
+      1.1
+    ],
+    "AUG_BASELINE_WANDER_MAX_AMP": 0.05,
+    "AUG_BASELINE_WANDER_P": 0.3,
+    "AUG_GAUSSIAN_NOISE_P": 0.5,
+    "AUG_GAUSSIAN_NOISE_STD": 0.01,
+    "AUG_TIME_SHIFT_MAX": 50,
+    "AUG_TIME_SHIFT_P": 0.3,
+    "BATCH_SIZE": 32,
+    "CASE_INDEX_CHECKPOINT_INTERVAL": 500,
+    "CASE_TOP_K": 5,
+    "CHECKPOINT_DIR": "checkpoints",
+    "CLASS_NAMES": [
+      "NORM",
+      "MI",
+      "STTC",
+      "CD",
+      "HYP"
+    ],
+    "DATA_ROOT": "data/raw/ptb-xl/ptb-xl-a-large-publicly-available-electrocardiography-dataset-1.0.3",
+    "DEFAULT_MODEL_CHECKPOINT": "checkpoints/term/bce_full_seed42/best.pt",
+    "DROPOUT": 0.1,
+    "EARLY_STOPPING_PATIENCE": 10,
+    "EMBEDDING_DIM": 384,
+    "EMBEDDING_MODEL": "sentence-transformers/all-MiniLM-L6-v2",
+    "EMBED_DIM": 256,
+    "EPOCHS": 50,
+    "EXPLAIN_RECORD_INDICES": [
+      1000,
+      5020,
+      8918
+    ],
+    "IG_STEPS": 256,
+    "INDEX_DIR": "data/indices",
+    "IN_CHANNELS": 12,
+    "LABEL_DECODER": {
+      "0": "NORM",
+      "1": "MI",
+      "2": "STTC",
+      "3": "CD",
+      "4": "HYP"
+    },
+    "LABEL_ENCODER": {
+      "NORM": 0,
+      "MI": 1,
+      "STTC": 2,
+      "CD": 3,
+      "HYP": 4
+    },
+    "LEAD_NAMES": [
+      "I",
+      "II",
+      "III",
+      "aVR",
+      "aVL",
+      "aVF",
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "V5",
+      "V6"
+    ],
+    "LEARNING_RATE": 0.001,
+    "LEGACY_CHECKPOINT_PATH": "checkpoints/best_model.pt",
+    "LEGACY_CHECKPOINT_SHA256": "97140dd29b32996b4259d474a50891e572e56ff40bc22c8243208d13056022bb",
+    "LLM_MAX_EVIDENCE_ITEMS": 10,
+    "LLM_MAX_TOKENS": 1000,
+    "LLM_MODEL": "claude-sonnet-4-6",
+    "LLM_PROVIDER": "anthropic",
+    "LLM_SYSTEM_PROMPT_PATH": "src_ecg_1d/generation/prompts/system_prompt.txt",
+    "LLM_TEMPERATURE": 0.3,
+    "MODEL_CHECKPOINT": "checkpoints/term/bce_full_seed42/best.pt",
+    "NUM_CLASSES": 5,
+    "NUM_WORKERS": 2,
+    "PREDICTION_THRESHOLD": 0.5,
+    "RANDOM_SEED": 42,
+    "RESULTS_DIR": "results_1d",
+    "SAMPLING_RATE": 100,
+    "SEMANTIC_SIMILARITY_FAIL_THRESHOLD": 0.3,
+    "SEMANTIC_SIMILARITY_WARN_THRESHOLD": 0.5,
+    "STRIDE": 500,
+    "TERM_CHECKPOINT_DIR": "checkpoints/term",
+    "TEXTBOOK_PASSAGES_PATH": "src_ecg_1d/retrieval/knowledge_base/ecg_passages.json",
+    "TEXTBOOK_TOP_K": 5,
+    "TRANSFORMER_DEPTH": 2,
+    "TRANSFORMER_HEADS": 4,
+    "VERIFICATION_OUTPUT_DIR": "results_1d/verification",
+    "WEIGHT_DECAY": 0.01,
+    "WINDOW_SIZE": 1000
+  }
+}
