@@ -23,7 +23,10 @@ def git_info() -> dict:
         except (OSError, subprocess.CalledProcessError):
             return None
     status = _git("status", "--porcelain", "--untracked-files=no")
-    changed = [] if not status else [line[3:] for line in status.splitlines()]
+    # porcelain lines are "XY path" (or "R  old -> new"); _git() strips the
+    # output, which eats the first line's leading space, so split, don't slice
+    changed = [] if not status else [line.split(None, 1)[1].split(" -> ")[-1]
+                                     for line in status.splitlines() if line.strip()]
     # Outputs of experiment scripts are not code: a run rewriting a tracked
     # results file must not make the NEXT run look dirty. Inputs that matter
     # (code, configs, calibration.json next to checkpoints) still count.
