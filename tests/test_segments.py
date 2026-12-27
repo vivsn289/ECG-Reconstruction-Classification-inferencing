@@ -154,6 +154,21 @@ def test_delineate_flat_signal_fails_cleanly():
     assert d.quality == "failed" and (d.mask == L_TP).all()
 
 
+def test_neurokit_exception_gives_failed_record_with_full_stats(monkeypatch, tmp_path):
+    import src_ecg_1d.segments.delineation as dl
+    def boom(*a, **k):
+        raise ValueError("cannot convert float NaN to integer")
+    monkeypatch.setattr(dl, "fiducials_100", boom)
+    d = dl.delineate(np.random.default_rng(0).normal(size=1000), 100, T=1000, ecg_id=7)
+    assert d.quality == "failed" and "neurokit error" in d.quality_reasons[0]
+    assert set(d.stats["label_fractions"]) == set(SEGMENT_NAMES)
+    assert "frac_t_on_from_j80" in d.stats and len(d.boundaries) == 0
+    path = str(tmp_path / "7.npz")
+    dl._save(d, path)
+    back = dl._load(path)
+    assert back.quality == "failed" and back.stats.keys() == d.stats.keys()
+
+
 # ---------------------------------------------------------------- evidence
 
 def test_extract_evidence_uses_mask_majority_and_unknown_without_mask():

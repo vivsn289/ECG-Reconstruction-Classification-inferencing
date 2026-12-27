@@ -85,9 +85,17 @@ is `docs/TERM_PROJECT_PLAN.md`; read it before starting a task.
   fold 9 (bce_full_seed42: per-pass gap median 1.6%, p90 8.8%; 10% of
   passes still exceed 10%, mostly runner-up passes with a tiny logit
   change). Re-measure if the model changes.
-- `estimate_morphology_region()` in `contrastive/evidence.py` assumes 1-s
-  beats starting at t=0; its P/QRS/ST/T labels are not physiological
-  (fixed in Prompt 3 of the plan).
+- Evidence regions come from real delineation
+  (`src_ecg_1d/segments/delineation.py`: NeuroKit2 dwt on lead II at
+  100 Hz, same boundaries for all leads, rules and fallbacks in its
+  docstring, quality ok/partial/failed). Pass
+  `extract_evidence(..., segment_mask=evidence_mask(record))`; without a
+  mask regions are "unknown". Masks are cached in
+  `data/cache/segments/<method>_<fs>hz_v<VERSION>/`: bump `VERSION` when a
+  rule changes. The old fixed-cycle `estimate_morphology_region()`
+  (1-s beats from t=0) is deprecated, behind `use_legacy_heuristic=True`,
+  for comparison only. Agreement with PTB-XL+ ECGDeli points:
+  `results_term/segments/reference_check*.md`.
 - WSL's wall clock jumps (even backwards); time things with
   `time.perf_counter()`, never `time.time()`.
 - `scripts/fix_train_val_split.py` belongs to the legacy image pipeline and

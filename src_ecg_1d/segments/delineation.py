@@ -108,7 +108,7 @@ REGION_NAMES = {L_TP: "TP/baseline", L_P: "P-wave", L_PR: "PR-segment", L_QRS: "
 
 LEAD_II = 1
 METHOD = "nk_dwt_leadII"
-VERSION = 2                    # bump when the rules change: invalidates the cache
+VERSION = 3                    # bump when the rules change: invalidates the cache
 DEFAULT_SOURCE_FS = 100        # set from the PTB-XL+ reference check (see module docstring)
 CACHE_ROOT = os.path.join("data", "cache", "segments")
 
@@ -302,12 +302,12 @@ def delineate(lead_signal: np.ndarray, source_fs: int, T: int = 1000, ecg_id: in
     """Delineate one lead sampled at `source_fs`; mask at 100 Hz of length T."""
     try:
         fid = fiducials_100(lead_signal, source_fs)
+        error = None
     except Exception as exc:                       # NeuroKit raises on very noisy / flat signals
-        return Delineation(ecg_id, source_fs, "failed", [f"neurokit error: {type(exc).__name__}: {exc}"],
-                           np.full(T, L_TP, np.int8), {k: np.zeros(0) for k in FIDUCIALS},
-                           np.zeros((0, len(FIDUCIALS))), {}, {"n_beats": 0})
+        fid = {k: np.zeros(0) for k in FIDUCIALS}
+        error = f"neurokit error: {type(exc).__name__}: {exc}"
     boundaries, flags = apply_rules(fid, T)
-    quality, reasons = assess_quality(fid, flags)
+    quality, reasons = ("failed", [error]) if error else assess_quality(fid, flags)
     mask = build_mask(boundaries, T) if quality != "failed" else np.full(T, L_TP, np.int8)
     stats = {"n_beats": int(len(fid["r"])), **{f"frac_{k}": float(v.mean()) if len(v) else 0.0
                                                  for k, v in flags.items()},
