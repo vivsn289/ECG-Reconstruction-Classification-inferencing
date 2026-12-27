@@ -13,6 +13,9 @@ import sys
 import configs.config_1d as cfg
 
 
+RESULTS_PREFIXES = ("results_term/",)
+
+
 def git_info() -> dict:
     def _git(*args):
         try:
@@ -20,10 +23,17 @@ def git_info() -> dict:
         except (OSError, subprocess.CalledProcessError):
             return None
     status = _git("status", "--porcelain", "--untracked-files=no")
+    changed = [] if not status else [line[3:] for line in status.splitlines()]
+    # Outputs of experiment scripts are not code: a run rewriting a tracked
+    # results file must not make the NEXT run look dirty. Inputs that matter
+    # (code, configs, calibration.json next to checkpoints) still count.
+    code = [p for p in changed if not p.startswith(RESULTS_PREFIXES)]
     return {
         "commit": _git("rev-parse", "HEAD"),
         "branch": _git("rev-parse", "--abbrev-ref", "HEAD"),
-        "dirty": None if status is None else bool(status),
+        "dirty": None if status is None else bool(code),
+        "dirty_paths": code,
+        "uncommitted_results": [p for p in changed if p.startswith(RESULTS_PREFIXES)],
     }
 
 
@@ -65,15 +75,15 @@ def require_clean_tree(allow_dirty: bool = False, what: str = "this run") -> dic
     """Refuse to start a reportable run from a dirty working tree.
 
     Numbers we report must be reproducible from a commit, so tracked files
-    must have no uncommitted changes (untracked files, e.g. new results, are
-    ignored). allow_dirty=True only for development runs; the returned git
+    must have no uncommitted changes. Untracked files and changes under
+    results_term/ (outputs of earlier runs) are not counted. allow_dirty=True only for development runs; the returned git
     info (stored in the run's provenance) then has dirty=True.
     """
     info = git_info()
     if info["dirty"] and not allow_dirty:
         raise DirtyTreeError(
             f"Refusing to start {what}: tracked files have uncommitted changes "
-            f"(HEAD {str(info['commit'])[:7]}). Commit first, or pass --allow-dirty "
+            f"(HEAD {str(info['commit'])[:7]}): {info['dirty_paths']}. Commit first, or pass --allow-dirty "
             "for a development run whose numbers will not be reported."
         )
     if info["dirty"]:

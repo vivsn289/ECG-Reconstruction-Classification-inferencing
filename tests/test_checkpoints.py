@@ -116,3 +116,23 @@ def test_evaluate_classifier_allow_legacy_marks_outputs(tmp_path):
                        "--max-records", "40", "--out-dir", str(tmp_path), "--allow-dirty"])
     assert report["contaminated_checkpoint"] is True
     assert report["run_name"].startswith("LEGACY_CONTAMINATED_")
+
+
+def test_git_info_ignores_results_but_not_code(monkeypatch):
+    import subprocess
+    from src_ecg_1d.utils import run_logging
+
+    def fake_run(args, **kw):
+        out = {"status": " M results_term/eval/x_metrics.json\n M checkpoints/term/r/calibration.json",
+               "rev-parse": "abc"}[args[1]]
+        return subprocess.CompletedProcess(args, 0, stdout=out)
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    info = run_logging.git_info()
+    assert info["dirty"] is True and info["dirty_paths"] == ["checkpoints/term/r/calibration.json"]
+    assert info["uncommitted_results"] == ["results_term/eval/x_metrics.json"]
+
+    def fake_run2(args, **kw):
+        return subprocess.CompletedProcess(args, 0, stdout={"status": " M results_term/a.json", "rev-parse": "abc"}[args[1]])
+    monkeypatch.setattr(subprocess, "run", fake_run2)
+    assert run_logging.git_info()["dirty"] is False
+    assert run_logging.require_clean_tree(False, "t")["commit"] == "abc"
