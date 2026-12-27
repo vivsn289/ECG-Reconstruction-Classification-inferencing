@@ -2,24 +2,34 @@
 #
 # Layer 4: structured prompt construction.
 #
-# Builds the 4-block prompt sent to the LLM from Layer 1 (contrastive
-# evidence) and Layer 2-3 (retrieval) outputs. Every evidence item and
-# retrieved passage/case gets a unique tag ID (E1, T1, C1, ...) so the LLM
-# can cite it inline and Layer 5 can mechanically verify each claim.
+# Blocks (every item carries a tag id the LLM must cite; the tag registry
+# maps each id back to its source for Layer 5):
+#   Block 1  [P1]      prediction: calibrated probabilities, per-class
+#                      threshold decisions, the explicit contrast.
+#   Block 2  [E0]      evidence status (delineation quality, total net ΔIG,
+#                      number of supporting cells, warnings);
+#            [E1..]    supporting cells, then opposing cells (signed ΔIG
+#                      share of lead x segment cells).
+#   Block 3  [M1..]    measured waveform features (optional: use_features).
+#   Block 4  [T1..]    retrieved textbook passages; [C1..] similar cases.
+#   Task     instructions.
+#
+# Design: attribution evidence is always phrased as a contrast ("pushed the
+# model towards MI over NORM"), relative to a flat baseline, and never as a
+# clinical finding. Only measured features (Block 3) may support a waveform
+# finding.
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Sequence
 
-import numpy as np
-
-from configs.config_1d import CLASS_NAMES, LLM_MAX_EVIDENCE_ITEMS, LLM_SYSTEM_PROMPT_PATH
-from src_ecg_1d.contrastive.evidence import EvidenceItem, get_clinical_descriptor
+from configs.config_1d import CLASS_NAMES, CONTRAST_MIN_PROB, LLM_SYSTEM_PROMPT_PATH
+from src_ecg_1d.contrastive.evidence import CellEvidence, RecordEvidence
 from src_ecg_1d.retrieval.retriever import RetrievalResult
+from src_ecg_1d.segments.features import RecordFeatures
 
-# Full clinical names for the PTB-XL diagnostic superclasses, used in Block 1.
-_CLASS_FULL_NAMES = {
+CLASS_FULL_NAMES = {
     "NORM": "Normal ECG (NORM)",
     "MI":   "Myocardial Infarction (MI)",
     "STTC": "ST/T Change (STTC)",
@@ -30,243 +40,260 @@ _CLASS_FULL_NAMES = {
 
 @dataclass
 class TaggedEvidence:
-    """An evidence item with a unique tag ID for the LLM to cite."""
-    tag_id: str              # "E1", "T1", "C1", etc.
-    source_type: str         # "evidence", "textbook", "case"
-    content: str             # human-readable text
-    metadata: dict = field(default_factory=dict)  # original source object
+    """One tagged item of the prompt."""
+    tag_id: str              # "P1", "E0", "E3", "M2", "T1", "C1"
+    source_type: str         # "prediction" | "evidence_status" | "cell" | "measured" | "textbook" | "case"
+    content: str             # the text shown to the LLM
+    metadata: dict = field(default_factory=dict)
 
 
 @dataclass
 class StructuredPrompt:
-    """The final prompt sent to the LLM, plus the tag registry for verification."""
     system_prompt: str
     user_prompt: str
     tag_registry: Dict[str, TaggedEvidence]
+    use_features: bool = True
 
 
-def _magnitude_label(magnitude: float, all_magnitudes: List[float]) -> str:
-    """Classify a magnitude value as 'strong', 'moderate', or 'weak' relative
-    to the other evidence items shown in this prompt."""
-    if not all_magnitudes:
-        return "moderate"
-    p33 = float(np.percentile(all_magnitudes, 33))
-    p66 = float(np.percentile(all_magnitudes, 66))
-    if magnitude >= p66:
-        return "strong"
-    if magnitude >= p33:
-        return "moderate"
-    return "weak"
+def _fmt_share(x: float) -> str:
+    return f"{x:+.3f}"
+
+
+def _mv(x: Optional[float]) -> str:
+    return "n/a" if x is None else f"{x:+.2f} mV"
 
 
 class PromptBuilder:
-    """Builds structured 4-block prompts from Layer 1-3 outputs.
-
-    Block 1: Classification result (prediction + runner-up + probabilities)
-    Block 2: Contrastive evidence items from ΔIG (tagged E1, E2, ...)
-    Block 3: Retrieved textbook (tagged T1, T2, ...) and cases (tagged C1, C2, ...)
-    Block 4: Instructions and constraints
-    """
-
     def __init__(self, system_prompt_path: str = LLM_SYSTEM_PROMPT_PATH):
         with open(system_prompt_path, "r") as f:
             self.system_prompt = f.read().strip()
 
     def build(
         self,
-        pred_class: str,
-        runner_up_class: str,
-        pred_probs: List[float],
-        evidence_items: List[EvidenceItem],
+        evidence: RecordEvidence,
         retrieval_result: RetrievalResult,
-        max_evidence_items: int = LLM_MAX_EVIDENCE_ITEMS,
-        positive_labels: Optional[List[str]] = None,
+        thresholds: Dict[str, float],
+        features: Optional[RecordFeatures] = None,
+        use_features: bool = True,
     ) -> StructuredPrompt:
-        """Construct the full prompt.
+        """Construct the prompt for one record.
 
         Args:
-            pred_class: predicted class short name, e.g. "MI".
-            runner_up_class: runner-up class short name, e.g. "STTC".
-            pred_probs: CALIBRATED probabilities for all classes, ordered per
-                CLASS_NAMES (multi-label — do not sum to 1); from
-                training.calibration.record_prediction.
-            positive_labels: classes whose calibrated probability reaches its
-                per-class threshold (tuned on fold 9); shown in Block 1.
-            evidence_items: EvidenceItem list from extract_evidence(),
-                already sorted by magnitude (highest first).
-            retrieval_result: RetrievalResult from Retriever.retrieve().
-            max_evidence_items: cap on how many evidence items to include
-                in Block 2, to keep the prompt compact.
-
-        Returns:
-            StructuredPrompt with the system prompt, the 4-block user
-            prompt, and a tag registry mapping every tag ID to its
-            underlying content for Layer 5 verification.
+            evidence: RecordEvidence from contrastive.evidence.extract_cell_evidence.
+            retrieval_result: textbook passages + similar cases.
+            thresholds: per-class decision thresholds on calibrated
+                probabilities (fold-9, calibration.json).
+            features: measured waveform features (segments.features), or None
+                if delineation failed.
+            use_features: include Block 3 (Prompt 6 ablates it).
         """
-        tag_registry: Dict[str, TaggedEvidence] = {}
-        shown_evidence = evidence_items[:max_evidence_items]
+        reg: Dict[str, TaggedEvidence] = {}
+        blocks = [self._block1(evidence, thresholds, reg),
+                  self._block2(evidence, reg)]
+        if use_features:
+            blocks.append(self._block3(features, reg))
+        blocks.append(self._block4(retrieval_result, reg))
+        blocks.append(self._task(evidence, use_features, features is not None))
+        return StructuredPrompt(self.system_prompt, "\n\n".join(blocks), reg, use_features)
 
-        block1 = self._build_block1(pred_class, runner_up_class, pred_probs, positive_labels)
-        block2 = self._build_block2(shown_evidence, pred_class, runner_up_class, tag_registry)
-        block3 = self._build_block3(retrieval_result, tag_registry)
-        block4 = self._build_block4(pred_class, runner_up_class)
+    # ------------------------------------------------------------ Block 1
+    def _block1(self, ev: RecordEvidence, thresholds: Dict[str, float], reg) -> str:
+        p, c = ev.pred_class, ev.contrast_class
+        lines = ["## BLOCK 1: PREDICTION [P1]", "",
+                 "Calibrated probabilities (fitted on validation data; multi-label, they do not sum to 1), "
+                 "each with its own validation-tuned decision threshold:"]
+        for name in CLASS_NAMES:
+            prob, thr = ev.probs[name], thresholds[name]
+            called = "called POSITIVE" if prob >= thr else "not called"
+            lines.append(f"  {CLASS_FULL_NAMES[name]}: {prob:.2f} (threshold {thr:.2f}) -> {called}")
+        lines += ["", f"Predicted class (highest calibrated probability): {CLASS_FULL_NAMES[p]}, {ev.probs[p]:.2f}."]
+        if ev.contrast_source == "runner_up":
+            lines.append(f"Contrast class: {CLASS_FULL_NAMES[c]}, {ev.probs[c]:.2f} (the runner-up).")
+        else:
+            lines.append(f"Contrast class: {CLASS_FULL_NAMES[c]}, {ev.probs[c]:.2f}. The runner-up "
+                         f"({ev.runner_up_class}, {ev.probs[ev.runner_up_class]:.2f}) is below {CONTRAST_MIN_PROB:.1f}, "
+                         f"so the contrast is the class most often confused with {p} on validation data, chosen "
+                         f"in advance.")
+        if ev.probs[c] < CONTRAST_MIN_PROB:
+            lines.append(f"NOTE: the contrast class has a low probability ({ev.probs[c]:.2f}); the model does not "
+                         f"seriously consider it.")
+        lines += ["", f"All attribution evidence below is evidence for {p} over {c}, or for {c} over {p}. "
+                      f"It says what moved the model, not what the ECG shows."]
+        text = "\n".join(lines)
+        reg["P1"] = TaggedEvidence("P1", "prediction", text, {"probs": ev.probs, "thresholds": thresholds,
+                                                             "pred": p, "contrast": c})
+        return text
 
-        user_prompt = "\n\n".join([block1, block2, block3, block4])
+    # ------------------------------------------------------------ Block 2
+    def _cell_line(self, tag: str, cell: CellEvidence, ev: RecordEvidence, role: str) -> str:
+        p, c = ev.pred_class, ev.contrast_class
+        where = f"Lead {cell.lead}, {cell.region_label}"
+        if cell.segment is None and ev.granularity == "lead_x_segment":
+            where += " [NOT a waveform segment: do not name a wave for it]"
+        towards = f"pushed the model towards {p} over {c}" if role == "supporting" else \
+            f"pushed the model towards {c} over {p}"
+        return f"[{tag}] {where}: signed share {_fmt_share(cell.signed_share)} ({towards})"
 
-        return StructuredPrompt(
-            system_prompt=self.system_prompt,
-            user_prompt=user_prompt,
-            tag_registry=tag_registry,
-        )
-
-    def _build_block1(self, pred_class: str, runner_up_class: str, pred_probs: List[float],
-                      positive_labels: Optional[List[str]] = None) -> str:
-        pred_prob = pred_probs[CLASS_NAMES.index(pred_class)]
-        runner_up_prob = pred_probs[CLASS_NAMES.index(runner_up_class)]
-
-        lines = [
-            "## CLASSIFICATION RESULT",
-            f"The classifier predicted: {_CLASS_FULL_NAMES.get(pred_class, pred_class)}",
-            f"Probability: {pred_prob:.2f}",
-            f"Runner-up class: {_CLASS_FULL_NAMES.get(runner_up_class, runner_up_class)}",
-            f"Runner-up probability: {runner_up_prob:.2f}",
-            "",
-            "All class probabilities (calibrated on validation data; multi-label, they do not sum to 1):",
+    def _block2(self, ev: RecordEvidence, reg) -> str:
+        p, c = ev.pred_class, ev.contrast_class
+        gran = ("lead x segment cells" if ev.granularity == "lead_x_segment"
+                else "whole leads only (delineation failed: no segment names)")
+        status = [
+            f"Delineation quality: {ev.delineation_quality}. Granularity: {gran}.",
+            f"Total net ΔIG share: {_fmt_share(ev.total_net_share)} "
+            f"({'NEGATIVE' if ev.total_net_share < 0 else 'positive'}).",
+            f"Cells supporting {p} over {c} (share >= {ev.min_share:.2f}): {ev.n_supporting}, "
+            f"summed share {_fmt_share(ev.supporting_share_sum)}.",
+            f"Cells supporting {c} over {p} (share <= -{ev.min_share:.2f}): {ev.n_opposing}, "
+            f"summed share {_fmt_share(ev.opposing_share_sum)}.",
         ]
-        for name, prob in zip(CLASS_NAMES, pred_probs):
-            lines.append(f"  {name}: {prob:.2f}")
-        if positive_labels is not None:
-            called = ", ".join(_CLASS_FULL_NAMES.get(c, c) for c in positive_labels) or "none"
-            lines += ["", f"Classes called positive (each above its own validation-tuned threshold): {called}"]
+        warn = ev.flag_texts()
+        if warn:
+            status.append("Warnings: " + "; ".join(warn) + ".")
+        e0 = "\n".join(status)
+        reg["E0"] = TaggedEvidence("E0", "evidence_status", e0, {"evidence": ev})
 
+        lines = ["## BLOCK 2: ATTRIBUTION EVIDENCE (contrastive Integrated Gradients, ΔIG)", "",
+                 f"ΔIG = IG({p}) − IG({c}), computed against a flat baseline (each lead's mean value). A cell is "
+                 f"one lead x one waveform segment. Signed share = the cell's net ΔIG / the record's total |ΔIG|: "
+                 f"positive = pushed the model towards {p} over {c}; negative = towards {c} over {p}. "
+                 f"This is model attribution, not a measurement of the ECG.", "",
+                 f"[E0] Evidence status", *[f"     {s}" for s in status], ""]
+        n = 1
+        lines.append(f"Supporting cells (top {ev.k}, towards {p} over {c}):")
+        if not ev.supporting:
+            lines.append(f"  (none: no cell reaches +{ev.min_share:.2f})")
+        for cell in ev.supporting:
+            tag = f"E{n}"; n += 1
+            line = self._cell_line(tag, cell, ev, "supporting")
+            lines.append("  " + line)
+            reg[tag] = TaggedEvidence(tag, "cell", line, {"cell": cell, "role": "supporting"})
+        lines += ["", f"Opposing cells (top {ev.k}, towards {c} over {p}):"]
+        if not ev.opposing:
+            lines.append(f"  (none: no cell reaches -{ev.min_share:.2f})")
+        for cell in ev.opposing:
+            tag = f"E{n}"; n += 1
+            line = self._cell_line(tag, cell, ev, "opposing")
+            lines.append("  " + line)
+            reg[tag] = TaggedEvidence(tag, "cell", line, {"cell": cell, "role": "opposing"})
         return "\n".join(lines)
 
-    def _build_block2(
-        self,
-        evidence_items: List[EvidenceItem],
-        pred_class: str,
-        runner_up_class: str,
-        tag_registry: Dict[str, TaggedEvidence],
-    ) -> str:
-        lines = [
-            "## MODEL DECISION EVIDENCE (Contrastive ΔIG)",
-            "",
-            f"The following signal regions drove the model's decision to prefer "
-            f"{pred_class} over {runner_up_class}:",
-            "",
-        ]
-
-        if not evidence_items:
-            lines.append("(No significant evidence regions were found.)")
+    # ------------------------------------------------------------ Block 3
+    def _block3(self, f: Optional[RecordFeatures], reg) -> str:
+        lines = ["## BLOCK 3: MEASURED WAVEFORM FEATURES (from the signal, independent of the model)", ""]
+        if f is None:
+            lines.append("(Not available: delineation failed. No waveform finding can be stated for this record.)")
             return "\n".join(lines)
+        lines += ["Measured on every delineated beat, median over beats. Baseline = PR segment. ST at J point + 60 ms. "
+                  "Thresholds: ST elevation >= 0.10 mV (V2-V3: 0.15 mV women, 0.20 mV men >= 40 y, 0.25 mV men "
+                  "< 40 y); ST depression <= -0.05 mV; T inverted / upright = beyond -/+0.10 mV, flat = within "
+                  "+/-0.10 mV; QRS >= 120 ms prolonged, 110-119 ms borderline. Values marked UNCERTAIN come "
+                  "from less reliable delineation.", ""]
+        sex = f.sex or "unknown sex"
+        rec = [f"QRS duration {f.qrs_duration_ms:.0f} ms: {f.qrs_status}"
+               + (" [UNCERTAIN]" if f.qrs_uncertain else "") if f.qrs_duration_ms is not None else "QRS duration n/a"]
+        if f.sokolow_lyon_mv is not None:
+            rec.append(f"Sokolow-Lyon voltage S(V1) + max R(V5, V6) = {f.sokolow_lyon_mv:.2f} mV "
+                       f"(criterion >= 3.5 mV: {'MET' if f.sokolow_lyon_met else 'not met'})")
+        if f.cornell_mv is not None:
+            crit = (f"criterion > {f.cornell_threshold_mv:.1f} mV for {sex}: "
+                    f"{'MET' if f.cornell_met else 'not met'}") if f.cornell_met is not None else "sex unknown"
+            rec.append(f"Cornell voltage R(aVL) + S(V3) = {f.cornell_mv:.2f} mV ({crit})")
+        if f.voltage_uncertain:
+            rec.append("voltage values UNCERTAIN")
+        m1 = "Record level: " + "; ".join(rec) + ". Notes: " + " ".join(f.notes)
+        lines.append(f"[M1] {m1}")
+        reg["M1"] = TaggedEvidence("M1", "measured", m1, {"lead": None, "features": f})
+        for i, lf in enumerate(f.leads, start=2):
+            tag = f"M{i}"
+            st = "ST n/a" if lf.st_j60_mv is None else \
+                f"ST(J+60) {_mv(lf.st_j60_mv)} ({lf.st_status}" + \
+                (f"; elevation threshold {lf.st_elevation_threshold_mv:.2f} mV" if lf.lead in ("V2", "V3") else "") + ")"
+            if lf.st_uncertain and lf.st_j60_mv is not None:
+                st += " UNCERTAIN"
+            amp = f"R {lf.r_amp_mv:.2f} mV, S {lf.s_amp_mv:.2f} mV" if lf.r_amp_mv is not None else "R/S n/a"
+            if lf.amp_uncertain and lf.r_amp_mv is not None:
+                amp += " UNCERTAIN"
+            t = f"T wave {lf.t_polarity}" if lf.t_polarity else "T wave n/a"
+            if lf.t_uncertain and lf.t_polarity:
+                t += " UNCERTAIN"
+            text = f"Lead {lf.lead}: {st}; {amp}; {t}"
+            lines.append(f"[{tag}] {text}")
+            reg[tag] = TaggedEvidence(tag, "measured", text, {"lead": lf.lead, "lead_features": lf, "features": f})
+        return "\n".join(lines)
 
-        all_magnitudes = [e.magnitude for e in evidence_items]
-
-        for i, item in enumerate(evidence_items, start=1):
-            tag_id = f"E{i}"
-            mag_label = _magnitude_label(item.magnitude, all_magnitudes)
-            favors = pred_class if item.polarity == "positive" else runner_up_class
-            direction = (
-                f"favors {pred_class} over {runner_up_class}"
-                if item.polarity == "positive"
-                else f"would have favored {runner_up_class}"
-            )
-            attn_str = "yes" if item.attention_agreement else "no"
-            descriptor = get_clinical_descriptor(item.morphology_region, item.polarity)
-
-            content = (
-                f"Lead {item.lead_name}, timesteps {item.start_timestep}-{item.end_timestep} "
-                f"({item.morphology_region} region)\n"
-                f"     Clinical correlate: {descriptor}\n"
-                f"     Polarity: {item.polarity} ({direction})\n"
-                f"     Magnitude: {mag_label} ({item.magnitude:.2f})\n"
-                f"     Attention agreement: {attn_str}"
-            )
-            lines.append(f"[{tag_id}] {content}")
-            lines.append("")
-
-            tag_registry[tag_id] = TaggedEvidence(
-                tag_id=tag_id,
-                source_type="evidence",
-                content=content,
-                metadata={"evidence_item": item, "favors": favors},
-            )
-
-        return "\n".join(lines).rstrip()
-
-    def _build_block3(
-        self,
-        retrieval_result: RetrievalResult,
-        tag_registry: Dict[str, TaggedEvidence],
-    ) -> str:
-        lines = ["## RETRIEVED CLINICAL KNOWLEDGE (Textbook)", ""]
-
-        if not retrieval_result.textbook_results:
+    # ------------------------------------------------------------ Block 4
+    def _block4(self, rr: RetrievalResult, reg) -> str:
+        lines = ["## BLOCK 4: RETRIEVED REFERENCE MATERIAL", "",
+                 "Textbook passages describe general criteria; they are NOT findings of this record.", ""]
+        if not rr.textbook_results:
             lines.append("(No textbook passages retrieved.)")
-        for i, result in enumerate(retrieval_result.textbook_results, start=1):
-            tag_id = f"T{i}"
-            passage = result.passage
-            leads_str = ", ".join(passage.leads)
-            content = (
-                f"(similarity: {result.similarity_score:.2f}) "
-                f"[{passage.condition} / {passage.morphology} / leads {leads_str}]\n"
-                f"{passage.text}"
-            )
-            lines.append(f"[{tag_id}] {content}")
-            lines.append("")
-
-            tag_registry[tag_id] = TaggedEvidence(
-                tag_id=tag_id,
-                source_type="textbook",
-                content=content,
-                metadata={"textbook_result": result},
-            )
-
-        lines.append("## RETRIEVED SIMILAR CASES (from training set)")
-        lines.append("")
-
-        if not retrieval_result.case_results:
+        for i, r in enumerate(rr.textbook_results, start=1):
+            tag = f"T{i}"
+            ps = r.passage
+            src = f"; source: {ps.source}" if getattr(ps, "source", None) else ""
+            content = (f"(similarity {r.similarity_score:.2f}; topic {ps.condition} / {ps.morphology}{src})\n"
+                       f"     {ps.text}")
+            lines += [f"[{tag}] {content}", ""]
+            reg[tag] = TaggedEvidence(tag, "textbook", content, {"textbook_result": r})
+        lines += ["Similar training-set cases (retrieved by similarity of their attribution summaries; their "
+                  "labels are cardiologist labels of THOSE records, not of this one):", ""]
+        if not rr.case_results:
             lines.append("(No similar cases retrieved.)")
-        for i, result in enumerate(retrieval_result.case_results, start=1):
-            tag_id = f"C{i}"
-            entry = result.entry
-            pred_prob = entry.pred_probs[CLASS_NAMES.index(entry.pred_class)]
-            runner_up_prob = entry.pred_probs[CLASS_NAMES.index(entry.runner_up_class)]
-            true_labels_str = ", ".join(entry.true_labels)
-            content = (
-                f"(similarity: {result.similarity_score:.2f}) Record ID {entry.record_id}\n"
-                f"     True labels: {true_labels_str}\n"
-                f"     Model prediction: {entry.pred_class} ({pred_prob:.2f}), "
-                f"runner-up {entry.runner_up_class} ({runner_up_prob:.2f})\n"
-                f"     Evidence summary: \"{entry.evidence_summary}\""
-            )
-            lines.append(f"[{tag_id}] {content}")
-            lines.append("")
-
-            tag_registry[tag_id] = TaggedEvidence(
-                tag_id=tag_id,
-                source_type="case",
-                content=content,
-                metadata={"case_result": result},
-            )
-
+        for i, r in enumerate(rr.case_results, start=1):
+            tag = f"C{i}"
+            e = r.entry
+            contrast = getattr(e, "contrast_class", None) or e.runner_up_class
+            content = (f"(similarity {r.similarity_score:.2f}) training record {e.record_id}; "
+                       f"true labels: {', '.join(e.true_labels) or 'none'}; model predicted {e.pred_class} "
+                       f"({e.pred_probs[CLASS_NAMES.index(e.pred_class)]:.2f}) contrasted with {contrast}; "
+                       f"attribution summary: \"{e.evidence_summary}\"")
+            lines += [f"[{tag}] {content}", ""]
+            reg[tag] = TaggedEvidence(tag, "case", content, {"case_result": r})
         return "\n".join(lines).rstrip()
 
-    def _build_block4(self, pred_class: str, runner_up_class: str) -> str:
-        return (
-            "## YOUR TASK\n\n"
-            "Write a clinical explanation of the model's prediction. You must follow these rules:\n\n"
-            "1. Every clinical claim you make MUST cite at least one evidence tag.\n"
-            "   Use the format [E1], [T2], [C3], or combinations like [E1, T2].\n\n"
-            "2. Do NOT make claims that are not supported by the tagged evidence above.\n"
-            "   If evidence is insufficient, say so explicitly.\n\n"
-            f"3. Explain WHY the model chose {pred_class} over {runner_up_class} specifically — "
-            "what evidence tipped the decision boundary.\n\n"
-            "4. Structure your response as:\n"
-            "   - Summary sentence (1-2 lines)\n"
-            "   - Key findings (numbered, each tagged)\n"
-            "   - Discriminating evidence (what distinguished the predicted class from the runner-up)\n"
-            "   - Confidence assessment (based on evidence strength)\n\n"
-            "5. If a claim has no supporting evidence, use [UNSUPPORTED] — do not fabricate.\n\n"
-            "Begin your explanation now."
-        )
+    # ------------------------------------------------------------ task
+    def _task(self, ev: RecordEvidence, use_features: bool, have_features: bool) -> str:
+        p, c = ev.pred_class, ev.contrast_class
+        rules = [
+            "Tag every sentence that makes a claim with the id(s) it rests on, e.g. [E2], [M5], [T1], "
+            "[E1, M3]. Use only ids that appear above. If something cannot be supported by a tag, write "
+            "[UNSUPPORTED] instead of inventing support.",
+            f"Describe attribution evidence (E tags) only as \"pushed the model towards {p} over {c}\" "
+            f"(supporting cells) or \"pushed the model towards {c} over {p}\" (opposing cells), using exactly "
+            "this wording. It is never proof of a clinical finding.",
+            "Name a lead and segment only as written in the E tag you cite. Cells labelled \"undelineated "
+            "samples\" or \"whole lead\" must not be called a P wave, QRS, ST segment or T wave.",
+            f"Never attribute the decision for {p} to a lead or segment that is not among the supporting "
+            "cells (E tags listed under \"Supporting cells\").",
+        ]
+        if use_features and have_features:
+            rules.append("State a waveform finding (e.g. ST elevation, ST depression, T-wave inversion, prolonged "
+                         "QRS, voltage criteria for hypertrophy) only if a measured value in an M tag shows it, and "
+                         "cite that M tag. If the value is marked UNCERTAIN, say so. Do not mention findings that "
+                         "were not measured (e.g. Q waves, axis, rhythm).")
+        else:
+            rules.append("No measured waveform features are available: do not state any waveform finding "
+                         "(ST elevation/depression, T inversion, QRS width, voltage, Q waves, axis, rhythm) about "
+                         "this record.")
+        rules.append("Textbook passages and similar cases give context only. Never conclude that this record shows "
+                     "a finding because a passage or a similar case mentions it.")
+        rules.append("Say explicitly when the evidence is weak (few supporting cells, small shares) or when the "
+                     "contrast class has a low probability.")
+        if "negative_total" in ev.flags or "few_supporting" in ev.flags:
+            rules.append(f"THIS RECORD: the total net ΔIG is {_fmt_share(ev.total_net_share)} and {ev.n_supporting} "
+                         f"cell(s) support {p} [E0]. Say so explicitly, early: the evidence is described relative to "
+                         f"a flat baseline, and the regions listed mainly argue for {c}, not for {p}. Do not invent "
+                         f"supporting evidence to fill the gap.")
+        out = ["## YOUR TASK", "",
+               f"Write a short explanation of why the model predicted {CLASS_FULL_NAMES[p]} rather than "
+               f"{CLASS_FULL_NAMES[c]}. Rules:", ""]
+        out += [f"{i}. {r}" for i, r in enumerate(rules, start=1)]
+        out += ["", "Structure (plain text, short headings, one claim per sentence):",
+                "  Summary (1-2 sentences)",
+                f"  Attribution evidence: what pushed the model towards {p} over {c}, and what pushed it towards {c}",
+                "  Measured findings" + ("" if use_features and have_features else " (write: none available)"),
+                "  Reference context (textbook / similar cases)",
+                "  Limitations and confidence", "",
+                "Begin."]
+        return "\n".join(out)

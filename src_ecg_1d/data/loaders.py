@@ -93,6 +93,9 @@ class PTBXLECGLoader:
             "strat_fold":  int, PTB-XL's patient-level stratified fold (1-10).
                            Standard protocol: folds 1-8 train, 9 val, 10 test.
             "fs":          sampling rate (Hz)
+            "sex":         "male" | "female" | None (PTB-XL: 0 = male, 1 = female)
+            "age":         float years or None (PTB-XL codes age > 89 as 300;
+                           kept as stored)
 
         Records with no mappable diagnostic class are silently skipped.
         """
@@ -112,6 +115,8 @@ class PTBXLECGLoader:
                 "labels": diag_classes,
                 "strat_fold": int(row["strat_fold"]),
                 "fs": self.sampling_rate,
+                "sex": {0: "male", 1: "female"}.get(int(row["sex"])) if "sex" in row and row["sex"] == row["sex"] else None,
+                "age": float(row["age"]) if "age" in row and row["age"] == row["age"] else None,
             })
 
         return records

@@ -1,32 +1,55 @@
 # src_ecg_1d/contrastive/evidence.py
 #
-# Structured evidence extraction from contrastive IG attribution maps.
+# Structured evidence from contrastive IG (ΔIG) maps.
 #
-# Converts a (12, T) ΔIG tensor into a list of EvidenceItem dataclasses,
-# each describing a significant attribution window in one ECG lead with
-# polarity, magnitude, morphological region, and optional attention agreement.
+# PRIMARY (signed, lead x segment cells): extract_cell_evidence()
+# ---------------------------------------------------------------
+# ΔIG = IG(predicted) − IG(contrast), channel-mean baseline. For every cell
+# (lead, segment type), with the cell types of evaluation/faithfulness.py
+# (TP/baseline, P, PR, QRS, ST, T, unknown; lead-II delineation applied to
+# all 12 leads):
+#     signed share = Σ ΔIG in the cell / Σ |ΔIG| over the whole record
+#     amplitude share = Σ |x − b| in the cell / Σ |x − b| over the record
+# Positive share: the cell moved the model towards the predicted class over
+# the contrast class, RELATIVE TO A FLAT (channel-mean) BASELINE. Negative:
+# towards the contrast class. Why signed: on fold 10 |ΔIG| per cell tracked
+# amplitude (ρ 0.79) and survived full model randomization (ρ 0.76), while
+# signed ΔIG decorrelated at once (faithfulness/fold10, EXPLORATORY.md).
 #
-# morphology_region comes from the record's real segment mask
-# (src_ecg_1d/segments/delineation.py: NeuroKit2 delineation of lead II,
-# same boundaries for all 12 leads): the majority label inside the window,
-# one of "P-wave", "PR-segment", "QRS", "ST-segment", "T-wave",
-# "TP/baseline", or "unknown" when the record could not be delineated
-# (segment_mask=None).
+#   - supporting cells: the top EVIDENCE_TOP_K with share >= +EVIDENCE_MIN_SHARE
+#   - opposing cells:   the top EVIDENCE_TOP_K with share <= −EVIDENCE_MIN_SHARE
+#   - contrast class: the runner-up, unless its calibrated probability is
+#     < CONTRAST_MIN_PROB; then the pre-registered confusable class
+#     (PROTOCOL.md §9). Which one was used is recorded.
+#   - "unknown" cells are never named as a waveform segment.
+#   - delineation "failed": lead-level cells only (no segment names).
+#   - total net share (Σ signed / Σ |ΔIG|, in [−1, 1]) and the number of
+#     supporting cells are recorded: a negative total or < 2 supporting
+#     cells means most evidence argues for the contrast class (typical for
+#     STTC predictions, because the flat baseline itself resembles STTC).
 #
-# DEPRECATED, comparison only: estimate_morphology_region() /
-# extract_evidence(..., use_legacy_heuristic=True), the old fixed-cycle rule
-# that assumed every beat lasts exactly 1 s and starts at t = 0. Its labels
-# are not physiological; never use them for reported results.
+# DEPRECATED, comparison only: extract_evidence() (|ΔIG| above a per-lead
+# percentile, merged into time windows, EvidenceItem) and, inside it, the
+# fixed-cycle region heuristic estimate_morphology_region() /
+# use_legacy_heuristic=True. Never use them for reported results.
 
 from __future__ import annotations
 
 import warnings
-from dataclasses import dataclass
-from typing import List, Optional
+from dataclasses import asdict, dataclass, field
+from typing import Dict, List, Optional, Sequence
 
 import numpy as np
 
-from configs.config_1d import LEAD_NAMES, LABEL_DECODER, SAMPLING_RATE
+from configs.config_1d import (
+    CLASS_NAMES,
+    CONFUSABLE_CLASS,
+    CONTRAST_MIN_PROB,
+    EVIDENCE_MIN_SHARE,
+    EVIDENCE_TOP_K,
+    LEAD_NAMES,
+    SAMPLING_RATE,
+)
 from src_ecg_1d.segments.delineation import REGION_NAMES, majority_label
 
 UNKNOWN_REGION = "unknown"
@@ -181,7 +204,10 @@ def extract_evidence(
     segment_mask: Optional[np.ndarray] = None,
     use_legacy_heuristic: bool = False,
 ) -> List[EvidenceItem]:
-    """Extract structured evidence items from a contrastive IG map.
+    """DEPRECATED (comparison only): |ΔIG|-percentile windows.
+
+    Use extract_cell_evidence() (signed lead x segment cells). Kept so the
+    old extraction can be compared against the new one.
 
     For each lead, thresholds the absolute ΔIG to keep the top
     (100 - threshold_percentile)% of timesteps, groups contiguous
@@ -209,6 +235,8 @@ def extract_evidence(
     Returns:
         List of EvidenceItem objects sorted by magnitude, highest first.
     """
+    warnings.warn("extract_evidence (|ΔIG| percentile windows) is deprecated, comparison only; "
+                  "use extract_cell_evidence (signed lead x segment cells)", DeprecationWarning, stacklevel=2)
     num_leads, T = delta_ig.shape
     evidence: List[EvidenceItem] = []
     if use_legacy_heuristic:
@@ -276,7 +304,7 @@ def _magnitude_label(magnitude: float, all_magnitudes: List[float]) -> str:
 
 
 def evidence_to_query(
-    evidence_list: List[EvidenceItem],
+    evidence_list: List[EvidenceItem],  # DEPRECATED path (percentile windows); see record_evidence_query
     pred_class_name: str,
     runner_up_class_name: str,
 ) -> str:
@@ -343,3 +371,237 @@ def evidence_to_query(
         )
 
     return ". ".join(sentences) + "."
+
+
+# ======================================================================
+# PRIMARY: signed ΔIG over lead x segment cells
+# ======================================================================
+
+# Cell types of evaluation/faithfulness.py (index = cell-mask label).
+CELL_TYPES = ["TP/baseline", "P", "PR", "QRS", "ST", "T", "unknown"]
+# Short segment names used in prompts / claims, and their long form.
+SEGMENT_SHORT = {"TP/baseline": "TP", "P": "P", "PR": "PR", "QRS": "QRS", "ST": "ST", "T": "T"}
+SEGMENT_LONG = {"TP": "TP segment (baseline between beats)", "P": "P wave", "PR": "PR segment",
+                "QRS": "QRS complex", "ST": "ST segment", "T": "T wave"}
+UNKNOWN_LABEL = "undelineated samples (no wave label)"
+LEAD_LEVEL_LABEL = "whole lead (delineation failed, no segment labels)"
+
+FLAG_TEXT = {
+    "negative_total": "the record's total net ΔIG is negative: relative to a flat baseline, most "
+                      "attribution points towards the contrast class",
+    "few_supporting": "fewer than 2 cells support the predicted class",
+    "low_probability_contrast": "the contrast class has a calibrated probability below {p:.1f}",
+    "confusable_contrast": "the runner-up was below {p:.1f}, so the pre-registered confusable class is used as the contrast",
+    "partial_delineation": "delineation quality is partial: segment boundaries are less reliable",
+    "failed_delineation": "delineation failed: evidence is lead-level only, without segment names",
+}
+
+
+@dataclass
+class CellEvidence:
+    """One lead x segment cell of the signed ΔIG map."""
+    lead: str                    # "V2"
+    lead_index: int
+    segment: Optional[str]       # "P" "PR" "QRS" "ST" "T" "TP"; None = unknown region or lead-level
+    region_label: str            # text for prompts: "QRS complex", UNKNOWN_LABEL, LEAD_LEVEL_LABEL
+    signed_share: float          # Σ ΔIG(cell) / Σ |ΔIG|(record)
+    abs_share: float             # Σ |ΔIG|(cell) / Σ |ΔIG|(record)
+    amp_share: float             # Σ |x − b|(cell) / Σ |x − b|(record)
+    n_samples: int
+
+    @property
+    def direction(self) -> str:
+        return "supports" if self.signed_share > 0 else ("opposes" if self.signed_share < 0 else "neutral")
+
+    def name(self) -> str:
+        return f"{self.lead} {self.segment}" if self.segment else f"{self.lead} ({self.region_label})"
+
+
+@dataclass
+class RecordEvidence:
+    """Everything the prompt / verifier need to know about one record's attribution."""
+    pred_class: str
+    contrast_class: str
+    contrast_source: str                 # "runner_up" | "confusable"
+    runner_up_class: str
+    probs: Dict[str, float]              # calibrated
+    positive_labels: List[str]
+    delineation_quality: str             # "ok" | "partial" | "failed"
+    granularity: str                     # "lead_x_segment" | "lead"
+    supporting: List[CellEvidence]
+    opposing: List[CellEvidence]
+    cells: List[CellEvidence]            # every non-empty cell (verification uses the full table)
+    total_net_share: float               # Σ signed / Σ |ΔIG|
+    n_supporting: int                    # cells with share >= min_share (all, not only the top k)
+    n_opposing: int
+    supporting_share_sum: float          # Σ share over ALL supporting cells
+    opposing_share_sum: float            # Σ share over ALL opposing cells (negative)
+    k: int
+    min_share: float
+    flags: List[str] = field(default_factory=list)
+    ecg_id: Optional[int] = None
+
+    @property
+    def contrast_prob(self) -> float:
+        return self.probs[self.contrast_class]
+
+    @property
+    def weak(self) -> bool:
+        return "negative_total" in self.flags or "few_supporting" in self.flags
+
+    def cell(self, lead: str, segment: Optional[str]) -> Optional[CellEvidence]:
+        for c in self.cells:
+            if c.lead == lead and c.segment == segment:
+                return c
+        return None
+
+    def flag_texts(self) -> List[str]:
+        return [FLAG_TEXT[f].format(p=CONTRAST_MIN_PROB) for f in self.flags]
+
+    def to_dict(self) -> dict:
+        d = asdict(self)
+        d["contrast_prob"] = self.contrast_prob
+        return d
+
+
+def choose_contrast(probs: Sequence[float], pred_class: int, runner_up_class: int,
+                    class_names: Sequence[str] = CLASS_NAMES,
+                    min_prob: float = CONTRAST_MIN_PROB, confusable: Dict[str, str] = CONFUSABLE_CLASS):
+    """(contrast class index, source): the runner-up unless its calibrated
+    probability < min_prob, then the pre-registered confusable class of the
+    predicted class (PROTOCOL.md §9)."""
+    if probs[runner_up_class] >= min_prob:
+        return int(runner_up_class), "runner_up"
+    conf = list(class_names).index(confusable[class_names[pred_class]])
+    if conf == pred_class:
+        raise ValueError("confusable class equals the predicted class")
+    return conf, "confusable"
+
+
+def _cell_table(delta_ig, amp, cmask):
+    """Per (lead, cell type) sums. cmask None -> one lead-level column."""
+    d = np.asarray(delta_ig, dtype=np.float64)
+    a = np.asarray(amp, dtype=np.float64)
+    if cmask is None:
+        onehot = np.ones((d.shape[1], 1))
+    else:
+        onehot = np.eye(len(CELL_TYPES))[np.asarray(cmask)]
+    return d @ onehot, np.abs(d) @ onehot, a @ onehot, onehot.sum(0).astype(int)
+
+
+def extract_cell_evidence(
+    delta_ig: np.ndarray,
+    x: np.ndarray,
+    cell_type_mask: Optional[np.ndarray],
+    delineation_quality: str,
+    probs: Sequence[float],
+    pred_class: int,
+    contrast_class: int,
+    contrast_source: str,
+    runner_up_class: int,
+    positive_labels: Sequence[str] = (),
+    k: int = EVIDENCE_TOP_K,
+    min_share: float = EVIDENCE_MIN_SHARE,
+    lead_names: Sequence[str] = LEAD_NAMES,
+    class_names: Sequence[str] = CLASS_NAMES,
+    ecg_id: Optional[int] = None,
+) -> RecordEvidence:
+    """Signed lead x segment evidence for one record.
+
+    Args:
+        delta_ig: (12, T) ΔIG = IG(pred_class) − IG(contrast_class).
+        x: (12, T) the input ECG (for amplitude shares; baseline = channel mean,
+            the IG baseline).
+        cell_type_mask: (T,) labels 0..6 from evaluation.faithfulness.cell_mask
+            (CELL_TYPES order), or None when delineation failed -> lead-level.
+        delineation_quality: "ok" | "partial" | "failed".
+        probs: calibrated probabilities, CLASS_NAMES order.
+    """
+    failed = delineation_quality == "failed" or cell_type_mask is None
+    x = np.asarray(x, dtype=np.float64)
+    amp = np.abs(x - x.mean(axis=1, keepdims=True))
+    signed, absval, ampc, sizes = _cell_table(delta_ig, amp, None if failed else cell_type_mask)
+    tot, tot_amp = absval.sum(), ampc.sum()
+    share = signed / tot if tot > 0 else np.zeros_like(signed)
+
+    cells = []
+    for li, lead in enumerate(lead_names):
+        for t in range(signed.shape[1]):
+            if sizes[t] == 0:
+                continue
+            if failed:
+                seg, label = None, LEAD_LEVEL_LABEL
+            elif CELL_TYPES[t] == "unknown":
+                seg, label = None, UNKNOWN_LABEL
+            else:
+                seg = SEGMENT_SHORT[CELL_TYPES[t]]
+                label = SEGMENT_LONG[seg]
+            cells.append(CellEvidence(
+                lead=lead, lead_index=li, segment=seg, region_label=label,
+                signed_share=float(share[li, t]),
+                abs_share=float(absval[li, t] / tot) if tot > 0 else 0.0,
+                amp_share=float(ampc[li, t] / tot_amp) if tot_amp > 0 else 0.0,
+                n_samples=int(sizes[t])))
+
+    sup_all = sorted([c for c in cells if c.signed_share >= min_share], key=lambda c: -c.signed_share)
+    opp_all = sorted([c for c in cells if c.signed_share <= -min_share], key=lambda c: c.signed_share)
+    total_net = float(share.sum())
+    pred_name, contrast_name = class_names[pred_class], class_names[contrast_class]
+    probs_d = {c: float(p) for c, p in zip(class_names, probs)}
+
+    flags = []
+    if total_net < 0:
+        flags.append("negative_total")
+    if len(sup_all) < 2:
+        flags.append("few_supporting")
+    if probs_d[contrast_name] < CONTRAST_MIN_PROB:
+        flags.append("low_probability_contrast")
+    if contrast_source == "confusable":
+        flags.append("confusable_contrast")
+    if delineation_quality == "partial":
+        flags.append("partial_delineation")
+    if failed:
+        flags.append("failed_delineation")
+
+    return RecordEvidence(
+        pred_class=pred_name, contrast_class=contrast_name, contrast_source=contrast_source,
+        runner_up_class=class_names[runner_up_class], probs=probs_d, positive_labels=list(positive_labels),
+        delineation_quality=delineation_quality, granularity="lead" if failed else "lead_x_segment",
+        supporting=sup_all[:k], opposing=opp_all[:k], cells=cells, total_net_share=total_net,
+        n_supporting=len(sup_all), n_opposing=len(opp_all),
+        supporting_share_sum=float(sum(c.signed_share for c in sup_all)),
+        opposing_share_sum=float(sum(c.signed_share for c in opp_all)),
+        k=k, min_share=min_share, flags=flags, ecg_id=ecg_id)
+
+
+_CLASS_WORDS = {"NORM": "normal ECG", "MI": "myocardial infarction", "STTC": "ST/T change",
+                "CD": "conduction disturbance", "HYP": "hypertrophy"}
+
+
+def _group_by_region(cells: List[CellEvidence]) -> List[str]:
+    groups: Dict[str, List[str]] = {}
+    for c in cells:
+        key = SEGMENT_LONG[c.segment] if c.segment else ("whole lead" if c.region_label == LEAD_LEVEL_LABEL
+                                                          else "undelineated samples")
+        groups.setdefault(key, []).append(c.lead)
+    return [f"{seg} in {', '.join(leads)}" for seg, leads in groups.items()]
+
+
+def record_evidence_query(ev: RecordEvidence) -> str:
+    """Signed, contrast-phrased summary of a record's evidence.
+
+    Used as the retrieval query and as the case-index evidence summary, e.g.
+    "MI (myocardial infarction) versus NORM (normal ECG). Towards MI over NORM:
+    QRS complex in V2, V3; T wave in II. Towards NORM over MI: ST segment in
+    V5. Total net evidence positive."
+    """
+    p, c = ev.pred_class, ev.contrast_class
+    parts = [f"{p} ({_CLASS_WORDS.get(p, p)}) versus {c} ({_CLASS_WORDS.get(c, c)})."]
+    if ev.supporting:
+        parts.append(f"Towards {p} over {c}: " + "; ".join(_group_by_region(ev.supporting)) + ".")
+    else:
+        parts.append(f"No cell supports {p} over {c}.")
+    if ev.opposing:
+        parts.append(f"Towards {c} over {p}: " + "; ".join(_group_by_region(ev.opposing)) + ".")
+    parts.append("Total net evidence " + ("negative" if ev.total_net_share < 0 else "positive") + ".")
+    return " ".join(parts)

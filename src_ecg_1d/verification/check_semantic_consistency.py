@@ -1,130 +1,180 @@
 # src_ecg_1d/verification/check_semantic_consistency.py
 #
-# Layer 5, Check 3: semantic consistency.
+# Layer 5, Check 3: semantic consistency between a claim and the items it CITES.
 #
-# Catches: the LLM cites a tag whose content doesn't actually support the
-# claim (tag exists and is valid, but the claim diverges from it) —
-# e.g. "ST elevation in V1 [E1]" when E1's content is actually about lead II.
-#
-# Combines rule-based checks (lead names, morphology terms extracted via
-# regex/keyword match) with an embedding-similarity check, so a claim has
-# to diverge on both surface-level facts and semantic content to fail.
+# Rule-based for attribution and measurement tags (E, M), using SIGNED evidence:
+#   1. Leads named in the claim must appear in a cited item (E cell, M lead,
+#      or a cited passage/case that lists them).
+#   2. A waveform segment named in the claim must be the segment of a cited
+#      E cell, or be measured in a cited M tag (ST, T, QRS), or be mentioned
+#      in a cited passage/case. An E cell without a segment (undelineated
+#      samples, or a whole lead after failed delineation) never licenses a
+#      segment name.
+#   3. Direction ("pushed the model towards X over Y"): a claim that a region
+#      supports the prediction must cite only SUPPORTING cells (positive
+#      signed share); a claim that it argues for the contrast class must cite
+#      only OPPOSING cells (negative share). A directional claim without any
+#      E tag fails.
+#   4. Waveform findings (ST elevation / depression, T inversion / flat T,
+#      prolonged QRS / bundle branch block, voltage criteria, Q waves) about
+#      this record need a cited M tag whose measured value shows the finding
+#      (or, for "no X", shows its absence). Q waves are not measured, so they
+#      can only appear in a statement that they were not measured.
+#      Sentences citing only textbook/case tags and naming no lead are
+#      reference context, not record findings, and skip this rule.
+#   5. Weak-evidence records (negative total or < 2 supporting cells):
+#      calling the supporting evidence strong/clear/robust is a WARN.
+# Claims citing only textbook / case tags keep the embedding-similarity rule
+# (all-MiniLM-L6-v2 cosine; FAIL < SEMANTIC_SIMILARITY_FAIL_THRESHOLD,
+# WARN < SEMANTIC_SIMILARITY_WARN_THRESHOLD), since those tags are prose.
 
 from __future__ import annotations
 
 import re
-from typing import Dict, Set
+from typing import Dict, Optional
 
 import numpy as np
 
 from configs.config_1d import SEMANTIC_SIMILARITY_FAIL_THRESHOLD, SEMANTIC_SIMILARITY_WARN_THRESHOLD
+from src_ecg_1d.contrastive.evidence import RecordEvidence
 from src_ecg_1d.generation.parser import ParsedClaim
 from src_ecg_1d.generation.prompt_builder import TaggedEvidence
-from src_ecg_1d.retrieval.embedder import Embedder
+from src_ecg_1d.verification.claim_semantics import (
+    extract_direction, extract_findings, extract_leads, extract_segments,
+)
 from src_ecg_1d.verification.report import CheckResult, CheckStatus
 
-# Matches: I, II, III, aVR, aVL, aVF, V1-V6 — the 12 standard ECG leads.
-_LEAD_PATTERN = re.compile(r"\b(I{1,3}|aVR|aVL|aVF|V[1-6])\b")
-
-_MORPHOLOGY_TERMS = {
-    "elevation", "depression", "inversion", "flattening",
-    "prolongation", "shortening", "widening",
-    "P-wave", "PR-segment", "QRS", "ST", "T-wave", "U-wave", "baseline",
-    "bundle branch", "LBBB", "RBBB",
-    "hypertrophy", "LVH", "RVH",
-    "ischemia", "infarction",
-}
+NAME = "semantic_consistency"
+_LIMITATION = re.compile(r"not (?:been )?(?:measured|assessed|available|provided)|cannot be (?:assessed|stated|"
+                         r"determined|evaluated)|can't be|unavailable|no measure", re.I)
+_OVERCLAIM = re.compile(r"\b(?:strong(?:ly)?|clear(?:ly)?|robust(?:ly)?|convincing(?:ly)?|decisive(?:ly)?|"
+                        r"definitive(?:ly)?)\b", re.I)
+_MEASURED_SEGMENTS = {"ST", "T", "QRS"}
 
 
-def extract_lead_names(text: str) -> Set[str]:
-    """Extract lead references (e.g. 'II', 'aVF', 'V2') from text via regex."""
-    return set(_LEAD_PATTERN.findall(text))
+def _finding_supported(kind: str, negated: bool, m_items, leads) -> tuple:
+    """(status, message) for one finding against cited M tags."""
+    rec = [m for m in m_items if m.metadata.get("lead") is None]
+    lead_items = [m for m in m_items if m.metadata.get("lead") is not None]
+    if leads:
+        lead_items = [m for m in lead_items if m.metadata["lead"] in leads]
+    if kind == "q_waves":
+        return CheckStatus.FAIL, "Q waves are not measured; no Q-wave statement can be supported"
+    if kind in ("qrs_prolonged", "lvh_voltage"):
+        if not rec:
+            return CheckStatus.FAIL, f"'{kind}' needs the record-level measurement [M1]"
+        f = rec[0].metadata["features"]
+        if kind == "qrs_prolonged":
+            shown = f.qrs_status is not None and f.qrs_status.startswith("prolonged")
+            unc = f.qrs_uncertain
+        else:
+            shown = bool(f.sokolow_lyon_met) or bool(f.cornell_met)
+            unc = f.voltage_uncertain
+        ok = (not shown) if negated else shown
+        if not ok:
+            return CheckStatus.FAIL, f"measured value does not show {'absence of ' if negated else ''}{kind}"
+        return (CheckStatus.WARN, f"{kind} rests on an UNCERTAIN measurement") if unc else (CheckStatus.PASS, "")
+    if not lead_items:
+        return CheckStatus.FAIL, f"'{kind}' about this record without a cited per-lead M tag" + \
+            (f" for {sorted(leads)}" if leads else "")
+    want = {"st_elevation": ("st_status", "elevated"), "st_depression": ("st_status", "depressed"),
+            "t_inversion": ("t_polarity", "inverted"), "t_flat": ("t_polarity", "flat")}[kind]
+    unc_attr = "st_uncertain" if want[0] == "st_status" else "t_uncertain"
+    bad, unc = [], []
+    for m in lead_items:
+        lf = m.metadata["lead_features"]
+        v = getattr(lf, want[0])
+        shown = v == want[1]
+        if v is None or (shown == negated):
+            bad.append(lf.lead)
+        elif getattr(lf, unc_attr):
+            unc.append(lf.lead)
+    if bad:
+        return CheckStatus.FAIL, f"measured values in {bad} do not show {'absence of ' if negated else ''}{kind}"
+    if unc:
+        return CheckStatus.WARN, f"{kind} in {unc} rests on UNCERTAIN measurements"
+    return CheckStatus.PASS, ""
 
 
-def extract_morphology_terms(text: str) -> Set[str]:
-    """Extract morphological terms (elevation, depression, etc.) from text."""
-    text_lower = text.lower()
-    return {term for term in _MORPHOLOGY_TERMS if term.lower() in text_lower}
+def check_semantic_consistency(claim: ParsedClaim, tag_registry: Dict[str, TaggedEvidence],
+                               evidence: RecordEvidence, embedder=None,
+                               similarity_warn_threshold: float = SEMANTIC_SIMILARITY_WARN_THRESHOLD,
+                               similarity_fail_threshold: float = SEMANTIC_SIMILARITY_FAIL_THRESHOLD) -> CheckResult:
+    if claim.is_unsupported or not claim.tag_ids:
+        return CheckResult(NAME, CheckStatus.PASS, "No tags to verify against", {})
+    items = [tag_registry[t] for t in claim.tag_ids if t in tag_registry]
+    if not items:
+        return CheckResult(NAME, CheckStatus.FAIL, "No valid tags to verify against", {})
 
+    text = claim.claim_text
+    cells = [i for i in items if i.source_type == "cell"]
+    m_items = [i for i in items if i.source_type == "measured"]
+    prose = [i for i in items if i.source_type in ("textbook", "case")]
+    leads, segs = extract_leads(text), extract_segments(text)
+    direction = extract_direction(text, evidence.pred_class, evidence.contrast_class)
+    fails, warns, details = [], [], {"leads": sorted(leads), "segments": sorted(segs), "direction": direction}
 
-def check_semantic_consistency(
-    claim: ParsedClaim,
-    tag_registry: Dict[str, TaggedEvidence],
-    embedder: Embedder,
-    similarity_warn_threshold: float = SEMANTIC_SIMILARITY_WARN_THRESHOLD,
-    similarity_fail_threshold: float = SEMANTIC_SIMILARITY_FAIL_THRESHOLD,
-) -> CheckResult:
-    """Check 3: claim content must match the content of its cited evidence.
+    # 1. leads
+    covered = {i.metadata["cell"].lead for i in cells}
+    covered |= {i.metadata["lead"] for i in m_items if i.metadata.get("lead")}
+    for i in prose:
+        covered |= extract_leads(i.content)
+    missing = leads - covered
+    if missing:
+        fails.append(f"leads {sorted(missing)} are not in any cited item")
 
-    Returns:
-        PASS if leads/morphology terms in the claim are backed by the
-            cited evidence and embedding similarity is above the warn
-            threshold.
-        WARN if similarity is between the fail and warn thresholds.
-        FAIL if the claim mentions leads/morphology absent from every
-            cited tag, or similarity falls below the fail threshold.
-    """
-    if claim.is_unsupported or len(claim.tag_ids) == 0:
-        return CheckResult(
-            check_name="semantic_consistency",
-            status=CheckStatus.PASS,
-            message="No tags to verify against",
-            details={},
-        )
+    # 2. segments
+    cell_segs = {i.metadata["cell"].segment for i in cells if i.metadata["cell"].segment}
+    prose_segs = set().union(*[extract_segments(i.content) for i in prose]) if prose else set()
+    m_segs = _MEASURED_SEGMENTS if m_items else set()
+    bad_segs = segs - cell_segs - prose_segs - m_segs
+    if bad_segs and cells:
+        segless = [i.tag_id for i in cells if i.metadata["cell"].segment is None]
+        why = f" (cited {segless} have no waveform segment)" if segless else ""
+        fails.append(f"segment(s) {sorted(bad_segs)} not the segment of any cited cell{why}")
+    elif bad_segs and not prose and not m_items:
+        fails.append(f"segment(s) {sorted(bad_segs)} not supported by any cited item")
 
-    valid_tags = [t for t in claim.tag_ids if t in tag_registry]
-    if not valid_tags:
-        return CheckResult(
-            check_name="semantic_consistency",
-            status=CheckStatus.FAIL,
-            message="No valid tags to verify against",
-            details={},
-        )
+    # 3. direction against the SIGN of the cited cells
+    if direction in ("supports", "opposes"):
+        if not cells:
+            fails.append("directional attribution claim without an E tag")
+        want = "supporting" if direction == "supports" else "opposing"
+        wrong = [i.tag_id for i in cells if i.metadata["role"] != want]
+        if wrong:
+            fails.append(f"claim says the region pushed towards "
+                         f"{evidence.pred_class if direction == 'supports' else evidence.contrast_class}, but "
+                         f"{wrong} have the opposite sign")
+    elif direction == "mixed":
+        warns.append("claim states both directions in one sentence")
+    elif cells and re.search(r"\bpush\w*|\bdr[io]ve\w*|\bfavou?r\w*|\bevidence for\b|\bsupport\w*", text, re.I):
+        warns.append("attribution claim without the explicit 'towards X over Y' contrast")
 
-    # --- Rule-based checks ---
-    claim_leads = extract_lead_names(claim.claim_text)
-    claim_morphologies = extract_morphology_terms(claim.claim_text)
+    # 4. waveform findings
+    reference_only = not leads and all(i.source_type in ("textbook", "case") for i in items)
+    findings = [] if (reference_only or _LIMITATION.search(text)) else extract_findings(text)
+    details["findings"] = [(f.kind, f.negated) for f in findings]
+    for f in findings:
+        st, msg = _finding_supported(f.kind, f.negated, m_items, leads)
+        (fails if st == CheckStatus.FAIL else warns if st == CheckStatus.WARN else []).append(msg)
 
-    evidence_leads: Set[str] = set()
-    evidence_morphologies: Set[str] = set()
-    for tag in valid_tags:
-        content = tag_registry[tag].content
-        evidence_leads.update(extract_lead_names(content))
-        evidence_morphologies.update(extract_morphology_terms(content))
+    # 5. overclaiming on weak evidence
+    if evidence.weak and direction == "supports" and _OVERCLAIM.search(text):
+        warns.append("supporting evidence called strong/clear, but the record's evidence is weak "
+                     "(negative total or < 2 supporting cells)")
 
-    lead_mismatches = claim_leads - evidence_leads if claim_leads else set()
-    morphology_mismatches = claim_morphologies - evidence_morphologies if claim_morphologies else set()
+    # prose-only claims: embedding similarity
+    if prose and not cells and not m_items and embedder is not None:
+        sim = float(np.dot(embedder.encode(text)[0], embedder.encode(" ".join(i.content for i in prose))[0]))
+        details["similarity_score"] = sim
+        if sim < similarity_fail_threshold:
+            fails.append(f"similarity to cited passages/cases {sim:.2f} < {similarity_fail_threshold}")
+        elif sim < similarity_warn_threshold:
+            warns.append(f"similarity to cited passages/cases is borderline ({sim:.2f})")
 
-    # --- Embedding-based check ---
-    claim_vec = embedder.encode(claim.claim_text)
-    combined_evidence = " ".join(tag_registry[t].content for t in valid_tags)
-    evidence_vec = embedder.encode(combined_evidence)
-    similarity = float(np.dot(claim_vec[0], evidence_vec[0]))  # cosine (already L2-normalized)
-
-    # --- Aggregate ---
-    if lead_mismatches or morphology_mismatches or similarity < similarity_fail_threshold:
-        return CheckResult(
-            check_name="semantic_consistency",
-            status=CheckStatus.FAIL,
-            message="Claim content diverges from cited evidence",
-            details={
-                "similarity_score": similarity,
-                "unsupported_leads": sorted(lead_mismatches),
-                "unsupported_morphologies": sorted(morphology_mismatches),
-            },
-        )
-
-    if similarity < similarity_warn_threshold:
-        return CheckResult(
-            check_name="semantic_consistency",
-            status=CheckStatus.WARN,
-            message=f"Similarity to cited evidence is borderline ({similarity:.2f})",
-            details={"similarity_score": similarity},
-        )
-
-    return CheckResult(
-        check_name="semantic_consistency",
-        status=CheckStatus.PASS,
-        message=f"Claim is consistent with cited evidence (sim={similarity:.2f})",
-        details={"similarity_score": similarity},
-    )
+    details["problems"], details["warnings"] = fails, warns
+    if fails:
+        return CheckResult(NAME, CheckStatus.FAIL, "; ".join(fails), details)
+    if warns:
+        return CheckResult(NAME, CheckStatus.WARN, "; ".join(warns), details)
+    return CheckResult(NAME, CheckStatus.PASS, "Claim is consistent with its cited items", details)

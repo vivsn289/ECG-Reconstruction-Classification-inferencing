@@ -1,185 +1,115 @@
 # src_ecg_1d/retrieval/build_case_index.py
 #
-# One-time (GPU-heavy) build script for Index B (case-based training index).
+# Build Index B (similar training cases) from strat_fold 1-8 ONLY.
 #
-# Iterates over all training records (strat_fold 1-8), runs contrastive IG
-# on each, extracts evidence, converts it to a natural-language summary, and
-# builds a FAISS index over the summaries. Checkpoints progress to disk so
-# a crashed or interrupted run can be resumed with --resume.
+# For every training record: calibrated prediction -> contrast class
+# (runner-up, or the confusable class if the runner-up < 0.1) -> ΔIG
+# (IG_STEPS) -> lead-II delineation -> signed lead x segment cells ->
+# record_evidence_query() summary, embedded with all-MiniLM-L6-v2 into a
+# FAISS inner-product index. Progress is checkpointed (--resume).
 #
-# Usage (from repository root):
-#   python -m src_ecg_1d.retrieval.build_case_index
-#   python -m src_ecg_1d.retrieval.build_case_index --resume
-#   python -m src_ecg_1d.retrieval.build_case_index --limit 50   # smoke test
+#   python -m src_ecg_1d.retrieval.build_case_index --seed 0 --limit 50 --out-dir data/indices/case_limit50
+#   python -m src_ecg_1d.retrieval.build_case_index --seed 0            # full build, data/indices/case
+#
+# Provenance (checkpoint + calibration SHA-256, git commit, config) goes to
+# <out-dir>/build_meta.json and results_term/rag_indices/case/.
 
 import argparse
+import dataclasses
 import json
 import os
+import time
 
 import torch
-from tqdm import tqdm
 
-from configs.config_1d import (
-    CASE_INDEX_CHECKPOINT_INTERVAL,
-    CHECKPOINT_DIR,
-    DATA_ROOT,
-    INDEX_DIR,
-    LEAD_NAMES,
-    NUM_CLASSES,
-    SAMPLING_RATE,
-)
-from configs.config_1d import MODEL_CHECKPOINT
-from src_ecg_1d.utils.checkpoints import load_model_checkpoint
-from src_ecg_1d.contrastive.delta_ig import compute_record_contrastive_ig
-from src_ecg_1d.training.calibration import load_calibration_for_checkpoint
-from src_ecg_1d.contrastive.evidence import evidence_to_query, extract_evidence
-from src_ecg_1d.segments.delineation import evidence_mask
+from configs.config_1d import CASE_INDEX_CHECKPOINT_INTERVAL, DATA_ROOT, INDEX_DIR, MODEL_CHECKPOINT, NUM_CLASSES, SAMPLING_RATE
 from src_ecg_1d.data.loaders import PTBXLECGLoader
 from src_ecg_1d.models.ecg_model import ECGClassifier1D
+from src_ecg_1d.rag_pipeline import analyse_record
 from src_ecg_1d.retrieval.case_index import CaseEntry, CaseIndex
 from src_ecg_1d.retrieval.embedder import Embedder
+from src_ecg_1d.training.calibration import calibration_path_for, load_calibration_for_checkpoint
+from src_ecg_1d.utils.checkpoints import file_sha256, load_model_checkpoint
+from src_ecg_1d.utils.run_logging import save_run_config
 
-CHECKPOINT_PATH = MODEL_CHECKPOINT   # override with env ECG_CHECKPOINT=...
-DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-
-OUTPUT_DIR = os.path.join(INDEX_DIR, "case")
-BUILD_CHECKPOINT_PATH = os.path.join(OUTPUT_DIR, "build_checkpoint.json")
-
-# strat_fold protocol: folds 1-8 train, 9 val, 10 test.
-TRAIN_FOLDS = set(range(1, 9))
+TRAIN_FOLDS = set(range(1, 9))          # strat_fold protocol: 1-8 train, 9 val, 10 test
 
 
-def load_checkpoint(path: str):
-    """Load a build checkpoint, returning (last_processed_index, entries)."""
-    with open(path, "r") as f:
-        data = json.load(f)
-    entries = [CaseEntry(**e) for e in data["entries"]]
-    return data["last_processed_index"], entries
+def entry_from_analysis(a) -> CaseEntry:
+    ev = a.evidence
+    return CaseEntry(record_id=a.ecg_id, evidence_summary=a.query, true_labels=a.true_labels,
+                     pred_class=ev.pred_class, runner_up_class=ev.runner_up_class,
+                     pred_probs=[ev.probs[c] for c in ev.probs], contrast_class=ev.contrast_class,
+                     contrast_source=ev.contrast_source, total_net_share=ev.total_net_share,
+                     n_supporting=ev.n_supporting, delineation_quality=ev.delineation_quality)
 
 
-def save_checkpoint(path: str, last_processed_index: int, entries) -> None:
+def _save_progress(path, last, entries):
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    data = {
-        "last_processed_index": last_processed_index,
-        "entries": [
-            {
-                "record_id": e.record_id,
-                "evidence_summary": e.evidence_summary,
-                "true_labels": e.true_labels,
-                "pred_class": e.pred_class,
-                "runner_up_class": e.runner_up_class,
-                "pred_probs": e.pred_probs,
-            }
-            for e in entries
-        ],
-    }
-    tmp_path = path + ".tmp"
-    with open(tmp_path, "w") as f:
-        json.dump(data, f)
-    os.replace(tmp_path, path)
+    tmp = path + ".tmp"
+    json.dump({"last_processed_index": last, "entries": [dataclasses.asdict(e) for e in entries]}, open(tmp, "w"))
+    os.replace(tmp, path)
 
 
-def process_record(model, calibration, loader, record) -> CaseEntry:
-    """Run the ΔIG -> evidence -> query pipeline for one training record."""
-    ecg = loader.load_ecg(record["record_path"])  # (12, T)
+def main(argv=None) -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--seed", type=int, default=0, help="torch seed (the build itself is deterministic)")
+    ap.add_argument("--out-dir", default=os.path.join(INDEX_DIR, "case"))
+    ap.add_argument("--resume", action="store_true")
+    ap.add_argument("--limit", type=int, default=None, help="first N training records (smoke test)")
+    ap.add_argument("--checkpoint-interval", type=int, default=CASE_INDEX_CHECKPOINT_INTERVAL)
+    ap.add_argument("--checkpoint", default=MODEL_CHECKPOINT)
+    args = ap.parse_args(argv)
+    torch.manual_seed(args.seed)
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-    delta_ig_full, attention_full, rec_pred = compute_record_contrastive_ig(
-        model, ecg, DEVICE, calibration, include_attention=True
-    )
-
-    mean_probs = rec_pred["probs"]          # calibrated
-    pred_name = rec_pred["pred_class_name"]
-    runner_up_name = rec_pred["runner_up_class_name"]
-
-    evidence = extract_evidence(
-        delta_ig_full,
-        lead_names=LEAD_NAMES,
-        attention_upsampled=attention_full,
-        segment_mask=evidence_mask(record),
-    )
-    query = evidence_to_query(evidence, pred_name, runner_up_name)
-
-    return CaseEntry(
-        record_id=int(record["ecg_id"]),
-        evidence_summary=query,
-        true_labels=sorted(record["labels"]),
-        pred_class=pred_name,
-        runner_up_class=runner_up_name,
-        pred_probs=[float(p) for p in mean_probs],
-    )
-
-
-def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--resume", action="store_true",
-                         help="Resume from build_checkpoint.json if present.")
-    parser.add_argument("--limit", type=int, default=None,
-                         help="Process only the first N training records (for smoke testing).")
-    parser.add_argument("--checkpoint-interval", type=int, default=CASE_INDEX_CHECKPOINT_INTERVAL,
-                         help="Checkpoint to disk every N processed records.")
-    args = parser.parse_args()
-
-    print(f"[INFO] Device: {DEVICE}")
-
-    model = ECGClassifier1D(num_classes=NUM_CLASSES).to(DEVICE)
-    load_model_checkpoint(model, CHECKPOINT_PATH, DEVICE)  # warns loudly on the legacy checkpoint
-    model.eval()
-    calibration = load_calibration_for_checkpoint(CHECKPOINT_PATH)   # fold-9 calibration + thresholds
-    print(f"[INFO] Calibration: {calibration.method}, thresholds "
-          f"{dict(zip(calibration.class_names, calibration.thresholds.round(3)))}")
+    model = ECGClassifier1D(num_classes=NUM_CLASSES)
+    load_model_checkpoint(model, args.checkpoint, "cpu", refuse_contaminated=True)
+    model.to(device).eval()
+    cal = load_calibration_for_checkpoint(args.checkpoint)
 
     loader = PTBXLECGLoader(DATA_ROOT, sampling_rate=SAMPLING_RATE)
-    all_records = loader.get_records()
-    train_records = [r for r in all_records if r["strat_fold"] in TRAIN_FOLDS]
+    recs = [r for r in loader.get_records() if r["strat_fold"] in TRAIN_FOLDS]
+    if args.limit:
+        recs = recs[:args.limit]
+    assert all(r["strat_fold"] in TRAIN_FOLDS for r in recs)
+    print(f"[INFO] {len(recs)} training records (strat_fold 1-8), device {device}")
 
-    if args.limit is not None:
-        train_records = train_records[: args.limit]
-
-    print(f"[INFO] {len(train_records)} training records to process "
-          f"(strat_fold in {sorted(TRAIN_FOLDS)})")
-
-    entries = []
-    start_index = 0
-
-    if args.resume and os.path.exists(BUILD_CHECKPOINT_PATH):
-        start_index_prev, entries = load_checkpoint(BUILD_CHECKPOINT_PATH)
-        start_index = start_index_prev + 1
-        print(f"[INFO] Resuming from index {start_index} "
-              f"({len(entries)} entries already collected)")
-
-    pbar = tqdm(
-        range(start_index, len(train_records)),
-        initial=start_index,
-        total=len(train_records),
-        desc="Building case index",
-    )
-
-    for i in pbar:
-        record = train_records[i]
+    prog = os.path.join(args.out_dir, "build_progress.json")
+    entries, start, skipped = [], 0, []
+    if args.resume and os.path.exists(prog):
+        d = json.load(open(prog))
+        entries, start = [CaseEntry(**e) for e in d["entries"]], d["last_processed_index"] + 1
+        print(f"[INFO] resuming at {start} ({len(entries)} entries)")
+    t0 = time.perf_counter()
+    for i in range(start, len(recs)):
         try:
-            entry = process_record(model, calibration, loader, record)
-            entries.append(entry)
-        except Exception as exc:
-            print(f"\n[WARN] Skipping record ecg_id={record.get('ecg_id')} "
-                  f"(index {i}): {exc}")
-
+            entries.append(entry_from_analysis(analyse_record(model, cal, loader, recs[i], device,
+                                                              with_features=False)))
+        except Exception as exc:                                   # noqa: BLE001
+            skipped.append({"ecg_id": int(recs[i]["ecg_id"]), "error": f"{type(exc).__name__}: {exc}"})
+            print(f"[WARN] skip ecg_id={recs[i]['ecg_id']}: {exc}")
         if (i + 1) % args.checkpoint_interval == 0:
-            save_checkpoint(BUILD_CHECKPOINT_PATH, i, entries)
-            pbar.set_postfix(checkpointed=i + 1)
+            _save_progress(prog, i, entries)
+        if (i + 1) % 100 == 0 or i + 1 == len(recs):
+            el = time.perf_counter() - t0
+            done = i + 1 - start
+            print(f"  {i + 1}/{len(recs)}  {el:.0f} s  ETA {(len(recs) - i - 1) * el / done:.0f} s", flush=True)
+    _save_progress(prog, len(recs) - 1, entries)
+    secs = time.perf_counter() - t0
 
-    save_checkpoint(BUILD_CHECKPOINT_PATH, len(train_records) - 1, entries)
-    print(f"[INFO] Collected {len(entries)} case entries "
-          f"({len(train_records) - len(entries)} skipped)")
-
-    print("[INFO] Building FAISS case index ...")
-    embedder = Embedder()
-    case_index = CaseIndex(embedder)
-    case_index.build(entries)
-    case_index.save(OUTPUT_DIR)
-
-    print(f"[DONE] Indexed {len(case_index.entries)} cases")
-    print(f"       Index size: {case_index.index.ntotal} vectors, dim {case_index.index.d}")
-    print(f"       Saved to: {OUTPUT_DIR}")
+    idx = CaseIndex(Embedder())
+    idx.build(entries)
+    idx.save(args.out_dir)
+    meta = {"n_entries": len(entries), "n_skipped": len(skipped), "skipped": skipped, "folds": sorted(TRAIN_FOLDS),
+            "limit": args.limit, "seconds": secs, "seconds_per_record": secs / max(1, len(recs) - start),
+            "checkpoint": args.checkpoint, "checkpoint_sha256": file_sha256(args.checkpoint),
+            "calibration_sha256": file_sha256(calibration_path_for(args.checkpoint)),
+            "summary_function": "contrastive.evidence.record_evidence_query"}
+    json.dump(meta, open(os.path.join(args.out_dir, "build_meta.json"), "w"), indent=2)
+    tag = "case" if not args.limit else f"case_limit{args.limit}"
+    save_run_config(os.path.join("results_term", "rag_indices", tag), vars(args), meta)
+    print(f"[DONE] {len(entries)} cases ({len(skipped)} skipped) -> {args.out_dir}  ({secs:.0f} s)")
 
 
 if __name__ == "__main__":

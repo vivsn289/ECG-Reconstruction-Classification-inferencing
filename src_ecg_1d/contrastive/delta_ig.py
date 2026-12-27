@@ -76,6 +76,7 @@ def compute_record_contrastive_ig(
     calibration: Calibration,
     include_attention: bool = True,
     steps: int = IG_STEPS,
+    contrast_class=None,
 ) -> tuple:
     """Compute contrastive IG over all sliding windows of a full ECG recording.
 
@@ -95,6 +96,11 @@ def compute_record_contrastive_ig(
         include_attention: if True, also compute and return a full-length
             attention importance array for use in evidence cross-checking.
         steps: number of IG interpolation steps per window (default IG_STEPS).
+        contrast_class: class index to contrast against instead of the
+            runner-up, or a callable record -> class index (e.g. the
+            runner-up / confusable rule of contrastive.evidence.choose_contrast).
+            None = runner-up. The class used is returned as
+            record["contrast_class"].
 
     Returns:
         delta_ig_full: float32 numpy array of shape (12, total_length).
@@ -113,7 +119,13 @@ def compute_record_contrastive_ig(
     with torch.no_grad():
         window_logits = np.stack([model(x)[0].float().cpu().numpy() for x in xs])   # (W, C)
     record = record_prediction(window_logits, calibration)
-    pred_class, runner_up_class = record["pred_class"], record["runner_up_class"]
+    pred_class = record["pred_class"]
+    if contrast_class is None:
+        contrast_class = record["runner_up_class"]
+    elif callable(contrast_class):
+        contrast_class = contrast_class(record)
+    contrast_class = int(contrast_class)
+    record["contrast_class"] = contrast_class
 
     delta_ig_accum = np.zeros((12, total_length), dtype=np.float64)
     overlap_count = np.zeros(total_length, dtype=np.float64)
@@ -127,7 +139,7 @@ def compute_record_contrastive_ig(
 
         # Per-channel mean baseline: shape (1, 12, 1) → expanded to (1, 12, 1000)
         baseline = x.mean(dim=-1, keepdim=True).expand_as(x)
-        delta_ig_window = compute_contrastive_ig(model, x, pred_class, runner_up_class, baseline, steps=steps)
+        delta_ig_window = compute_contrastive_ig(model, x, pred_class, contrast_class, baseline, steps=steps)
 
         delta_ig_accum[:, start:end] += delta_ig_window.cpu().numpy()
         overlap_count[start:end] += 1.0

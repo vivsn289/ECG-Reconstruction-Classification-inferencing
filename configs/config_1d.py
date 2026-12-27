@@ -164,18 +164,40 @@ CASE_TOP_K = 5
 CASE_INDEX_CHECKPOINT_INTERVAL = 500          # checkpoint every N records
 
 # ------------------------------------------------------------------
+# Evidence (Layer 1 -> prompt): signed ΔIG over lead x segment cells
+# ------------------------------------------------------------------
+# A cell's signed share = Σ ΔIG in the cell / Σ |ΔIG| over the whole record.
+# Supporting cell: share >= +EVIDENCE_MIN_SHARE; opposing: <= -EVIDENCE_MIN_SHARE.
+# Both values were fixed on fold 9 by scripts/choose_evidence_k.py (rule in its
+# docstring; results_term/evidence_k/choose_k.md): 1% of the record's |ΔIG| as
+# the floor, and the smallest k whose top-k supporting cells cover >= 90% of
+# the supporting share in at least 75% of fold-9 records -> k = 5.
+EVIDENCE_TOP_K = 5
+EVIDENCE_MIN_SHARE = 0.01
+# Contrast class: the runner-up, unless its calibrated probability is below
+# this, in which case the pre-registered confusable class (PROTOCOL.md §9).
+CONTRAST_MIN_PROB = 0.1
+CONFUSABLE_CLASS = {"NORM": "MI", "MI": "NORM", "STTC": "MI", "CD": "NORM", "HYP": "STTC"}
+
+# ------------------------------------------------------------------
 # Generation (RAG Layer 4)
 # ------------------------------------------------------------------
 
-LLM_PROVIDER = "anthropic"                    # "anthropic" or "openai"
-LLM_MODEL = "claude-sonnet-4-6"               # or "gpt-4-turbo"
-LLM_MAX_TOKENS = 1000
-LLM_TEMPERATURE = 0.3                         # low for reproducibility
+LLM_PROVIDER = "anthropic"
+# Pinned model ID (no date suffix exists for this model; the ID is the pin).
+# Checked with scripts/check_llm.py against the installed anthropic SDK.
+# Claude Opus 5.5 rejects temperature/top_p/top_k and cannot disable
+# thinking: reproducibility comes from a fixed effort level, a fixed prompt,
+# and the response cache (data/cache/llm/), not from temperature.
+LLM_MODEL = "claude-opus-5-5"
+LLM_EFFORT = "medium"                         # output_config.effort; medium is this model's default, set explicitly
+LLM_MAX_TOKENS = 16000                        # includes thinking tokens; the visible report is ~600-900 tokens
 LLM_SYSTEM_PROMPT_PATH = "src_ecg_1d/generation/prompts/system_prompt.txt"
-LLM_MAX_EVIDENCE_ITEMS = 10                    # cap evidence items shown in the prompt
+LLM_CACHE_DIR = os.path.join("data", "cache", "llm")   # responses keyed by SHA-256 of the full request
+# USD per million tokens for LLM_MODEL (Anthropic list price, checked 2026-12-27)
+LLM_PRICE_PER_MTOK = {"input": 4.00, "output": 20.00, "cache_write": 5.00, "cache_read": 0.20}
 
-# API keys are read from environment variables:
-#   ANTHROPIC_API_KEY or OPENAI_API_KEY
+# API keys are read from the ANTHROPIC_API_KEY environment variable only.
 
 # ------------------------------------------------------------------
 # Verification (RAG Layer 5)

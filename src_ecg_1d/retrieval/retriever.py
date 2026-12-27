@@ -3,7 +3,7 @@
 # Layer 3: unified retrieval across the textbook (Index A) and case-based
 # (Index B) FAISS indices. This is what Layer 4 (prompt construction) calls
 # at inference time, using the evidence-grounded query string produced by
-# Layer 1 (contrastive/evidence.py::evidence_to_query).
+# Layer 1 (contrastive/evidence.py::record_evidence_query).
 
 from __future__ import annotations
 
@@ -31,15 +31,15 @@ class Retriever:
     Usage at inference time:
         retriever = Retriever(index_dir="data/indices/")
 
-        # From Layer 1 output:
-        evidence_items = extract_evidence(delta_ig, ...)
-        query = evidence_to_query(evidence_items, pred_class, runner_up)
+        # From Layer 1 output (signed lead x segment evidence):
+        query = record_evidence_query(record_evidence)
 
         # Retrieve:
         result = retriever.retrieve(query, textbook_k=5, case_k=5)
     """
 
-    def __init__(self, index_dir: str = INDEX_DIR, embedder: Optional[Embedder] = None):
+    def __init__(self, index_dir: str = INDEX_DIR, embedder: Optional[Embedder] = None,
+                 case_dir: Optional[str] = None):
         """Load both indices from disk.
 
         Args:
@@ -52,7 +52,8 @@ class Retriever:
         self.textbook_index.load(os.path.join(index_dir, "textbook"))
 
         self.case_index = CaseIndex(self.embedder)
-        self.case_index.load(os.path.join(index_dir, "case"))
+        self.case_dir = case_dir or os.path.join(index_dir, "case")
+        self.case_index.load(self.case_dir)
 
     def retrieve(
         self,
@@ -62,7 +63,7 @@ class Retriever:
     ) -> RetrievalResult:
         """Query both indices and return unified results.
 
-        The query_text should come from evidence_to_query() in Layer 1.
+        The query_text should come from contrastive.evidence.record_evidence_query().
         """
         textbook_results = self.textbook_index.query(query_text, top_k=textbook_k)
         case_results = self.case_index.query(query_text, top_k=case_k)

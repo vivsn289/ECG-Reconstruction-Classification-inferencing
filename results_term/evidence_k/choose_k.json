@@ -1,0 +1,97 @@
+{
+  "source": "results_term/faithfulness/exploratory/fold9_cells.npz",
+  "n_records": 2137,
+  "tau": 0.01,
+  "coverage_rule": ">= 0.9 in >= 75% of records",
+  "k_chosen": 5,
+  "coverage_by_k": {
+    "1": {
+      "median": 0.354529602421474,
+      "p25": 0.2773316384335687
+    },
+    "2": {
+      "median": 0.6113245277632071,
+      "p25": 0.4989881933708445
+    },
+    "3": {
+      "median": 0.8149194573944282,
+      "p25": 0.6709772345462266
+    },
+    "4": {
+      "median": 1.0,
+      "p25": 0.8228768092331273
+    },
+    "5": {
+      "median": 1.0,
+      "p25": 0.9244031665560677
+    },
+    "6": {
+      "median": 1.0,
+      "p25": 1.0
+    },
+    "7": {
+      "median": 1.0,
+      "p25": 1.0
+    },
+    "8": {
+      "median": 1.0,
+      "p25": 1.0
+    },
+    "9": {
+      "median": 1.0,
+      "p25": 1.0
+    },
+    "10": {
+      "median": 1.0,
+      "p25": 1.0
+    }
+  },
+  "by_predicted_class": {
+    "NORM": {
+      "n": 1017,
+      "median_supporting": 5.0,
+      "median_opposing": 3.0,
+      "frac_total_net_negative": 0.012782694198623401,
+      "frac_fewer_than_2_supporting": 0.04031465093411996,
+      "frac_weak_flag": 0.0471976401179941,
+      "frac_confusable_contrast": 0.5565388397246804
+    },
+    "MI": {
+      "n": 356,
+      "median_supporting": 4.5,
+      "median_opposing": 3.0,
+      "frac_total_net_negative": 0.2949438202247191,
+      "frac_fewer_than_2_supporting": 0.02247191011235955,
+      "frac_weak_flag": 0.300561797752809,
+      "frac_confusable_contrast": 0.05056179775280899
+    },
+    "STTC": {
+      "n": 397,
+      "median_supporting": 2.0,
+      "median_opposing": 4.0,
+      "frac_total_net_negative": 0.9773299748110831,
+      "frac_fewer_than_2_supporting": 0.28211586901763225,
+      "frac_weak_flag": 0.982367758186398,
+      "frac_confusable_contrast": 0.042821158690176324
+    },
+    "CD": {
+      "n": 312,
+      "median_supporting": 4.0,
+      "median_opposing": 2.0,
+      "frac_total_net_negative": 0.00641025641025641,
+      "frac_fewer_than_2_supporting": 0.04487179487179487,
+      "frac_weak_flag": 0.05128205128205128,
+      "frac_confusable_contrast": 0.035256410256410256
+    },
+    "HYP": {
+      "n": 55,
+      "median_supporting": 4.0,
+      "median_opposing": 2.0,
+      "frac_total_net_negative": 0.18181818181818182,
+      "frac_fewer_than_2_supporting": 0.03636363636363636,
+      "frac_weak_flag": 0.2,
+      "frac_confusable_contrast": 0.0
+    }
+  },
+  "frac_confusable_contrast": 0.2863827795975667
+}

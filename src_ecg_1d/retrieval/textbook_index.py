@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 import os
 from dataclasses import asdict, dataclass
-from typing import List
+from typing import List, Optional
 
 import faiss
 import numpy as np
@@ -29,6 +29,7 @@ class TextbookPassage:
     condition: str        # superclass this passage relates to: "MI", "STTC", etc.
     morphology: str        # ECG feature described: "ST-elevation", "LBBB", etc.
     leads: List[str]       # relevant leads, e.g. ["II", "III", "aVF"]
+    source: Optional[str] = None   # citation of the passage's source (None = not recorded)
 
 
 @dataclass
@@ -67,6 +68,7 @@ class TextbookIndex:
                 condition=p["condition"],
                 morphology=p["morphology"],
                 leads=p["leads"],
+                source=p.get("source"),
             )
             for p in raw_passages
         ]

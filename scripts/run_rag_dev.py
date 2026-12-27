@@ -1,0 +1,238 @@
+# scripts/run_rag_dev.py
+#
+# End-to-end RAG development run (Layers 1-5) on a few FOLD-9 records.
+#
+# Record selection (fixed rule, --seed): fold-9 records with delineation
+# quality "ok", shuffled with numpy default_rng(seed); for each predicted
+# class (calibrated top-1) the first record in that order, except that the
+# STTC record must have a NEGATIVE total net ΔIG (the flat-baseline case).
+# --ecg-ids overrides the selection (fold-9 ids only).
+#
+# Per record, results_term/<name>/<ecg_id>_<pred>/:
+#   prompt.md            system + user prompt exactly as sent
+#   raw_output.md        the LLM's text
+#   claims.json          parsed claims (text, tags, offsets)
+#   verification.json    4 checks per claim + aggregate
+#   verification.md      readable verification report
+#   evidence.json        RecordEvidence (all cells), measured features, query, retrieval hits
+#   llm.json             model, stop reason, usage, cost, request id, cache hit
+# plus run_config.json (git commit + dirty flag, config, pinned model) and summary.md.
+#
+# Fold 10 is refused: this is a development script.
+#
+#   python -m scripts.run_rag_dev --seed 0                 # 5 records, one per predicted class
+#   python -m scripts.run_rag_dev --seed 0 --dry-run       # prompts only, no API call
+#   python -m scripts.run_rag_dev --seed 0 --no-features   # without Block 3
+
+import argparse
+import dataclasses
+import json
+import os
+import sys
+from enum import Enum
+
+import numpy as np
+import torch
+
+from configs.config_1d import (
+    CLASS_NAMES, DATA_ROOT, INDEX_DIR, LLM_EFFORT, LLM_MAX_TOKENS, LLM_MODEL, MODEL_CHECKPOINT, NUM_CLASSES,
+    SAMPLING_RATE,
+)
+from src_ecg_1d.data.loaders import PTBXLECGLoader
+from src_ecg_1d.generation.generator import ExplanationGenerator
+from src_ecg_1d.models.ecg_model import ECGClassifier1D
+from src_ecg_1d.rag_pipeline import analyse_record, explain_record, thresholds_dict
+from src_ecg_1d.retrieval.retriever import Retriever
+from src_ecg_1d.segments.delineation import record_delineation
+from src_ecg_1d.training.calibration import calibration_path_for, load_calibration_for_checkpoint
+from src_ecg_1d.utils.checkpoints import file_sha256, load_model_checkpoint
+from src_ecg_1d.utils.run_logging import require_clean_tree, save_run_config
+from src_ecg_1d.verification.report import CheckStatus
+from src_ecg_1d.verification.verifier import Verifier
+
+
+def _default(o):
+    if isinstance(o, Enum):
+        return o.value
+    if dataclasses.is_dataclass(o) and not isinstance(o, type):
+        return dataclasses.asdict(o)
+    if isinstance(o, (np.floating, np.integer)):
+        return o.item()
+    if isinstance(o, np.ndarray):
+        return o.tolist()
+    if isinstance(o, set):
+        return sorted(o)
+    return str(o)
+
+
+def dump(obj, path):
+    with open(path, "w") as f:
+        json.dump(obj, f, indent=2, default=_default, ensure_ascii=False)
+
+
+def select_records(model, cal, loader, recs, device, seed, analyse):
+    """One fold-9 record per predicted class (rule in the module docstring)."""
+    rng = np.random.default_rng(seed)
+    order = rng.permutation(len(recs))
+    chosen, tried = {}, 0
+    for i in order:
+        r = recs[i]
+        if record_delineation(r).quality != "ok":
+            continue
+        x = torch.tensor(loader.load_ecg(r["record_path"])[None], dtype=torch.float32, device=device)
+        with torch.no_grad():
+            probs = cal.probs(model(x)[0].float().cpu().numpy()[None])[0]
+        c = CLASS_NAMES[int(np.argmax(probs))]
+        if c in chosen:
+            continue
+        if c == "STTC":
+            tried += 1
+            a = analyse(r)
+            if a.evidence.total_net_share >= 0:
+                continue
+        chosen[c] = r
+        if len(chosen) == NUM_CLASSES:
+            break
+    return [chosen[c] for c in CLASS_NAMES if c in chosen]
+
+
+def report_md(rep, ev) -> str:
+    m = rep.aggregate_metrics
+    L = [f"# Verification report (ecg_id {ev.ecg_id}: {ev.pred_class} over {ev.contrast_class})", "",
+         f"Claims: {m['total_claims']} (pass {m['passed']}, warn {m['warned']}, fail {m['failed']}); "
+         f"untagged clinical sentences: {m['untagged_sentence_count']}", "",
+         "Failures per check: " + ", ".join(f"{k} {v}" for k, v in m["check_failure_counts"].items()),
+         "Warnings per check: " + ", ".join(f"{k} {v}" for k, v in m["check_warning_counts"].items()), "",
+         "| # | status | claim | tags | check results |", "|---|---|---|---|---|"]
+    for i, cv in enumerate(rep.claim_verifications, 1):
+        res = "<br>".join(f"{r.check_name}: **{r.status.value}**" + (f" ({r.message})" if r.status != CheckStatus.PASS
+                                                                     else "") for r in cv.check_results)
+        txt = cv.claim.claim_text.replace("|", "\\|")
+        L.append(f"| {i} | {cv.overall_status.value} | {txt} | {', '.join(cv.claim.tag_ids)} | {res} |")
+    return "\n".join(L) + "\n"
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--fold", type=int, default=9)
+    ap.add_argument("--ecg-ids", type=int, nargs="*", default=None)
+    ap.add_argument("--name", default="rag_dev", help="results_term/<name>/")
+    ap.add_argument("--no-features", action="store_true", help="omit Block 3 (measured features)")
+    ap.add_argument("--dry-run", action="store_true", help="build and save prompts; no LLM call")
+    ap.add_argument("--no-cache", action="store_true", help="ignore the LLM response cache")
+    ap.add_argument("--case-dir", default=None, help="case index directory (default data/indices/case)")
+    ap.add_argument("--checkpoint", default=MODEL_CHECKPOINT)
+    ap.add_argument("--allow-dirty", action="store_true", help="development only; never report these numbers")
+    args = ap.parse_args(argv)
+    if args.fold != 9:
+        sys.exit("run_rag_dev is a development script: fold 9 only (fold 10 is reserved for the final evaluation).")
+    git = require_clean_tree(args.allow_dirty, "run_rag_dev")
+    torch.manual_seed(args.seed)
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+    model = ECGClassifier1D(num_classes=NUM_CLASSES)
+    load_model_checkpoint(model, args.checkpoint, "cpu", refuse_contaminated=True)
+    model.to(device).eval()
+    cal = load_calibration_for_checkpoint(args.checkpoint)
+    thr = thresholds_dict(cal)
+    loader = PTBXLECGLoader(DATA_ROOT, sampling_rate=SAMPLING_RATE)
+    recs = [r for r in loader.get_records() if r["strat_fold"] == 9]
+
+    cache = {}
+
+    def analyse(r):
+        if r["ecg_id"] not in cache:
+            cache[r["ecg_id"]] = analyse_record(model, cal, loader, r, device)
+        return cache[r["ecg_id"]]
+
+    if args.ecg_ids:
+        by_id = {int(r["ecg_id"]): r for r in recs}
+        missing = [i for i in args.ecg_ids if i not in by_id]
+        if missing:
+            sys.exit(f"not fold-9 records: {missing}")
+        chosen = [by_id[i] for i in args.ecg_ids]
+    else:
+        chosen = select_records(model, cal, loader, recs, device, args.seed, analyse)
+
+    retriever = Retriever(INDEX_DIR, case_dir=args.case_dir)
+    llm = None
+    if not args.dry_run:
+        from src_ecg_1d.generation.llm_client import build_llm_client
+        llm = build_llm_client(use_cache=not args.no_cache)
+    gen = ExplanationGenerator(llm)
+    verifier = Verifier(embedder=retriever.embedder)
+
+    out_root = os.path.join("results_term", args.name)
+    os.makedirs(out_root, exist_ok=True)
+    save_run_config(out_root, vars(args), {
+        "llm_model": LLM_MODEL, "llm_effort": LLM_EFFORT, "llm_max_tokens": LLM_MAX_TOKENS,
+        "anthropic_sdk": __import__("anthropic").__version__,
+        "checkpoint_sha256": file_sha256(args.checkpoint),
+        "calibration_sha256": file_sha256(calibration_path_for(args.checkpoint)),
+        "case_index_dir": retriever.case_dir, "case_index_size": len(retriever.case_index.entries),
+        "textbook_passages": len(retriever.textbook_index.passages), "git_at_start": git})
+
+    rows = []
+    for r in chosen:
+        a = analyse(r)
+        ev = a.evidence
+        d = os.path.join(out_root, f"{a.ecg_id}_{ev.pred_class}")
+        os.makedirs(d, exist_ok=True)
+        res = explain_record(a, retriever, gen, verifier, thr, use_features=not args.no_features,
+                             call_llm=not args.dry_run)
+        sp = res["prompt"]
+        with open(os.path.join(d, "prompt.md"), "w") as f:
+            f.write(f"<!-- model {LLM_MODEL}, effort {LLM_EFFORT}, max_tokens {LLM_MAX_TOKENS} -->\n\n"
+                    f"# SYSTEM\n\n{sp.system_prompt}\n\n# USER\n\n{sp.user_prompt}\n")
+        rr = res["retrieval"]
+        dump({"ecg_id": a.ecg_id, "true_labels": a.true_labels, "evidence": ev.to_dict(),
+              "features": a.features.to_dict() if a.features else None, "query": a.query,
+              "textbook": [{"id": t.passage.passage_id, "sim": t.similarity_score} for t in rr.textbook_results],
+              "cases": [{"id": c.entry.record_id, "sim": c.similarity_score, "true": c.entry.true_labels}
+                        for c in rr.case_results]}, os.path.join(d, "evidence.json"))
+        row = {"ecg_id": a.ecg_id, "true": ",".join(a.true_labels), "pred": ev.pred_class,
+               "contrast": f"{ev.contrast_class} ({ev.contrast_source})", "net": ev.total_net_share,
+               "n_sup": ev.n_supporting, "flags": ",".join(ev.flags), "dir": d}
+        if not args.dry_run:
+            g, rep = res["generation"], res["report"]
+            open(os.path.join(d, "raw_output.md"), "w").write(g.raw_response + "\n")
+            dump([dataclasses.asdict(c) for c in g.parsed_response.claims], os.path.join(d, "claims.json"))
+            dump({"claims": [{"claim": dataclasses.asdict(cv.claim), "overall": cv.overall_status.value,
+                              "checks": [dataclasses.asdict(x) for x in cv.check_results]}
+                             for cv in rep.claim_verifications],
+                  "untagged_sentences": rep.untagged_sentences, "aggregate": rep.aggregate_metrics},
+                 os.path.join(d, "verification.json"))
+            open(os.path.join(d, "verification.md"), "w").write(report_md(rep, ev))
+            dump(dataclasses.asdict(g.llm), os.path.join(d, "llm.json"))
+            m = rep.aggregate_metrics
+            row.update(claims=m["total_claims"], passed=m["passed"], warned=m["warned"], failed=m["failed"],
+                       fail_by_check=m["check_failure_counts"], cost=g.llm.cost_usd, cached=g.llm.cached,
+                       in_tok=g.llm.usage.get("input_tokens"), out_tok=g.llm.usage.get("output_tokens"))
+        rows.append(row)
+        print(f"[{a.ecg_id}] {ev.pred_class} vs {ev.contrast_class} net {ev.total_net_share:+.3f} "
+              f"flags {ev.flags} -> {d}" + (f"  claims {row.get('claims')} fail {row.get('failed')} "
+                                            f"${row.get('cost', 0):.4f}" if not args.dry_run else ""))
+
+    L = [f"# RAG dev run (fold 9, seed {args.seed}, model {LLM_MODEL}, effort {LLM_EFFORT}"
+         f"{', no features' if args.no_features else ''}{', DRY RUN' if args.dry_run else ''})", "",
+         "| ecg_id | true | pred | contrast | total net | n supporting | flags | claims | pass/warn/fail | "
+         "fails by check (1/2/3/4) | in/out tokens | cost USD |", "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    for w in rows:
+        fb = w.get("fail_by_check")
+        cells = [w["ecg_id"], w["true"], w["pred"], w["contrast"], f"{w['net']:+.3f}", w["n_sup"], w["flags"] or "-",
+                 w.get("claims", "-"), f"{w.get('passed', '-')}/{w.get('warned', '-')}/{w.get('failed', '-')}",
+                 "/".join(str(v) for v in fb.values()) if fb else "-",
+                 f"{w.get('in_tok', '-')}/{w.get('out_tok', '-')}",
+                 (f"{w['cost']:.4f}" + (" (cached)" if w.get("cached") else "")) if "cost" in w else "-"]
+        L.append("| " + " | ".join(str(c) for c in cells) + " |")
+    if rows and "cost" in rows[0]:
+        costs = [w["cost"] for w in rows]
+        L += ["", f"Mean cost per record: ${np.mean(costs):.4f} (cached calls report their original cost)."]
+    open(os.path.join(out_root, "summary.md"), "w").write("\n".join(L) + "\n")
+    dump(rows, os.path.join(out_root, "summary.json"))
+    print("\n".join(L))
+
+
+if __name__ == "__main__":
+    main()

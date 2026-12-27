@@ -1,118 +1,82 @@
 # src_ecg_1d/verification/check_attribution_crosscheck.py
 #
-# Layer 5, Check 4: attribution cross-check.
+# Layer 5, Check 4: attribution cross-check against the record's FULL signed
+# ΔIG cell table (independent of which tags the claim cites).
 #
-# Catches: the LLM emphasizes a lead that doesn't actually have significant
-# ΔIG values. Even if tags are valid AND semantically consistent (Checks
-# 2-3), the underlying attribution may be weak — meaning the LLM latched
-# onto a minor evidence item and inflated it into a primary claim. This is
-# the check that ties the explanation back to the classifier's actual
-# decision behavior, not just to prompt-following.
+# Applies to claims that state a contrast direction ("pushed the model
+# towards X over Y") and name at least one lead or segment. The claimed
+# region is the lead x segment cell(s) named; with only leads, the lead's
+# summed share; with only segments, the segment's share summed over leads.
+#   supports (towards pred over contrast):
+#       FAIL if the region's signed share <= 0;
+#       FAIL if it is not among the SUPPORTING cells shown in the prompt
+#            ("never attribute the decision to a segment that isn't among
+#            the supporting cells");
+#   opposes (towards contrast over pred):
+#       FAIL if the region's signed share >= 0;
+#       WARN if it is not among the OPPOSING cells shown.
+#   A segment named for a record whose delineation failed (lead-level
+#   evidence only), or a cell that does not exist in the record, FAILS.
 
 from __future__ import annotations
 
-from typing import Dict, List, Union
+from typing import Dict
 
-import numpy as np
-import torch
-
-from configs.config_1d import ATTRIBUTION_SIGNIFICANCE_PERCENTILE
+from src_ecg_1d.contrastive.evidence import RecordEvidence
 from src_ecg_1d.generation.parser import ParsedClaim
 from src_ecg_1d.generation.prompt_builder import TaggedEvidence
-from src_ecg_1d.verification.check_semantic_consistency import extract_lead_names
+from src_ecg_1d.verification.claim_semantics import extract_direction, extract_leads, extract_segments
 from src_ecg_1d.verification.report import CheckResult, CheckStatus
 
+NAME = "attribution_crosscheck"
 
-def check_attribution_crosscheck(
-    claim: ParsedClaim,
-    tag_registry: Dict[str, TaggedEvidence],
-    delta_ig: Union["torch.Tensor", np.ndarray],
-    lead_names: List[str],
-    significance_threshold_percentile: float = ATTRIBUTION_SIGNIFICANCE_PERCENTILE,
-) -> CheckResult:
-    """Check 4: emphasized regions must have significant ΔIG values.
 
-    Extracts lead names from the claim text, then checks whether |ΔIG| in
-    those leads exceeds a significance threshold derived from this
-    record's own attribution distribution (a percentile, since absolute
-    ΔIG magnitude varies record to record).
+def check_attribution_crosscheck(claim: ParsedClaim, tag_registry: Dict[str, TaggedEvidence],
+                                 evidence: RecordEvidence) -> CheckResult:
+    if claim.is_unsupported:
+        return CheckResult(NAME, CheckStatus.PASS, "Marked unsupported", {})
+    direction = extract_direction(claim.claim_text, evidence.pred_class, evidence.contrast_class)
+    if direction not in ("supports", "opposes"):
+        return CheckResult(NAME, CheckStatus.PASS, "No single-direction attribution claim", {"direction": direction})
+    leads, segs = extract_leads(claim.claim_text), extract_segments(claim.claim_text)
+    if not leads and not segs:
+        return CheckResult(NAME, CheckStatus.PASS, "Claim names no lead or segment", {"direction": direction})
+    if evidence.granularity == "lead" and segs:
+        return CheckResult(NAME, CheckStatus.FAIL,
+                           f"segment(s) {sorted(segs)} named, but delineation failed (lead-level evidence only)",
+                           {"direction": direction})
 
-    Returns:
-        PASS if all emphasized leads have significant ΔIG, or the claim
-            names no specific leads.
-        WARN if some (but not all) emphasized leads are significant.
-        FAIL if any emphasized lead's ΔIG is well below the threshold
-            (potential confabulation).
-    """
-    if claim.is_unsupported or len(claim.tag_ids) == 0:
-        return CheckResult(
-            check_name="attribution_crosscheck",
-            status=CheckStatus.PASS,
-            message="No tags — no attribution to check",
-            details={},
-        )
+    listed = evidence.supporting if direction == "supports" else evidence.opposing
+    sign = 1 if direction == "supports" else -1
+    regions = []
+    if leads and segs:
+        for l in sorted(leads):
+            for s in sorted(segs):
+                c = evidence.cell(l, s)
+                regions.append((f"{l} {s}", None if c is None else c.signed_share,
+                                any(x.lead == l and x.segment == s for x in listed)))
+    elif leads:
+        for l in sorted(leads):
+            v = [c.signed_share for c in evidence.cells if c.lead == l]
+            regions.append((f"lead {l}", sum(v) if v else None, any(x.lead == l for x in listed)))
+    else:
+        for s in sorted(segs):
+            v = [c.signed_share for c in evidence.cells if c.segment == s]
+            regions.append((f"{s} (all leads)", sum(v) if v else None, any(x.segment == s for x in listed)))
 
-    claim_leads = extract_lead_names(claim.claim_text)
-    if not claim_leads:
-        return CheckResult(
-            check_name="attribution_crosscheck",
-            status=CheckStatus.PASS,
-            message="Claim does not emphasize specific leads",
-            details={},
-        )
-
-    delta_ig_np = delta_ig.detach().cpu().numpy() if isinstance(delta_ig, torch.Tensor) else np.asarray(delta_ig)
-    all_magnitudes = np.abs(delta_ig_np)
-    threshold = float(np.percentile(all_magnitudes, significance_threshold_percentile))
-
-    lead_significance = {}
-    weak_leads = []
-    strong_leads = []
-
-    for lead_name in claim_leads:
-        if lead_name not in lead_names:
-            continue  # not a valid lead — nothing to cross-check
-        lead_idx = lead_names.index(lead_name)
-        lead_ig = np.abs(delta_ig_np[lead_idx])
-        lead_max = float(lead_ig.max())
-        lead_mean = float(lead_ig.mean())
-        lead_significance[lead_name] = {
-            "max": lead_max,
-            "mean": lead_mean,
-            "significant": lead_max >= threshold,
-        }
-        if lead_max < threshold * 0.5:
-            weak_leads.append(lead_name)
-        elif lead_max >= threshold:
-            strong_leads.append(lead_name)
-
-    if weak_leads:
-        return CheckResult(
-            check_name="attribution_crosscheck",
-            status=CheckStatus.FAIL,
-            message=f"Claim emphasizes leads with weak ΔIG: {weak_leads}",
-            details={
-                "weak_leads": weak_leads,
-                "strong_leads": strong_leads,
-                "threshold": threshold,
-                "lead_significance": lead_significance,
-            },
-        )
-
-    if len(strong_leads) < len(lead_significance):
-        return CheckResult(
-            check_name="attribution_crosscheck",
-            status=CheckStatus.WARN,
-            message="Some emphasized leads have marginal ΔIG",
-            details={
-                "strong_leads": strong_leads,
-                "lead_significance": lead_significance,
-            },
-        )
-
-    return CheckResult(
-        check_name="attribution_crosscheck",
-        status=CheckStatus.PASS,
-        message="All emphasized leads have significant ΔIG",
-        details={"lead_significance": lead_significance},
-    )
+    fails, warns, table = [], [], {}
+    for name, share, shown in regions:
+        table[name] = {"signed_share": share, "listed": shown}
+        if share is None:
+            fails.append(f"{name}: no such cell in this record")
+        elif sign * share <= 0:
+            fails.append(f"{name}: signed share {share:+.3f} has the wrong sign for this direction")
+        elif not shown:
+            msg = f"{name}: share {share:+.3f} but not among the {'supporting' if sign > 0 else 'opposing'} cells shown"
+            (fails if sign > 0 else warns).append(msg)
+    details = {"direction": direction, "regions": table}
+    if fails:
+        return CheckResult(NAME, CheckStatus.FAIL, "; ".join(fails), details)
+    if warns:
+        return CheckResult(NAME, CheckStatus.WARN, "; ".join(warns), details)
+    return CheckResult(NAME, CheckStatus.PASS, "Claimed regions match the signed ΔIG cells", details)

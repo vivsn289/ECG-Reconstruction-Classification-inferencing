@@ -3,7 +3,7 @@
 # Index B: FAISS index over training-set ΔIG evidence summaries.
 #
 # Each entry pairs one training ECG's natural-language evidence summary
-# (from contrastive/evidence.py::evidence_to_query) with its record id,
+# (contrastive/evidence.py::record_evidence_query, signed lead x segment cells) with its record id,
 # ground-truth labels, and model predictions. The expensive part — running
 # ΔIG over every training record — happens in build_case_index.py; this
 # module only embeds pre-computed entries and manages the FAISS index.
@@ -13,7 +13,7 @@ from __future__ import annotations
 import json
 import os
 from dataclasses import asdict, dataclass
-from typing import List
+from typing import List, Optional
 
 import faiss
 import numpy as np
@@ -28,11 +28,16 @@ _METADATA_FILENAME = "case_metadata.json"
 class CaseEntry:
     """One training record's ΔIG evidence summary and predictions."""
     record_id: int               # PTB-XL ecg_id
-    evidence_summary: str        # natural-language summary from evidence_to_query()
+    evidence_summary: str        # signed, contrast-phrased summary (contrastive.evidence.record_evidence_query)
     true_labels: List[str]       # ground truth superclasses (multi-hot decoded)
     pred_class: str              # model's highest-confidence prediction
     runner_up_class: str         # second-highest
     pred_probs: List[float]      # calibrated probabilities for all 5 classes
+    contrast_class: Optional[str] = None      # class ΔIG contrasted with (runner-up or confusable)
+    contrast_source: Optional[str] = None     # "runner_up" | "confusable"
+    total_net_share: Optional[float] = None   # Σ signed ΔIG / Σ |ΔIG|
+    n_supporting: Optional[int] = None
+    delineation_quality: Optional[str] = None
 
 
 @dataclass

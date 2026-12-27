@@ -6,6 +6,7 @@
 # Run from the repo root:  python -m pytest
 
 import numpy as np
+import pytest
 import torch
 
 from configs.config_1d import LABEL_ENCODER, NUM_CLASSES, STRIDE, WINDOW_SIZE
@@ -76,7 +77,8 @@ def test_evidence_extraction_returns_items(record_delta_ig):
     from src_ecg_1d.contrastive.evidence import EvidenceItem, extract_evidence
 
     _, delta_ig, attention, _ = record_delta_ig
-    items = extract_evidence(delta_ig, attention_upsampled=attention)
+    with pytest.warns(DeprecationWarning):                 # old percentile extraction: comparison only
+        items = extract_evidence(delta_ig, attention_upsampled=attention)
     assert len(items) >= 1
     assert all(isinstance(e, EvidenceItem) for e in items)
     mags = [e.magnitude for e in items]
@@ -87,10 +89,14 @@ def test_evidence_extraction_returns_items(record_delta_ig):
         assert e.polarity in ("positive", "negative")
 
 
-def test_prompt_block1_shows_calibrated_probs_and_positive_labels():
+def test_prompt_block1_shows_calibrated_probs_thresholds_and_contrast():
+    from tests.test_rag_evidence import make_evidence
     from src_ecg_1d.generation.prompt_builder import PromptBuilder
     pb = PromptBuilder.__new__(PromptBuilder)          # skip reading the system prompt file
-    text = pb._build_block1("MI", "STTC", [0.1, 0.8, 0.4, 0.05, 0.02], positive_labels=["MI", "STTC"])
-    assert "calibrated" in text
-    assert "Myocardial Infarction (MI), ST/T Change (STTC)" in text
-    assert "MI: 0.80" in text
+    ev = make_evidence()
+    reg = {}
+    thr = {"NORM": 0.5, "MI": 0.4, "STTC": 0.45, "CD": 0.3, "HYP": 0.2}
+    text = pb._block1(ev, thr, reg)
+    assert "calibrated" in text.lower() and "P1" in reg
+    assert "Myocardial Infarction (MI): 0.80 (threshold 0.40) -> called POSITIVE" in text
+    assert "evidence for MI over NORM" in text

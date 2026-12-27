@@ -1,0 +1,82 @@
+[
+  {
+    "id": "draft_ptbxl_mi_def",
+    "status": "DRAFT, not indexed: needs review",
+    "condition": "MI",
+    "morphology": "label-definition",
+    "leads": [],
+    "text": "In the PTB-XL dataset the diagnostic superclass MI (myocardial infarction) groups these SCP-ECG statements: anterior territory statements ASMI (anteroseptal), AMI (anterior), ALMI (anterolateral) and subendocardial injury in anteroseptal, anterolateral and lateral leads (INJAS, INJAL, INJLA); inferior territory statements IMI (inferior), ILMI (inferolateral), IPLMI (inferoposterolateral), IPMI (inferoposterior) and subendocardial injury in inferior and inferolateral leads (INJIN, INJIL); LMI (lateral); and PMI (posterior). The superclass therefore mixes infarction of any age with statements of acute subendocardial injury.",
+    "source": "PTB-XL v1.0.3, scp_statements.csv (diagnostic_class = MI); Wagner P, Strodthoff N, Bousseljot RD, et al. PTB-XL, a large publicly available electrocardiography dataset. Sci Data 2020;7:154.",
+    "verify": "Statement list copied from the local scp_statements.csv; check the wording of the last sentence."
+  },
+  {
+    "id": "draft_ptbxl_sttc_def",
+    "status": "DRAFT, not indexed: needs review",
+    "condition": "STTC",
+    "morphology": "label-definition",
+    "leads": [],
+    "text": "In the PTB-XL dataset the diagnostic superclass STTC (ST/T change) groups: ischemic statements by territory (ISCAL anterolateral, ISCAS anteroseptal, ISCLA lateral, ISCAN anterior, ISCIN inferior, ISCIL inferolateral) and non-specific ischemic (ISC_); non-specific ST changes (NST_); non-diagnostic T abnormalities (NDT); digitalis effect (DIG); long QT interval (LNGQT); ST-T changes compatible with ventricular aneurysm (ANEUR); and electrolytic disturbance or drug effect (EL). STTC is therefore a heterogeneous repolarisation class, not a single ECG pattern.",
+    "source": "PTB-XL v1.0.3, scp_statements.csv (diagnostic_class = STTC); Wagner P, et al. Sci Data 2020;7:154.",
+    "verify": "Statement list copied from the local scp_statements.csv; check the last sentence."
+  },
+  {
+    "id": "draft_ptbxl_cd_def",
+    "status": "DRAFT, not indexed: needs review",
+    "condition": "CD",
+    "morphology": "label-definition",
+    "leads": [],
+    "text": "In the PTB-XL dataset the diagnostic superclass CD (conduction disturbance) groups: complete and incomplete left and right bundle branch block (CLBBB, ILBBB, CRBBB, IRBBB); non-specific intraventricular conduction disturbance (IVCD); left anterior and left posterior fascicular block (LAFB, LPFB); Wolff-Parkinson-White syndrome (WPW); and first-, second- and third-degree AV block (1AVB, 2AVB, 3AVB).",
+    "source": "PTB-XL v1.0.3, scp_statements.csv (diagnostic_class = CD); Wagner P, et al. Sci Data 2020;7:154.",
+    "verify": "Statement list copied from the local scp_statements.csv."
+  },
+  {
+    "id": "draft_ptbxl_hyp_def",
+    "status": "DRAFT, not indexed: needs review",
+    "condition": "HYP",
+    "morphology": "label-definition",
+    "leads": [],
+    "text": "In the PTB-XL dataset the diagnostic superclass HYP (hypertrophy) groups left and right ventricular hypertrophy (LVH, RVH), septal hypertrophy (SEHYP), and left and right atrial overload or enlargement (LAO/LAE, RAO/RAE). Atrial statements are part of the class, so a HYP label does not always mean ventricular hypertrophy.",
+    "source": "PTB-XL v1.0.3, scp_statements.csv (diagnostic_class = HYP); Wagner P, et al. Sci Data 2020;7:154.",
+    "verify": "Statement list copied from the local scp_statements.csv."
+  },
+  {
+    "id": "draft_ptbxl_norm_def",
+    "status": "DRAFT, not indexed: needs review",
+    "condition": "NORM",
+    "morphology": "label-definition",
+    "leads": [],
+    "text": "In the PTB-XL dataset the diagnostic superclass NORM consists of the single SCP-ECG statement NORM (normal ECG). PTB-XL labels are multi-label: a record can carry NORM together with non-diagnostic form or rhythm statements, and the classifier predicts each superclass independently.",
+    "source": "PTB-XL v1.0.3, scp_statements.csv (diagnostic_class = NORM); Wagner P, et al. Sci Data 2020;7:154.",
+    "verify": "Check the multi-label sentence against the PTB-XL paper (statement types: diagnostic, form, rhythm)."
+  },
+  {
+    "id": "draft_udmi_q_waves",
+    "status": "DRAFT, not indexed: needs review",
+    "condition": "MI",
+    "morphology": "pathological-Q-wave",
+    "leads": ["V1", "V2", "V3", "I", "II", "aVL", "aVF", "V4", "V5", "V6"],
+    "text": "ECG changes associated with prior myocardial infarction, in the absence of left ventricular hypertrophy and left bundle branch block, include: any Q wave in leads V2-V3 longer than 0.02 s, or a QS complex in V2-V3; a Q wave of at least 0.03 s and at least 0.1 mV deep, or a QS complex, in leads I, II, aVL, aVF or V4-V6 in any two leads of a contiguous lead grouping (I, aVL; V1-V6; II, III, aVF); and an R wave longer than 0.04 s in V1-V2 with R/S above 1 and a concordant positive T wave, without a conduction defect (suggesting posterior infarction).",
+    "source": "Thygesen K, Alpert JS, Jaffe AS, et al. Fourth Universal Definition of Myocardial Infarction (2018). Circulation 2018;138:e618-e651 (also Eur Heart J 2019;40:237-269), table of ECG changes associated with prior MI.",
+    "verify": "Written from memory of the guideline table: check each number against the original. Replaces the 40 ms / 25% rule in mi_005 and norm_012."
+  },
+  {
+    "id": "draft_udmi_st_t",
+    "status": "DRAFT, not indexed: needs review",
+    "condition": "MI",
+    "morphology": "ST-elevation-thresholds",
+    "leads": ["V2", "V3"],
+    "text": "ECG manifestations of acute myocardial ischaemia, in the absence of left ventricular hypertrophy and left bundle branch block: new ST elevation at the J point in two contiguous leads of at least 1 mm (0.1 mV) in all leads other than V2-V3; in V2-V3 at least 2 mm in men aged 40 or older, at least 2.5 mm in men younger than 40, and at least 1.5 mm in women regardless of age. ST depression and T-wave changes: new horizontal or downsloping ST depression of at least 0.5 mm in two contiguous leads, and/or T inversion deeper than 1 mm in two contiguous leads with a prominent R wave or R/S ratio above 1.",
+    "source": "Thygesen K, et al. Fourth Universal Definition of Myocardial Infarction (2018). Circulation 2018;138:e618-e651, table of ECG manifestations of acute myocardial ischaemia.",
+    "verify": "Written from memory of the guideline table: check each threshold. These are the thresholds used in src_ecg_1d/segments/features.py (measured there at J+60 ms, not at the J point)."
+  },
+  {
+    "id": "draft_aha_bbb",
+    "status": "DRAFT, not indexed: needs review",
+    "condition": "CD",
+    "morphology": "bundle-branch-block-criteria",
+    "leads": ["V1", "V2", "I", "aVL", "V5", "V6"],
+    "text": "In adults, complete right bundle branch block requires a QRS duration of at least 120 ms, an rsr', rsR' or rSR' pattern in V1 or V2, and an S wave in leads I and V6 that is longer than the R wave or longer than 40 ms. Complete left bundle branch block requires a QRS duration of at least 120 ms, broad notched or slurred R waves in I, aVL, V5 and V6, and absent q waves in I, V5 and V6. Incomplete right or left bundle branch block has the same morphology with a QRS duration of 110 to 119 ms. A non-specific intraventricular conduction delay is a QRS duration above 110 ms without the criteria for right or left bundle branch block.",
+    "source": "Surawicz B, Childers R, Deal BJ, Gettes LS. AHA/ACCF/HRS Recommendations for the Standardization and Interpretation of the Electrocardiogram, Part III: Intraventricular Conduction Disturbances. Circulation 2009;119:e235-e240.",
+    "verify": "Written from memory: check each criterion (the guideline lists further morphology items, e.g. R-peak time in V5-V6 for LBBB). Fills the incomplete-BBB gap (IRBBB/ILBBB are CD labels in PTB-XL)."
+  }
+]
