@@ -105,3 +105,24 @@ def test_evaluate_with_calibration_and_bootstrap(tmp_path):
     b = r["bootstrap"]["auroc"]["macro"]
     assert b["lo"] <= b["hi"]
     assert {"ece_uniform", "ece_adaptive", "brier", "nll"} <= set(r["calibration_calibrated"])
+
+
+def test_fold10_refuses_pair_not_in_freeze(tmp_path, monkeypatch):
+    import json as _json
+    import pytest
+    import scripts.evaluate_classifier as ev
+    from src_ecg_1d.training.calibration import Calibration
+    from src_ecg_1d.utils.checkpoints import file_sha256
+    ckpt = _clean_ckpt(tmp_path)
+    cal = str(tmp_path / "calibration.json")
+    Calibration("temperature", {"T": 2.0}, np.full(NUM_CLASSES, 0.3),
+                meta={"checkpoint_sha256": file_sha256(ckpt), "fit_fold": 9}).save(cal)
+    # no freeze file at all
+    monkeypatch.setattr(ev, "FROZEN_JSON", str(tmp_path / "frozen" / "frozen.json"))
+    with pytest.raises(SystemExit, match="freeze"):
+        ev.check_frozen(ckpt, cal)
+    # a freeze file that is not committed (tmp_path is outside the repo)
+    (tmp_path / "frozen").mkdir()
+    (tmp_path / "frozen" / "frozen.json").write_text(_json.dumps({"runs": []}))
+    with pytest.raises(SystemExit, match="committed"):
+        ev.check_frozen(ckpt, cal)

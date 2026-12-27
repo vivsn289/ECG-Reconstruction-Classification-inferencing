@@ -75,6 +75,27 @@ from src_ecg_1d.utils.run_logging import config_snapshot, require_clean_tree
 
 OUT_DIR = os.path.join("results_term", "eval")
 TEST_FOLD = 10
+FROZEN_JSON = os.path.join("results_term", "frozen", "frozen.json")
+
+
+def check_frozen(checkpoint, calibration_path):
+    """Fold 10 only: the checkpoint/calibration pair must be listed in the
+    COMMITTED results_term/frozen/frozen.json (scripts.freeze_for_test)."""
+    import subprocess
+    if not os.path.exists(FROZEN_JSON):
+        raise SystemExit(f"[ERROR] fold 10 needs a freeze first: {FROZEN_JSON} not found "
+                         "(python -m scripts.freeze_for_test ...).")
+    tracked = subprocess.run(["git", "ls-files", "--error-unmatch", FROZEN_JSON], capture_output=True).returncode == 0
+    unchanged = subprocess.run(["git", "diff", "--quiet", "HEAD", "--", os.path.dirname(FROZEN_JSON)]).returncode == 0
+    if not (tracked and unchanged):
+        raise SystemExit(f"[ERROR] {FROZEN_JSON} must be committed and unmodified before fold 10.")
+    with open(FROZEN_JSON) as f:
+        frozen = json.load(f)
+    ck, cal = file_sha256(checkpoint), file_sha256(calibration_path)
+    for e in frozen["runs"]:
+        if e["checkpoint_sha256"] == ck and e["calibration_sha256"] == cal:
+            return e
+    raise SystemExit(f"[ERROR] {checkpoint} + {calibration_path} are not the frozen pair in {FROZEN_JSON}.")
 
 
 def parse_args(argv=None):
@@ -202,6 +223,7 @@ def main(argv=None):
         if args.max_records:
             raise SystemExit("[ERROR] --max-records is not allowed on fold 10.")
     git_at_start = require_clean_tree(args.allow_dirty, f"evaluation on fold {args.fold}")
+    frozen_entry = check_frozen(args.checkpoint, args.calibration) if args.fold == TEST_FOLD else None
     calibration = None
     if args.calibration:
         calibration = Calibration.load(args.calibration, checkpoint_path=args.checkpoint)   # sha256 must match
@@ -310,6 +332,8 @@ def main(argv=None):
             "config_1d": config_snapshot(),
         },
         "outputs": {"npz": stem + ".npz"},
+        "frozen_entry": None if frozen_entry is None else {
+            k: frozen_entry[k] for k in ("run", "checkpoint_sha256", "calibration_sha256")},
     }
     with open(stem + "_metrics.json", "w") as f:
         json.dump(report, f, indent=2, default=str)
