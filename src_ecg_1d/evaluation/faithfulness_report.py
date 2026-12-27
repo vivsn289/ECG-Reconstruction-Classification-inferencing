@@ -16,6 +16,7 @@ from configs.config_1d import CLASS_NAMES, LEAD_NAMES
 from src_ecg_1d.evaluation import faithfulness as F
 
 N_BOOT = 2000
+MIN_GROUP_N = 10            # subgroups smaller than this are listed but not interpreted
 BOOT_SEED = 0
 TABLE_METHODS = ["dig", "dig_pos", "ig_pred", "gxi", "amp", "random", "dig_conf"]
 NAMES = {"dig": "ΔIG", "dig_pos": "ΔIG (positive-part ranking)", "ig_pred": "IG (pred)", "gxi": "Grad×Input",
@@ -436,7 +437,8 @@ def analyze(run_dir):
           "random is ρ between two independent random cell scorings.", ""]
     for kind in ("abs", "signed"):
         L += [f"**{'|attribution| per cell' if kind == 'abs' else 'signed attribution per cell'}**", "",
-              "| stage | " + " | ".join(NAMES[m] for m in ("dig", "ig_pred", "gxi", "amp", "random")) + " |",
+              "| stage | " + " | ".join({"random": "Random reference", "amp": "Amplitude (model-free)"}.get(m, NAMES[m])
+                                       for m in ("dig", "ig_pred", "gxi", "amp", "random")) + " |",
               "|---|" + "---|" * 5]
         for k, st in enumerate(stages):
             L.append(f"| {st} | " + " | ".join(
@@ -536,7 +538,9 @@ def analyze(run_dir):
                 cells[f"{mode}_{m}"] = F.stratified_bootstrap(sign * (res["dig"][sel] - res[m][sel]), strata[sel],
                                                               n_boot=N_BOOT, seed=BOOT_SEED)
         S["groups"][gname] = {"n": int(sel.sum()), **cells}
-        L.append(f"| {gname} | {int(sel.sum())} | " + " | ".join(
+        small = " (n < 10: not interpreted)" if sel.sum() < MIN_GROUP_N else ""
+        S["groups"][gname]["interpreted"] = not small
+        L.append(f"| {gname}{small} | {int(sel.sum())} | " + " | ".join(
             fmt_ci(cells[f"{mo}_{m}"]) for m in ("amp", "random", "ig_pred") for mo in ("deletion", "insertion")) + " |")
     L.append("")
 
