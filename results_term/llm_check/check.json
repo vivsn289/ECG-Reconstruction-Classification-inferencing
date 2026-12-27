@@ -1,0 +1,44 @@
+{
+  "provider": "gemini",
+  "model": "gemini-3.6-flash",
+  "model_version": "3.6-flash-07-2026",
+  "settings": {
+    "model": "gemini-3.6-flash",
+    "model_version": "3.6-flash-07-2026",
+    "temperature": 0.0,
+    "max_output_tokens": 16384,
+    "thinking_level": "medium",
+    "seed": 0
+  },
+  "response": {
+    "text": "ok",
+    "provider": "gemini",
+    "model": "gemini-3.6-flash",
+    "model_version": "3.6-flash-07-2026",
+    "stop_reason": "STOP",
+    "usage": {
+      "input_tokens": 15,
+      "output_tokens": 1,
+      "thinking_tokens": 102,
+      "total_tokens": 118
+    },
+    "cost_usd": 0.0,
+    "request_id": "YQkxa4vnJ66mg8UP3_P0gAs",
+    "cached": false,
+    "seconds": 11.409331223010668,
+    "request_hash": "33de46cb7405ea5772dff2751513ce583a36291b771437b1e6acea1686075c97",
+    "settings": {
+      "model": "gemini-3.6-flash",
+      "model_version": "3.6-flash-07-2026",
+      "temperature": 0.0,
+      "max_output_tokens": 16384,
+      "thinking_level": "medium",
+      "seed": 0
+    }
+  },
+  "sdk": {
+    "google-genai": "3.12.0",
+    "anthropic": "2.25.0"
+  },
+  "n_models_listed": 32
+}

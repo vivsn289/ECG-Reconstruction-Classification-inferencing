@@ -122,3 +122,14 @@ is `docs/TERM_PROJECT_PLAN.md`; read it before starting a task.
   load the dataset into RAM (~2.5 GB peak), ~10 s per epoch, 118 MB GPU.
   Re-measure with `python -m scripts.benchmark_training`.
 - Config: `configs/config_1d.py` is the single source of hyperparameters.
+- RAG LLM (2026-12-27): `configs/config_1d.LLM_PROVIDER = "gemini"`, model
+  `gemini-3.6-flash` version `3.6-flash-07-2026`, temperature 0, seed 0,
+  thinking `medium`, max_output_tokens 16384; key from `GEMINI_API_KEY` only.
+  Free tier: Google may use inputs (fine for PTB-XL only; `docs/LLM_PROVIDER.md`).
+  Responses are cached in `data/cache/llm/` by request hash; a daily-quota
+  stop exits with code 3 and a rerun resumes. `results_term/rag_dev/` used
+  the 50-record case index `data/indices/case_limit50`; the full folds 1–8
+  case index is not built yet (`python -m src_ecg_1d.retrieval.build_case_index
+  --seed 0`, ~40 min). The old `data/indices/case` (July, legacy evidence
+  format) was moved to `data/indices/case_STALE_2026-07-16_legacy`.
+  The verifier was debugged on the 5 rag_dev outputs: judge it on new records.

@@ -1,0 +1,26 @@
+{
+  "text": "Summary\nThe model called ST/T Change (STTC) positive with a calibrated probability of 0.96, whereas Conduction Disturbance (CD) was not called at 0.14 [P1]. Relative to a flat baseline, the total net ΔIG share is -0.031 with only 3 cells supporting STTC over CD, meaning the attributed regions mainly argue for CD, not for STTC [E0].\n\nAttribution evidence: what pushed the model towards STTC over CD, and what pushed it towards CD\n- Lead V2, QRS complex pushed the model towards STTC over CD [E1].\n- Lead I, QRS complex pushed the model towards STTC over CD [E2].\n- Lead aVL, QRS complex pushed the model towards STTC over CD [E3].\n- Lead aVR, QRS complex pushed the model towards CD over STTC [E4].\n- Lead V1, QRS complex pushed the model towards CD over STTC [E5].\n- Lead V4, QRS complex pushed the model towards CD over STTC [E6].\n- Lead V3, QRS complex pushed the model towards CD over STTC [E7].\n- Lead V5, QRS complex pushed the model towards CD over STTC [E8].\n\nMeasured findings\n- The measured QRS duration is normal at 95 ms [M1].\n- Voltage criteria for hypertrophy are not met [M1].\n- ST segment levels at J+60 ms are within normal thresholds across all leads [M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13].\n- T-wave polarity is flat in all leads [M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13].\n\nReference context (textbook / similar cases)\n- Textbook references describe standard criteria for conduction disturbances, QRS duration limits, and bundle branch block patterns [T1, T2, T3, T4, T5].\n- Similar training cases illustrate comparative attribution patterns for model predictions involving STTC and CD [C1, C2, C3, C4, C5].\n\nLimitations and confidence\n- The contrast class CD carries a low calibrated probability of 0.14 [P1].\n- Attribution evidence supporting the prediction is weak, as only 3 cells pushed towards STTC and the record's total net ΔIG share is negative (-0.031) [E0].",
+  "provider": "gemini",
+  "model": "gemini-3.6-flash",
+  "model_version": "3.6-flash-07-2026",
+  "stop_reason": "STOP",
+  "usage": {
+    "input_tokens": 3844,
+    "output_tokens": 573,
+    "thinking_tokens": 2632,
+    "total_tokens": 7049
+  },
+  "cost_usd": 0.0,
+  "request_id": "_gkxa5aUBKTm694Pwu-8oQk",
+  "cached": true,
+  "seconds": 26.360859973996412,
+  "request_hash": "79f059d72f572e215dfec23ce7c928aeb928a06c5f135c1d0c47c278f3d2fdd6",
+  "settings": {
+    "model": "gemini-3.6-flash",
+    "model_version": "3.6-flash-07-2026",
+    "temperature": 0.0,
+    "max_output_tokens": 16384,
+    "thinking_level": "medium",
+    "seed": 0
+  }
+}

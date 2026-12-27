@@ -1,0 +1,26 @@
+{
+  "text": "Summary\nThe model predicted Conduction Disturbance (CD) with a calibrated probability of 0.98 over the contrast class Hypertrophy (HYP) at 0.58 [P1]. \nThe overall net attribution evidence pushing the model towards CD over HYP was weak, with a net ΔIG share of +0.045 [E0].\n\nAttribution evidence\nLead V6, ST segment pushed the model towards CD over HYP [E1].\nLead V6, undelineated samples pushed the model towards CD over HYP [E2].\nLead V4, ST segment pushed the model towards CD over HYP [E3].\nLead I, QRS complex pushed the model towards HYP over CD [E4].\nLead V1, ST segment pushed the model towards HYP over CD [E5].\n\nMeasured findings\nRecord-level QRS duration was 70 ms, which is within the normal range [M1].\nNeither Sokolow-Lyon nor Cornell voltage criteria for hypertrophy were met [M1].\nST-segment levels were within normal thresholds in all leads [M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13].\nT waves were inverted in lead III [M4], lead aVR [M5], and lead V1 [M8]; flat in lead aVF [M7]; and upright in lead I [M2], lead II [M3], lead aVL [M6], lead V2 [M9], lead V3 [M10], lead V4 [M11], lead V5 [M12], and lead V6 [M13].\n\nReference context\nTextbook reference material describes nonspecific intraventricular conduction delay as QRS widening beyond 110 ms [T1] and normal QRS duration as under 120 ms [T2].\nIn retrieved training record 45, which carried true labels for both CD and HYP, the model similarly predicted CD over HYP [C1].\n\nLimitations and confidence\nThe attribution evidence favoring CD over HYP is weak, consisting of only three supporting cells and a low total net ΔIG share of +0.045 [E0].\nThe contrast class HYP maintains a high calibrated probability of 0.58, indicating substantial competing model output for hypertrophy [P1].\nAlthough CD is predicted with a probability of 0.98 [P1], the measured QRS duration is normal at 70 ms [M1].",
+  "provider": "gemini",
+  "model": "gemini-3.6-flash",
+  "model_version": "3.6-flash-07-2026",
+  "stop_reason": "STOP",
+  "usage": {
+    "input_tokens": 3684,
+    "output_tokens": 555,
+    "thinking_tokens": 2625,
+    "total_tokens": 6864
+  },
+  "cost_usd": 0.0,
+  "request_id": "jAoxa6akPKTm694Pwu-8oQk",
+  "cached": true,
+  "seconds": 25.244805055001052,
+  "request_hash": "fe33f52bdfa2a006fbdc0c5cc48bb234b8ee0354cf3ba6e2dc6db210668e03dc",
+  "settings": {
+    "model": "gemini-3.6-flash",
+    "model_version": "3.6-flash-07-2026",
+    "temperature": 0.0,
+    "max_output_tokens": 16384,
+    "thinking_level": "medium",
+    "seed": 0
+  }
+}
