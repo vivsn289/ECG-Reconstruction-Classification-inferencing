@@ -6,7 +6,9 @@
 # quality "ok", shuffled with numpy default_rng(seed); for each predicted
 # class (calibrated top-1) the first record in that order, except that the
 # STTC record must have a NEGATIVE total net ΔIG (the flat-baseline case).
-# --ecg-ids overrides the selection (fold-9 ids only).
+# --ecg-ids overrides the selection (fold-9 ids only). --sets FILE --which
+# original A B runs named record sets from scripts/select_rag_sets.py
+# (results_term/rag_dev_v3/sets.json); each record keeps its set label.
 #
 # Per record, results_term/<name>/<ecg_id>_<pred>/:
 #   prompt.md            system + user prompt exactly as sent
@@ -127,6 +129,7 @@ def case_index_provenance(retriever) -> dict:
         "build_created": build_cfg["created"] if build_cfg else None,
         "build_run_config": build_cfg_path if build_cfg else None,
         "build_meta": meta,
+        "text_version": retriever.case_text_version,
         "faiss_sha256": file_sha256(os.path.join(case_dir, "case_index.faiss")),
         "embedder_at_query_time": retriever.embedder.provenance(),
     }
@@ -134,17 +137,22 @@ def case_index_provenance(retriever) -> dict:
 
 def report_md(rep, ev) -> str:
     m = rep.aggregate_metrics
+    sf = m.get("summary_framing") or {}
     L = [f"# Verification report (ecg_id {ev.ecg_id}: {ev.pred_class} over {ev.contrast_class})", "",
-         f"Claims: {m['total_claims']} (pass {m['passed']}, warn {m['warned']}, fail {m['failed']}); "
-         f"untagged clinical sentences: {m['untagged_sentence_count']}", "",
+         f"Substantive claims: {m['total_claims']} (pass {m['passed']}, warn {m['warned']}, fail {m['failed']}); "
+         f"meta claims (about the references or the report; not counted): {m.get('n_meta', 0)}; "
+         f"untagged clinical sentences: {m['untagged_sentence_count']}",
+         f"Summary framing (record-level): {'ok' if sf.get('ok') else 'PROBLEMS: ' + '; '.join(sf.get('problems', []))}"
+         f" (called positive: {', '.join(sf.get('positive', [])) or 'none'})", "",
          "Failures per check: " + ", ".join(f"{k} {v}" for k, v in m["check_failure_counts"].items()),
          "Warnings per check: " + ", ".join(f"{k} {v}" for k, v in m["check_warning_counts"].items()), "",
-         "| # | status | claim | tags | check results |", "|---|---|---|---|---|"]
+         "| # | kind | status | claim | tags | check results |", "|---|---|---|---|---|---|"]
     for i, cv in enumerate(rep.claim_verifications, 1):
         res = "<br>".join(f"{r.check_name}: **{r.status.value}**" + (f" ({r.message})" if r.status != CheckStatus.PASS
                                                                      else "") for r in cv.check_results)
         txt = cv.claim.claim_text.replace("|", "\\|")
-        L.append(f"| {i} | {cv.overall_status.value} | {txt} | {', '.join(cv.claim.tag_ids)} | {res} |")
+        status = "(not counted)" if cv.claim.kind == "meta" else cv.overall_status.value
+        L.append(f"| {i} | {cv.claim.kind} | {status} | {txt} | {', '.join(cv.claim.tag_ids)} | {res} |")
     return "\n".join(L) + "\n"
 
 
@@ -153,6 +161,8 @@ def main(argv=None):
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--fold", type=int, default=9)
     ap.add_argument("--ecg-ids", type=int, nargs="*", default=None)
+    ap.add_argument("--sets", default=None, help="sets.json from scripts.select_rag_sets")
+    ap.add_argument("--which", nargs="*", default=["original", "A", "B"], help="sets to run (original, A, B)")
     ap.add_argument("--name", default="rag_dev", help="results_term/<name>/")
     ap.add_argument("--no-features", action="store_true", help="omit Block 3 (measured features)")
     ap.add_argument("--dry-run", action="store_true", help="build and save prompts; no LLM call")
@@ -182,6 +192,15 @@ def main(argv=None):
             cache[r["ecg_id"]] = analyse_record(model, cal, loader, r, device)
         return cache[r["ecg_id"]]
 
+    set_of = {}
+    if args.sets:
+        sj = json.load(open(args.sets))
+        args.ecg_ids = []
+        for w in args.which:
+            ids = sj["original_5"] if w == "original" else sj[w]
+            for i in ids:
+                set_of[int(i)] = w
+            args.ecg_ids += [int(i) for i in ids]
     if args.ecg_ids:
         by_id = {int(r["ecg_id"]): r for r in recs}
         missing = [i for i in args.ecg_ids if i not in by_id]
@@ -237,10 +256,16 @@ def main(argv=None):
         rr = res["retrieval"]
         dump({"ecg_id": a.ecg_id, "true_labels": a.true_labels, "evidence": ev.to_dict(),
               "features": a.features.to_dict() if a.features else None, "query": a.query,
+              "case_query": rr.case_query_text,
               "textbook": [{"id": t.passage.passage_id, "sim": t.similarity_score} for t in rr.textbook_results],
-              "cases": [{"id": c.entry.record_id, "sim": c.similarity_score, "true": c.entry.true_labels}
+              "cases": [{"id": c.entry.record_id, "sim": c.similarity_score, "true": c.entry.true_labels,
+                         "pred": c.entry.pred_class, "contrast": c.entry.contrast_class}
                         for c in rr.case_results]}, os.path.join(d, "evidence.json"))
-        row = {"ecg_id": a.ecg_id, "true": ",".join(a.true_labels), "pred": ev.pred_class,
+        sims = [c.similarity_score for c in rr.case_results]
+        row = {"set": set_of.get(a.ecg_id, "-"), "ecg_id": a.ecg_id, "true": ",".join(a.true_labels),
+               "pred": ev.pred_class, "positive": ",".join(ev.positive_labels),
+               "case_sim": f"{min(sims):.2f}-{max(sims):.2f}" if sims else "-",
+               "case_pred_match": sum(c.entry.pred_class == ev.pred_class for c in rr.case_results),
                "contrast": f"{ev.contrast_class} ({ev.contrast_source})", "net": ev.total_net_share,
                "n_sup": ev.n_supporting, "flags": ",".join(ev.flags), "dir": d}
         if not args.dry_run:
@@ -257,7 +282,8 @@ def main(argv=None):
             open(os.path.join(d, "verification.md"), "w").write(report_md(rep, ev))
             dump(dataclasses.asdict(g.llm), os.path.join(d, "llm.json"))
             m = rep.aggregate_metrics
-            row.update(claims=m["total_claims"], passed=m["passed"], warned=m["warned"], failed=m["failed"],
+            row.update(n_meta=m["n_meta"], framing_ok=(m["summary_framing"] or {}).get("ok"),
+                       claims=m["total_claims"], passed=m["passed"], warned=m["warned"], failed=m["failed"],
                        fail_by_check=m["check_failure_counts"], cost=g.llm.cost_usd, cached=g.llm.cached,
                        in_tok=g.llm.usage.get("input_tokens"), out_tok=g.llm.usage.get("output_tokens"),
                        think_tok=g.llm.usage.get("thinking_tokens"), seconds=g.llm.seconds)
@@ -268,20 +294,36 @@ def main(argv=None):
 
     L = [f"# RAG dev run (fold 9, seed {args.seed}, {LLM_PROVIDER} {LLM_MODEL} version {LLM_MODEL_VERSION}"
          f"{', no features' if args.no_features else ''}{', DRY RUN' if args.dry_run else ''})", "",
-         "| ecg_id | true | pred | contrast | total net | n supporting | flags | claims | pass/warn/fail | "
-         "fails by check (1/2/3/4) | in/out (thinking) tokens | cost USD |",
-         "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+         "| set | ecg_id | true | pred | called positive | contrast | total net | n supporting | flags | "
+         "case sim (top 5) | cases with same pred | substantive claims | meta claims | pass/warn/fail | "
+         "fails by check (1/2/3/4) | summary framing | in/out (thinking) tokens | cached |",
+         "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for w in rows:
         fb = w.get("fail_by_check")
-        cells = [w["ecg_id"], w["true"], w["pred"], w["contrast"], f"{w['net']:+.3f}", w["n_sup"], w["flags"] or "-",
-                 w.get("claims", "-"), f"{w.get('passed', '-')}/{w.get('warned', '-')}/{w.get('failed', '-')}",
+        cells = [w["set"], w["ecg_id"], w["true"], w["pred"], w["positive"] or "-", w["contrast"], f"{w['net']:+.3f}",
+                 w["n_sup"], w["flags"] or "-", w["case_sim"], f"{w['case_pred_match']}/5",
+                 w.get("claims", "-"), w.get("n_meta", "-"),
+                 f"{w.get('passed', '-')}/{w.get('warned', '-')}/{w.get('failed', '-')}",
                  "/".join(str(v) for v in fb.values()) if fb else "-",
+                 {True: "ok", False: "**problems**"}.get(w.get("framing_ok"), "-"),
                  f"{w.get('in_tok', '-')}/{w.get('out_tok', '-')} ({w.get('think_tok', '-')})",
-                 (f"{w['cost']:.4f}" + (" (cached)" if w.get("cached") else "")) if "cost" in w else "-"]
+                 ("yes" if w.get("cached") else "no") if "cost" in w else "-"]
         L.append("| " + " | ".join(str(c) for c in cells) + " |")
     if rows and "cost" in rows[0]:
-        costs = [w["cost"] for w in rows]
-        L += ["", f"Mean cost per record: ${np.mean(costs):.4f} (cached calls report their original cost)."]
+        import datetime
+        from zoneinfo import ZoneInfo
+        from src_ecg_1d.generation.llm_client import calls_on
+        today = datetime.datetime.now(datetime.timezone.utc).astimezone(ZoneInfo("America/Los_Angeles")).date()
+        n_new = sum(1 for w in rows if not w.get("cached"))
+        L += ["", f"LLM calls in this run: {n_new} new, {len(rows) - n_new} from the response cache. Calls logged for "
+                  f"Pacific date {today}: {calls_on(today.isoformat())} (data/cache/llm/calls.jsonl; the API does not "
+                  f"report the remaining quota)."]
+        for st in dict.fromkeys(w["set"] for w in rows):
+            g = [w for w in rows if w["set"] == st]
+            L.append(f"Set {st}: {len(g)} records, substantive claims {sum(w['claims'] for w in g)} "
+                     f"(pass {sum(w['passed'] for w in g)} / warn {sum(w['warned'] for w in g)} / fail "
+                     f"{sum(w['failed'] for w in g)}), meta claims {sum(w['n_meta'] for w in g)}, summary framing ok "
+                     f"{sum(bool(w['framing_ok']) for w in g)}/{len(g)}.")
     e = case_prov["embedder_at_query_time"]
     L += ["", f"Case index: `{retriever.case_dir}` ({case_prov['n_cases']} training cases, folds "
               f"{case_prov['folds']}), built from commit `{case_prov['built_from_commit']}` "

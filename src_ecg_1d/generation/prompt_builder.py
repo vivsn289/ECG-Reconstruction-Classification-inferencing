@@ -245,7 +245,7 @@ class PromptBuilder:
             tag = f"M{i}"
             parts = []
             if lf.st_j60_mv is not None:
-                st = f"ST(J+60) {_mv(lf.st_j60_mv)} ({lf.st_status}" + \
+                st = f"ST(J+60) {lf.st_j60_mv:+.3f} mV ({lf.st_status}" + \
                     (f"; elevation threshold {lf.st_elevation_threshold_mv:.2f} mV" if lf.lead in ("V2", "V3") else "") + ")"
                 parts.append(st + (" UNCERTAIN" if lf.st_uncertain else ""))
             amps = []

@@ -97,7 +97,33 @@ class _CachedClient:
         r = self._call(req)
         r.request_hash = h
         self._store(r)
+        self._ledger(r)
         return r
+
+    def _ledger(self, r: LLMResponse) -> None:
+        """Append-only record of every NON-cached call (data/cache/llm/calls.jsonl), with the
+        Pacific date: Google's daily quotas reset at midnight Pacific time."""
+        if not self.cache_dir:
+            return
+        import datetime
+        from zoneinfo import ZoneInfo
+        now = datetime.datetime.now(datetime.timezone.utc)
+        rec = {"utc": now.isoformat(timespec="seconds"),
+               "pacific_date": now.astimezone(ZoneInfo("America/Los_Angeles")).date().isoformat(),
+               "provider": r.provider, "model": r.model, "request_hash": r.request_hash}
+        with open(os.path.join(self.cache_dir, LEDGER), "a") as f:
+            f.write(json.dumps(rec) + "\n")
+
+
+LEDGER = "calls.jsonl"
+
+
+def calls_on(pacific_date: str, cache_dir: str = C.LLM_CACHE_DIR) -> int:
+    """Non-cached calls logged for one Pacific date (YYYY-MM-DD)."""
+    path = os.path.join(cache_dir, LEDGER)
+    if not os.path.exists(path):
+        return 0
+    return sum(1 for line in open(path) if json.loads(line)["pacific_date"] == pacific_date)
 
 
 # ----------------------------------------------------------------------

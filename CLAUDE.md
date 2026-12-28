@@ -128,12 +128,30 @@ is `docs/TERM_PROJECT_PLAN.md`; read it before starting a task.
   Free tier: Google may use inputs (fine for PTB-XL only; `docs/LLM_PROVIDER.md`).
   Responses are cached in `data/cache/llm/` by request hash; a daily-quota
   stop exits with code 3 and a rerun resumes.
-- Case index (2026-12-28): `data/indices/case` holds 17,084 cases from folds
+- Case indices (2026-12-28). `data/indices/case`: 17,084 cases from folds
   1–8, built at commit `d8542f9` in 2318 s (provenance:
-  `results_term/rag_indices/case/run_config.json`); `results_term/rag_dev_v2/`
-  used it. `results_term/rag_dev/` used the 50-record index
-  `data/indices/case_limit50`. The July index in the legacy evidence format is
-  kept at `data/indices/case_STALE_2026-07-16_legacy`. The embedding model
-  revision is pinned (`configs/config_1d.EMBEDDING_MODEL_REVISION`); rebuild
-  the indices if it changes.
-- The verifier was debugged on the 5 rag_dev outputs: judge it on new records.
+  `results_term/rag_indices/case/run_config.json`), text v1 = class-named
+  summaries; used by `results_term/rag_dev_v2/`. `data/indices/case_v2`
+  (default, `configs/config_1d.CASE_INDEX_NAME`): text v2 = evidence-only
+  (`src_ecg_1d/retrieval/case_text.py`: cells, net share, measured features;
+  no class names, labels or prediction), ~40 min to build:
+  `python -m src_ecg_1d.retrieval.build_case_index --seed 0`. The case query
+  uses the same function; the textbook query keeps `record_evidence_query`.
+  `results_term/rag_dev/` used the 50-record index `data/indices/case_limit50`;
+  the July legacy index is `data/indices/case_STALE_2026-07-16_legacy`. The
+  embedding model revision is pinned
+  (`configs/config_1d.EMBEDDING_MODEL_REVISION`); rebuild the indices if it
+  changes.
+- Measured features v2 (`src_ecg_1d/segments/features.py`, 2026-12-28): 500
+  Hz signal, S = deepest negative QRS deflection, cut-off waves not
+  measurable (None, never 0), QRS duration from the 12-lead spatial velocity
+  (the lead-II delineation itself is unchanged). Validated on 300 fold-9
+  records against PTB-XL+ 12SL and Uni-G:
+  `results_term/features/validation.md`. `features.UNRELIABLE` (QRS
+  duration, flat T, biphasic T) are always shown UNCERTAIN.
+- LLM calls: every non-cached call is appended to
+  `data/cache/llm/calls.jsonl` with its Pacific date (quota day);
+  `llm_client.calls_on(date)` counts them. The API does not report quota.
+- The verifier was debugged on the 5 rag_dev outputs. rag_dev_v3 develops it on
+  set A and measures it on set B (`results_term/rag_dev_v3/sets.json`, fixed
+  before any LLM run): never change the verifier because of a set-B output.
