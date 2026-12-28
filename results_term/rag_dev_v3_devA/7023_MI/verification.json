@@ -1,0 +1,1152 @@
+{
+  "claims": [
+    {
+      "claim": {
+        "claim_text": "Called positive at the validation-tuned thresholds: MI (0.86), STTC (0.57). [P1]",
+        "tag_ids": [
+          "P1"
+        ],
+        "is_unsupported": false,
+        "position": [
+          12,
+          92
+        ],
+        "kind": "substantive",
+        "meta_reason": ""
+      },
+      "overall": "pass",
+      "checks": [
+        {
+          "check_name": "tag_completeness",
+          "status": "pass",
+          "message": "Claim has 1 evidence tag(s)",
+          "details": {
+            "tag_count": 1
+          }
+        },
+        {
+          "check_name": "tag_validity",
+          "status": "pass",
+          "message": "All cited tags exist",
+          "details": {
+            "tags": [
+              "P1"
+            ]
+          }
+        },
+        {
+          "check_name": "semantic_consistency",
+          "status": "pass",
+          "message": "Claim is consistent with its cited items",
+          "details": {
+            "leads": [],
+            "segments": [],
+            "direction": null,
+            "findings": [],
+            "problems": [],
+            "warnings": []
+          }
+        },
+        {
+          "check_name": "attribution_crosscheck",
+          "status": "pass",
+          "message": "No single-direction attribution claim",
+          "details": {
+            "direction": null
+          }
+        }
+      ]
+    },
+    {
+      "claim": {
+        "claim_text": "The attribution evidence (ΔIG) explains why MI scored above STTC. [P1]",
+        "tag_ids": [
+          "P1"
+        ],
+        "is_unsupported": false,
+        "position": [
+          93,
+          163
+        ],
+        "kind": "substantive",
+        "meta_reason": ""
+      },
+      "overall": "pass",
+      "checks": [
+        {
+          "check_name": "tag_completeness",
+          "status": "pass",
+          "message": "Claim has 1 evidence tag(s)",
+          "details": {
+            "tag_count": 1
+          }
+        },
+        {
+          "check_name": "tag_validity",
+          "status": "pass",
+          "message": "All cited tags exist",
+          "details": {
+            "tags": [
+              "P1"
+            ]
+          }
+        },
+        {
+          "check_name": "semantic_consistency",
+          "status": "pass",
+          "message": "Claim is consistent with its cited items",
+          "details": {
+            "leads": [],
+            "segments": [],
+            "direction": null,
+            "findings": [],
+            "problems": [],
+            "warnings": []
+          }
+        },
+        {
+          "check_name": "attribution_crosscheck",
+          "status": "pass",
+          "message": "No single-direction attribution claim",
+          "details": {
+            "direction": null
+          }
+        }
+      ]
+    },
+    {
+      "claim": {
+        "claim_text": "Both MI and STTC are called positive; the evidence describes what made MI score higher than STTC, not why STTC was rejected. [P1]",
+        "tag_ids": [
+          "P1"
+        ],
+        "is_unsupported": false,
+        "position": [
+          164,
+          293
+        ],
+        "kind": "substantive",
+        "meta_reason": ""
+      },
+      "overall": "pass",
+      "checks": [
+        {
+          "check_name": "tag_completeness",
+          "status": "pass",
+          "message": "Claim has 1 evidence tag(s)",
+          "details": {
+            "tag_count": 1
+          }
+        },
+        {
+          "check_name": "tag_validity",
+          "status": "pass",
+          "message": "All cited tags exist",
+          "details": {
+            "tags": [
+              "P1"
+            ]
+          }
+        },
+        {
+          "check_name": "semantic_consistency",
+          "status": "pass",
+          "message": "Claim is consistent with its cited items",
+          "details": {
+            "leads": [],
+            "segments": [],
+            "direction": null,
+            "findings": [],
+            "problems": [],
+            "warnings": []
+          }
+        },
+        {
+          "check_name": "attribution_crosscheck",
+          "status": "pass",
+          "message": "No single-direction attribution claim",
+          "details": {
+            "direction": null
+          }
+        }
+      ]
+    },
+    {
+      "claim": {
+        "claim_text": "The model favored MI over STTC primarily due to attribution in the QRS complex of leads V1, V5, and I, alongside undelineated samples in lead V6. [E1, E2, E3, E4]",
+        "tag_ids": [
+          "E1",
+          "E2",
+          "E3",
+          "E4"
+        ],
+        "is_unsupported": false,
+        "position": [
+          294,
+          456
+        ],
+        "kind": "substantive",
+        "meta_reason": ""
+      },
+      "overall": "fail",
+      "checks": [
+        {
+          "check_name": "tag_completeness",
+          "status": "pass",
+          "message": "Claim has 4 evidence tag(s)",
+          "details": {
+            "tag_count": 4
+          }
+        },
+        {
+          "check_name": "tag_validity",
+          "status": "pass",
+          "message": "All cited tags exist",
+          "details": {
+            "tags": [
+              "E1",
+              "E2",
+              "E3",
+              "E4"
+            ]
+          }
+        },
+        {
+          "check_name": "semantic_consistency",
+          "status": "pass",
+          "message": "Claim is consistent with its cited items",
+          "details": {
+            "leads": [
+              "I",
+              "V1",
+              "V5",
+              "V6"
+            ],
+            "segments": [
+              "QRS"
+            ],
+            "direction": "supports",
+            "findings": [],
+            "problems": [],
+            "warnings": []
+          }
+        },
+        {
+          "check_name": "attribution_crosscheck",
+          "status": "fail",
+          "message": "V6 QRS: share +0.008 but not among the supporting cells shown",
+          "details": {
+            "direction": "supports",
+            "regions": {
+              "I QRS": {
+                "signed_share": 0.015537048220152448,
+                "listed": true
+              },
+              "V1 QRS": {
+                "signed_share": 0.02718229950570457,
+                "listed": true
+              },
+              "V5 QRS": {
+                "signed_share": 0.02063514052365044,
+                "listed": true
+              },
+              "V6 QRS": {
+                "signed_share": 0.007843875500510635,
+                "listed": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "claim": {
+        "claim_text": "Supporting cells pushed the model towards MI over STTC in Lead V6, undelineated samples [E1], Lead V1, QRS complex [E2], Lead V5, QRS complex [E3], and Lead I, QRS complex [E4].",
+        "tag_ids": [
+          "E1",
+          "E2",
+          "E3",
+          "E4"
+        ],
+        "is_unsupported": false,
+        "position": [
+          483,
+          660
+        ],
+        "kind": "substantive",
+        "meta_reason": ""
+      },
+      "overall": "warn",
+      "checks": [
+        {
+          "check_name": "tag_completeness",
+          "status": "pass",
+          "message": "Claim has 4 evidence tag(s)",
+          "details": {
+            "tag_count": 4
+          }
+        },
+        {
+          "check_name": "tag_validity",
+          "status": "pass",
+          "message": "All cited tags exist",
+          "details": {
+            "tags": [
+              "E1",
+              "E2",
+              "E3",
+              "E4"
+            ]
+          }
+        },
+        {
+          "check_name": "semantic_consistency",
+          "status": "warn",
+          "message": "attribution claim without the explicit 'towards X over Y' contrast",
+          "details": {
+            "leads": [
+              "I",
+              "V1",
+              "V5",
+              "V6"
+            ],
+            "segments": [
+              "QRS"
+            ],
+            "direction": null,
+            "findings": [],
+            "problems": [],
+            "warnings": [
+              "attribution claim without the explicit 'towards X over Y' contrast"
+            ]
+          }
+        },
+        {
+          "check_name": "attribution_crosscheck",
+          "status": "pass",
+          "message": "No single-direction attribution claim",
+          "details": {
+            "direction": null
+          }
+        }
+      ]
+    },
+    {
+      "claim": {
+        "claim_text": "An opposing cell pushed the model towards STTC over MI in Lead V6, P wave [E5].",
+        "tag_ids": [
+          "E5"
+        ],
+        "is_unsupported": false,
+        "position": [
+          661,
+          740
+        ],
+        "kind": "substantive",
+        "meta_reason": ""
+      },
+      "overall": "warn",
+      "checks": [
+        {
+          "check_name": "tag_completeness",
+          "status": "pass",
+          "message": "Claim has 1 evidence tag(s)",
+          "details": {
+            "tag_count": 1
+          }
+        },
+        {
+          "check_name": "tag_validity",
+          "status": "pass",
+          "message": "All cited tags exist",
+          "details": {
+            "tags": [
+              "E5"
+            ]
+          }
+        },
+        {
+          "check_name": "semantic_consistency",
+          "status": "warn",
+          "message": "attribution claim without the explicit 'towards X over Y' contrast",
+          "details": {
+            "leads": [
+              "V6"
+            ],
+            "segments": [
+              "P"
+            ],
+            "direction": null,
+            "findings": [],
+            "problems": [],
+            "warnings": [
+              "attribution claim without the explicit 'towards X over Y' contrast"
+            ]
+          }
+        },
+        {
+          "check_name": "attribution_crosscheck",
+          "status": "pass",
+          "message": "No single-direction attribution claim",
+          "details": {
+            "direction": null
+          }
+        }
+      ]
+    },
+    {
+      "claim": {
+        "claim_text": "The total net ΔIG share is positive at +0.061, representing weak overall attribution evidence favoring MI over STTC. [E0]",
+        "tag_ids": [
+          "E0"
+        ],
+        "is_unsupported": false,
+        "position": [
+          741,
+          862
+        ],
+        "kind": "substantive",
+        "meta_reason": ""
+      },
+      "overall": "pass",
+      "checks": [
+        {
+          "check_name": "tag_completeness",
+          "status": "pass",
+          "message": "Claim has 1 evidence tag(s)",
+          "details": {
+            "tag_count": 1
+          }
+        },
+        {
+          "check_name": "tag_validity",
+          "status": "pass",
+          "message": "All cited tags exist",
+          "details": {
+            "tags": [
+              "E0"
+            ]
+          }
+        },
+        {
+          "check_name": "semantic_consistency",
+          "status": "pass",
+          "message": "Claim is consistent with its cited items",
+          "details": {
+            "leads": [],
+            "segments": [],
+            "direction": "supports",
+            "findings": [],
+            "problems": [],
+            "warnings": []
+          }
+        },
+        {
+          "check_name": "attribution_crosscheck",
+          "status": "pass",
+          "message": "Claim names no lead or segment",
+          "details": {
+            "direction": "supports"
+          }
+        }
+      ]
+    },
+    {
+      "claim": {
+        "claim_text": "The record-level QRS duration is 74 ms, classified as normal but marked UNCERTAIN. [M1]",
+        "tag_ids": [
+          "M1"
+        ],
+        "is_unsupported": false,
+        "position": [
+          886,
+          973
+        ],
+        "kind": "substantive",
+        "meta_reason": ""
+      },
+      "overall": "pass",
+      "checks": [
+        {
+          "check_name": "tag_completeness",
+          "status": "pass",
+          "message": "Claim has 1 evidence tag(s)",
+          "details": {
+            "tag_count": 1
+          }
+        },
+        {
+          "check_name": "tag_validity",
+          "status": "pass",
+          "message": "All cited tags exist",
+          "details": {
+            "tags": [
+              "M1"
+            ]
+          }
+        },
+        {
+          "check_name": "semantic_consistency",
+          "status": "pass",
+          "message": "Claim is consistent with its cited items",
+          "details": {
+            "leads": [],
+            "segments": [
+              "QRS"
+            ],
+            "direction": null,
+            "findings": [],
+            "problems": [],
+            "warnings": []
+          }
+        },
+        {
+          "check_name": "attribution_crosscheck",
+          "status": "pass",
+          "message": "No single-direction attribution claim",
+          "details": {
+            "direction": null
+          }
+        }
+      ]
+    },
+    {
+      "claim": {
+        "claim_text": "Voltage criteria for hypertrophy (Sokolow-Lyon and Cornell) are not met. [M1]",
+        "tag_ids": [
+          "M1"
+        ],
+        "is_unsupported": false,
+        "position": [
+          974,
+          1051
+        ],
+        "kind": "substantive",
+        "meta_reason": ""
+      },
+      "overall": "fail",
+      "checks": [
+        {
+          "check_name": "tag_completeness",
+          "status": "pass",
+          "message": "Claim has 1 evidence tag(s)",
+          "details": {
+            "tag_count": 1
+          }
+        },
+        {
+          "check_name": "tag_validity",
+          "status": "pass",
+          "message": "All cited tags exist",
+          "details": {
+            "tags": [
+              "M1"
+            ]
+          }
+        },
+        {
+          "check_name": "semantic_consistency",
+          "status": "fail",
+          "message": "measured value does not show lvh_voltage",
+          "details": {
+            "leads": [],
+            "segments": [],
+            "direction": null,
+            "findings": [
+              [
+                "lvh_voltage",
+                false,
+                []
+              ]
+            ],
+            "problems": [
+              "measured value does not show lvh_voltage"
+            ],
+            "warnings": []
+          }
+        },
+        {
+          "check_name": "attribution_crosscheck",
+          "status": "pass",
+          "message": "No single-direction attribution claim",
+          "details": {
+            "direction": null
+          }
+        }
+      ]
+    },
+    {
+      "claim": {
+        "claim_text": "ST depression is measured in Lead V5 (-0.078 mV) [M12] and Lead V6 (-0.052 mV) [M13].",
+        "tag_ids": [
+          "M12",
+          "M13"
+        ],
+        "is_unsupported": false,
+        "position": [
+          1052,
+          1137
+        ],
+        "kind": "substantive",
+        "meta_reason": ""
+      },
+      "overall": "pass",
+      "checks": [
+        {
+          "check_name": "tag_completeness",
+          "status": "pass",
+          "message": "Claim has 2 evidence tag(s)",
+          "details": {
+            "tag_count": 2
+          }
+        },
+        {
+          "check_name": "tag_validity",
+          "status": "pass",
+          "message": "All cited tags exist",
+          "details": {
+            "tags": [
+              "M12",
+              "M13"
+            ]
+          }
+        },
+        {
+          "check_name": "semantic_consistency",
+          "status": "pass",
+          "message": "Claim is consistent with its cited items",
+          "details": {
+            "leads": [
+              "V5",
+              "V6"
+            ],
+            "segments": [
+              "ST"
+            ],
+            "direction": null,
+            "findings": [
+              [
+                "st_depression",
+                false,
+                [
+                  "V5",
+                  "V6"
+                ]
+              ]
+            ],
+            "problems": [],
+            "warnings": []
+          }
+        },
+        {
+          "check_name": "attribution_crosscheck",
+          "status": "pass",
+          "message": "No single-direction attribution claim",
+          "details": {
+            "direction": null
+          }
+        }
+      ]
+    },
+    {
+      "claim": {
+        "claim_text": "ST levels in leads I, II, III, aVR, aVL, aVF, V1, V2, V3, and V4 are within standard thresholds. [M2, M3, M4, M5, M6, M7, M8, M9, M10, M11]",
+        "tag_ids": [
+          "M2",
+          "M3",
+          "M4",
+          "M5",
+          "M6",
+          "M7",
+          "M8",
+          "M9",
+          "M10",
+          "M11"
+        ],
+        "is_unsupported": false,
+        "position": [
+          1138,
+          1277
+        ],
+        "kind": "substantive",
+        "meta_reason": ""
+      },
+      "overall": "pass",
+      "checks": [
+        {
+          "check_name": "tag_completeness",
+          "status": "pass",
+          "message": "Claim has 10 evidence tag(s)",
+          "details": {
+            "tag_count": 10
+          }
+        },
+        {
+          "check_name": "tag_validity",
+          "status": "pass",
+          "message": "All cited tags exist",
+          "details": {
+            "tags": [
+              "M2",
+              "M3",
+              "M4",
+              "M5",
+              "M6",
+              "M7",
+              "M8",
+              "M9",
+              "M10",
+              "M11"
+            ]
+          }
+        },
+        {
+          "check_name": "semantic_consistency",
+          "status": "pass",
+          "message": "Claim is consistent with its cited items",
+          "details": {
+            "leads": [
+              "I",
+              "II",
+              "III",
+              "V1",
+              "V2",
+              "V3",
+              "V4",
+              "aVF",
+              "aVL",
+              "aVR"
+            ],
+            "segments": [
+              "ST"
+            ],
+            "direction": null,
+            "findings": [],
+            "problems": [],
+            "warnings": []
+          }
+        },
+        {
+          "check_name": "attribution_crosscheck",
+          "status": "pass",
+          "message": "No single-direction attribution claim",
+          "details": {
+            "direction": null
+          }
+        }
+      ]
+    },
+    {
+      "claim": {
+        "claim_text": "T-wave polarity is flat (marked UNCERTAIN) in leads I, II, III, aVR, aVL, aVF, V1, V3, V4, and V5 [M2, M3, M4, M5, M6, M7, M8, M10, M11, M12], while upright T waves are present in leads V2 and V6 [M9, M13].",
+        "tag_ids": [
+          "M2",
+          "M3",
+          "M4",
+          "M5",
+          "M6",
+          "M7",
+          "M8",
+          "M10",
+          "M11",
+          "M12",
+          "M9",
+          "M13"
+        ],
+        "is_unsupported": false,
+        "position": [
+          1278,
+          1484
+        ],
+        "kind": "substantive",
+        "meta_reason": ""
+      },
+      "overall": "pass",
+      "checks": [
+        {
+          "check_name": "tag_completeness",
+          "status": "pass",
+          "message": "Claim has 12 evidence tag(s)",
+          "details": {
+            "tag_count": 12
+          }
+        },
+        {
+          "check_name": "tag_validity",
+          "status": "pass",
+          "message": "All cited tags exist",
+          "details": {
+            "tags": [
+              "M2",
+              "M3",
+              "M4",
+              "M5",
+              "M6",
+              "M7",
+              "M8",
+              "M10",
+              "M11",
+              "M12",
+              "M9",
+              "M13"
+            ]
+          }
+        },
+        {
+          "check_name": "semantic_consistency",
+          "status": "pass",
+          "message": "Claim is consistent with its cited items",
+          "details": {
+            "leads": [
+              "I",
+              "II",
+              "III",
+              "V1",
+              "V2",
+              "V3",
+              "V4",
+              "V5",
+              "V6",
+              "aVF",
+              "aVL",
+              "aVR"
+            ],
+            "segments": [
+              "T"
+            ],
+            "direction": null,
+            "findings": [],
+            "problems": [],
+            "warnings": []
+          }
+        },
+        {
+          "check_name": "attribution_crosscheck",
+          "status": "pass",
+          "message": "No single-direction attribution claim",
+          "details": {
+            "direction": null
+          }
+        }
+      ]
+    },
+    {
+      "claim": {
+        "claim_text": "Training case [C4] evaluated an MI versus STTC contrast where QRS complexes in leads V1 and V5 pushed the model towards MI, mirroring the QRS attribution observed in leads V1 and V5 for this record [E2, E3, C4].",
+        "tag_ids": [
+          "C4",
+          "E2",
+          "E3"
+        ],
+        "is_unsupported": false,
+        "position": [
+          1508,
+          1719
+        ],
+        "kind": "substantive",
+        "meta_reason": ""
+      },
+      "overall": "warn",
+      "checks": [
+        {
+          "check_name": "tag_completeness",
+          "status": "pass",
+          "message": "Claim has 3 evidence tag(s)",
+          "details": {
+            "tag_count": 3
+          }
+        },
+        {
+          "check_name": "tag_validity",
+          "status": "pass",
+          "message": "All cited tags exist",
+          "details": {
+            "tags": [
+              "C4",
+              "E2",
+              "E3"
+            ]
+          }
+        },
+        {
+          "check_name": "semantic_consistency",
+          "status": "warn",
+          "message": "attribution claim without the explicit 'towards X over Y' contrast",
+          "details": {
+            "leads": [
+              "V1",
+              "V5"
+            ],
+            "segments": [
+              "QRS"
+            ],
+            "direction": null,
+            "findings": [],
+            "problems": [],
+            "warnings": [
+              "attribution claim without the explicit 'towards X over Y' contrast"
+            ]
+          }
+        },
+        {
+          "check_name": "attribution_crosscheck",
+          "status": "pass",
+          "message": "No single-direction attribution claim",
+          "details": {
+            "direction": null
+          }
+        }
+      ]
+    },
+    {
+      "claim": {
+        "claim_text": "Textbook reference [T2] notes that differentiating ST/T changes from MI involves evaluating ST-segment deviations, which directly relates to the measured ST depressions in lateral leads V5 and V6 [M12, M13, T2].",
+        "tag_ids": [
+          "T2",
+          "M12",
+          "M13"
+        ],
+        "is_unsupported": false,
+        "position": [
+          1720,
+          1931
+        ],
+        "kind": "substantive",
+        "meta_reason": ""
+      },
+      "overall": "pass",
+      "checks": [
+        {
+          "check_name": "tag_completeness",
+          "status": "pass",
+          "message": "Claim has 3 evidence tag(s)",
+          "details": {
+            "tag_count": 3
+          }
+        },
+        {
+          "check_name": "tag_validity",
+          "status": "pass",
+          "message": "All cited tags exist",
+          "details": {
+            "tags": [
+              "T2",
+              "M12",
+              "M13"
+            ]
+          }
+        },
+        {
+          "check_name": "semantic_consistency",
+          "status": "pass",
+          "message": "Claim is consistent with its cited items",
+          "details": {
+            "leads": [
+              "V5",
+              "V6"
+            ],
+            "segments": [
+              "ST"
+            ],
+            "direction": null,
+            "findings": [
+              [
+                "st_depression",
+                false,
+                [
+                  "V5",
+                  "V6"
+                ]
+              ]
+            ],
+            "problems": [],
+            "warnings": []
+          }
+        },
+        {
+          "check_name": "attribution_crosscheck",
+          "status": "pass",
+          "message": "No single-direction attribution claim",
+          "details": {
+            "direction": null
+          }
+        }
+      ]
+    },
+    {
+      "claim": {
+        "claim_text": "The model's attribution evidence favoring MI over STTC is weak, driven by only four supporting cells with a small total net share of +0.061. [E0]",
+        "tag_ids": [
+          "E0"
+        ],
+        "is_unsupported": false,
+        "position": [
+          1964,
+          2109
+        ],
+        "kind": "substantive",
+        "meta_reason": ""
+      },
+      "overall": "pass",
+      "checks": [
+        {
+          "check_name": "tag_completeness",
+          "status": "pass",
+          "message": "Claim has 1 evidence tag(s)",
+          "details": {
+            "tag_count": 1
+          }
+        },
+        {
+          "check_name": "tag_validity",
+          "status": "pass",
+          "message": "All cited tags exist",
+          "details": {
+            "tags": [
+              "E0"
+            ]
+          }
+        },
+        {
+          "check_name": "semantic_consistency",
+          "status": "pass",
+          "message": "Claim is consistent with its cited items",
+          "details": {
+            "leads": [],
+            "segments": [],
+            "direction": "supports",
+            "findings": [],
+            "problems": [],
+            "warnings": []
+          }
+        },
+        {
+          "check_name": "attribution_crosscheck",
+          "status": "pass",
+          "message": "Claim names no lead or segment",
+          "details": {
+            "direction": "supports"
+          }
+        }
+      ]
+    },
+    {
+      "claim": {
+        "claim_text": "Measurement confidence is reduced because the QRS duration and several T-wave polarity determinations are marked UNCERTAIN. [M1, M2, M3, M4, M5, M6, M7, M8, M10, M11, M12]",
+        "tag_ids": [
+          "M1",
+          "M2",
+          "M3",
+          "M4",
+          "M5",
+          "M6",
+          "M7",
+          "M8",
+          "M10",
+          "M11",
+          "M12"
+        ],
+        "is_unsupported": false,
+        "position": [
+          2110,
+          2281
+        ],
+        "kind": "substantive",
+        "meta_reason": ""
+      },
+      "overall": "pass",
+      "checks": [
+        {
+          "check_name": "tag_completeness",
+          "status": "pass",
+          "message": "Claim has 11 evidence tag(s)",
+          "details": {
+            "tag_count": 11
+          }
+        },
+        {
+          "check_name": "tag_validity",
+          "status": "pass",
+          "message": "All cited tags exist",
+          "details": {
+            "tags": [
+              "M1",
+              "M2",
+              "M3",
+              "M4",
+              "M5",
+              "M6",
+              "M7",
+              "M8",
+              "M10",
+              "M11",
+              "M12"
+            ]
+          }
+        },
+        {
+          "check_name": "semantic_consistency",
+          "status": "pass",
+          "message": "Claim is consistent with its cited items",
+          "details": {
+            "leads": [],
+            "segments": [
+              "QRS",
+              "T"
+            ],
+            "direction": null,
+            "findings": [],
+            "problems": [],
+            "warnings": []
+          }
+        },
+        {
+          "check_name": "attribution_crosscheck",
+          "status": "pass",
+          "message": "No single-direction attribution claim",
+          "details": {
+            "direction": null
+          }
+        }
+      ]
+    }
+  ],
+  "untagged_sentences": [],
+  "aggregate": {
+    "total_claims": 16,
+    "passed": 11,
+    "failed": 2,
+    "warned": 3,
+    "pass_rate": 0.6875,
+    "check_failure_counts": {
+      "tag_completeness": 0,
+      "tag_validity": 0,
+      "semantic_consistency": 1,
+      "attribution_crosscheck": 1
+    },
+    "check_warning_counts": {
+      "tag_completeness": 0,
+      "tag_validity": 0,
+      "semantic_consistency": 3,
+      "attribution_crosscheck": 0
+    },
+    "untagged_sentence_count": 0,
+    "checks_run": [
+      "tag_completeness",
+      "tag_validity",
+      "semantic_consistency",
+      "attribution_crosscheck"
+    ],
+    "n_substantive": 16,
+    "n_meta": 0,
+    "meta_claims": [],
+    "summary_framing": {
+      "ok": true,
+      "problems": [],
+      "positive": [
+        "MI",
+        "STTC"
+      ]
+    }
+  }
+}

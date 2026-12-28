@@ -1,0 +1,26 @@
+{
+  "text": "### Summary\nCalled positive at the validation-tuned thresholds: MI (0.54). [P1]\nThe attribution evidence (ΔIG) explains why MI scored above NORM. [P1]\nRelative to a flat baseline, the total net ΔIG is negative (-0.014) and only 5 cells support MI over NORM, meaning the attribution across the record mainly pushed towards NORM over MI [E0]. The contrast class NORM received a low calibrated probability of 0.28 [P1].\n\n### Attribution evidence\nCells pushing the model towards MI over NORM:\n- Lead V2, QRS complex pushed the model towards MI over NORM [E1].\n- Lead V1, QRS complex pushed the model towards MI over NORM [E2].\n- Lead V3, QRS complex pushed the model towards MI over NORM [E3].\n- Lead III, QRS complex pushed the model towards MI over NORM [E4].\n- Lead aVF, QRS complex pushed the model towards MI over NORM [E5].\n\nCells pushing the model towards NORM over MI:\n- Lead V4, QRS complex pushed the model towards NORM over MI [E6].\n- Lead aVR, QRS complex pushed the model towards NORM over MI [E7].\n- Lead V2, undelineated samples pushed the model towards NORM over MI [E8].\n- Lead V5, QRS complex pushed the model towards NORM over MI [E9].\n- Lead V5, undelineated samples pushed the model towards NORM over MI [E10].\n\n### Measured findings\n- QRS duration is 119 ms, which is borderline prolonged, but marked UNCERTAIN [M1].\n- Neither Sokolow-Lyon nor Cornell voltage criteria for hypertrophy are met [M1].\n- ST-segment depression at J+60 ms is present in Lead II (-0.052 mV) [M3], Lead V5 (-0.058 mV) [M12], and Lead V6 (-0.071 mV) [M13].\n- ST-segment levels remain within normal thresholds in Lead I [M2], Lead III [M4], Lead aVR [M5], Lead aVL [M6], Lead aVF [M7], Lead V1 [M8], Lead V2 (+0.112 mV, below the elevation threshold of 0.15 mV) [M9], Lead V3 [M10], and Lead V4 [M11].\n- T-wave polarity is upright in Lead I [M2], Lead II [M3], Lead aVL [M6], Lead aVF [M7], Lead V2 [M9], Lead V3 [M10], Lead V4 [M11], Lead V5 [M12], and Lead V6 [M13].\n- T-wave polarity is inverted in Lead aVR [M5], and flat in Lead III (UNCERTAIN) [M4] and Lead V1 (UNCERTAIN) [M8].\n\n### Reference context\n- Textbook passage [T1] describes coronary territory distributions in anterior leads (V1–V4) and inferior leads (II, III, aVF), which maps to the model's QRS complex attributions in anterior leads V1, V2, V3 [E1, E2, E3] and inferior leads III, aVF [E4, E5].\n- Similar training case [C1] demonstrated model attribution towards MI over NORM within the QRS complexes of anterior leads V1, V2, and V3 [C1, E1, E2, E3].\n\n### Limitations and confidence\n- Attribution evidence favoring MI over NORM is weak, as total net ΔIG is negative (-0.014) with only 5 supporting cells [E0].\n- The calibrated probability for the contrast class NORM is low at 0.28 [P1].\n- Measurement uncertainty affects the borderline QRS duration [M1] as well as T-wave polarity in Lead III [M4] and Lead V1 [M8].",
+  "provider": "gemini",
+  "model": "gemini-3.6-flash",
+  "model_version": "3.6-flash-07-2026",
+  "stop_reason": "STOP",
+  "usage": {
+    "input_tokens": 4418,
+    "output_tokens": 905,
+    "thinking_tokens": 3384,
+    "total_tokens": 8707
+  },
+  "cost_usd": 0.0,
+  "request_id": "Kz0ya4yYM8az694Py7LnoA4",
+  "cached": true,
+  "seconds": 20.51702550399932,
+  "request_hash": "540302555672983a7818b7157135c10e6546bf5dbce241b74ebeed71f23f2563",
+  "settings": {
+    "model": "gemini-3.6-flash",
+    "model_version": "3.6-flash-07-2026",
+    "temperature": 0.0,
+    "max_output_tokens": 16384,
+    "thinking_level": "medium",
+    "seed": 0
+  }
+}

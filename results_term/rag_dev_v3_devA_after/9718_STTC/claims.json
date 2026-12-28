@@ -1,0 +1,282 @@
+[
+  {
+    "claim_text": "Called positive at the validation-tuned thresholds: STTC (0.81).",
+    "tag_ids": [],
+    "is_unsupported": false,
+    "position": [
+      8,
+      72
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "[P1] The attribution evidence (ΔIG) explains why STTC scored above NORM.",
+    "tag_ids": [
+      "P1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      73,
+      145
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "[P1] The model assigned a high probability to STTC (0.81) relative to NORM (0.18), though total net attribution evidence relative to a flat baseline is negative (-0.032) with 3 cells supporting STTC over NORM. [P1, E0]",
+    "tag_ids": [
+      "P1",
+      "E0"
+    ],
+    "is_unsupported": false,
+    "position": [
+      146,
+      364
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Relative to a flat baseline, the total net ΔIG share is -0.032, with 3 cells supporting STTC over NORM and 2 cells opposing it. [E0]",
+    "tag_ids": [
+      "E0"
+    ],
+    "is_unsupported": false,
+    "position": [
+      387,
+      519
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Lead aVF, QRS complex pushed the model towards STTC over NORM. [E1]",
+    "tag_ids": [
+      "E1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      520,
+      587
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Lead V2, QRS complex pushed the model towards STTC over NORM. [E2]",
+    "tag_ids": [
+      "E2"
+    ],
+    "is_unsupported": false,
+    "position": [
+      588,
+      654
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Lead V3, T wave pushed the model towards STTC over NORM. [E3]",
+    "tag_ids": [
+      "E3"
+    ],
+    "is_unsupported": false,
+    "position": [
+      655,
+      716
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Lead V4, QRS complex pushed the model towards NORM over STTC. [E4]",
+    "tag_ids": [
+      "E4"
+    ],
+    "is_unsupported": false,
+    "position": [
+      717,
+      783
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Lead V1, QRS complex pushed the model towards NORM over STTC. [E5]",
+    "tag_ids": [
+      "E5"
+    ],
+    "is_unsupported": false,
+    "position": [
+      784,
+      850
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Lead V5 shows ST depression with an ST(J+60) measurement of -0.053 mV. [M12]",
+    "tag_ids": [
+      "M12"
+    ],
+    "is_unsupported": false,
+    "position": [
+      870,
+      946
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "ST(J+60) measurements are within standard thresholds in leads I, II, III, aVR, aVL, aVF, V1, V2, V3, V4, and V6. [M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M13]",
+    "tag_ids": [
+      "M2",
+      "M3",
+      "M4",
+      "M5",
+      "M6",
+      "M7",
+      "M8",
+      "M9",
+      "M10",
+      "M11",
+      "M13"
+    ],
+    "is_unsupported": false,
+    "position": [
+      947,
+      1107
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "T waves are upright in leads I, II, aVL, aVF, V2, V3, V4, V5, and V6. [M2, M3, M6, M7, M9, M10, M11, M12, M13]",
+    "tag_ids": [
+      "M2",
+      "M3",
+      "M6",
+      "M7",
+      "M9",
+      "M10",
+      "M11",
+      "M12",
+      "M13"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1108,
+      1218
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "T waves are inverted in leads III and aVR. [M4, M5]",
+    "tag_ids": [
+      "M4",
+      "M5"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1219,
+      1270
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Lead V1 shows a flat T wave, marked UNCERTAIN. [M8]",
+    "tag_ids": [
+      "M8"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1271,
+      1322
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Record QRS duration is 75 ms (normal), marked UNCERTAIN. [M1]",
+    "tag_ids": [
+      "M1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1323,
+      1384
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Neither Sokolow-Lyon nor Cornell voltage criteria for hypertrophy are met. [M1]",
+    "tag_ids": [
+      "M1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1385,
+      1464
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Training case C5 similarly shows STTC predicted over NORM despite a overall negative net attribution share. [C5, E0]",
+    "tag_ids": [
+      "C5",
+      "E0"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1484,
+      1600
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Attribution evidence is weak and conflicting, with a negative total net ΔIG share (-0.032) and only 3 supporting cells against 2 opposing cells. [E0]",
+    "tag_ids": [
+      "E0"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1629,
+      1778
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "The contrast class NORM has a low calibrated probability of 0.18. [P1]",
+    "tag_ids": [
+      "P1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1779,
+      1849
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "QRS duration and Lead V1 T-wave polarity measurements are UNCERTAIN. [M1, M8]",
+    "tag_ids": [
+      "M1",
+      "M8"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1850,
+      1927
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  }
+]

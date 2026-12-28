@@ -1,0 +1,28 @@
+# Verification report (ecg_id 11505: STTC over HYP)
+
+Substantive claims: 18 (pass 15, warn 2, fail 1); meta claims (about the references or the report; not counted): 0; untagged clinical sentences: 0
+Summary framing (record-level): ok (called positive: STTC, HYP)
+
+Failures per check: tag_completeness 0, tag_validity 0, semantic_consistency 1, attribution_crosscheck 0
+Warnings per check: tag_completeness 0, tag_validity 0, semantic_consistency 2, attribution_crosscheck 0
+
+| # | kind | status | claim | tags | check results |
+|---|---|---|---|---|---|
+| 1 | substantive | pass | Called positive at the validation-tuned thresholds: STTC (0.91), HYP (0.31). [P1] | P1 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **pass**<br>attribution_crosscheck: **pass** |
+| 2 | substantive | pass | The attribution evidence (ΔIG) explains why STTC scored above HYP. [P1] | P1 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **pass**<br>attribution_crosscheck: **pass** |
+| 3 | substantive | pass | Both STTC and HYP are called positive; the evidence describes what made STTC score higher than HYP, not why HYP was rejected. [P1] | P1 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **pass**<br>attribution_crosscheck: **pass** |
+| 4 | substantive | pass | Relative to a flat baseline, the total net ΔIG share for this record is negative (-0.076), and only 2 cells pushed the model towards STTC over HYP [E0]. | E0 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **pass**<br>attribution_crosscheck: **pass** |
+| 5 | substantive | pass | The QRS complex in lead V2 pushed the model towards STTC over HYP [E1]. | E1 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **pass**<br>attribution_crosscheck: **pass** |
+| 6 | substantive | pass | The QRS complex in lead V3 pushed the model towards STTC over HYP [E2]. | E2 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **pass**<br>attribution_crosscheck: **pass** |
+| 7 | substantive | pass | The QRS complex in lead V5 pushed the model towards HYP over STTC [E3]. | E3 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **pass**<br>attribution_crosscheck: **pass** |
+| 8 | substantive | pass | The QRS complex in lead V4 pushed the model towards HYP over STTC [E4]. | E4 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **pass**<br>attribution_crosscheck: **pass** |
+| 9 | substantive | pass | The QRS duration is 84 ms, which is normal UNCERTAIN [M1]. | M1 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **pass**<br>attribution_crosscheck: **pass** |
+| 10 | substantive | pass | Neither the Sokolow-Lyon nor the Cornell voltage criteria for left ventricular hypertrophy are met [M1]. | M1 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **pass**<br>attribution_crosscheck: **pass** |
+| 11 | substantive | pass | Lead V5 shows ST depression (-0.111 mV) with an inverted T wave [M12]. | M12 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **pass**<br>attribution_crosscheck: **pass** |
+| 12 | substantive | warn | Lead V6 shows ST depression (-0.080 mV) with a flat T wave UNCERTAIN [M13]. | M13 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **warn** (t_flat in ['V6'] rests on UNCERTAIN measurements)<br>attribution_crosscheck: **pass** |
+| 13 | substantive | warn | T waves are flat UNCERTAIN in lead I [M2], lead aVL [M6], and lead V1 [M8]. | M2, M6, M8 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **warn** (t_flat in ['I', 'aVL', 'V1'] rests on UNCERTAIN measurements)<br>attribution_crosscheck: **pass** |
+| 14 | substantive | pass | ST levels in lead V2 (+0.122 mV) and lead V3 (+0.103 mV) remain within normal thresholds [M9, M10]. | M9, M10 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **pass**<br>attribution_crosscheck: **pass** |
+| 15 | substantive | pass | Textbook passage [T3] describes repolarization changes from hypertrophy strain as ST depression and T-wave inversion in leads with large R-waves, which aligns with the measured ST depression (-0.111 mV), T-wave inversion, and R-wave amplitude of 2.26 mV in lead V5 [M12, T3]. | T3, M12 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **pass**<br>attribution_crosscheck: **pass** |
+| 16 | substantive | pass | Similar cases [C2] and [C3] demonstrate a comparable pattern where QRS complexes in leads V4 and V5 pushed the model towards HYP over STTC despite STTC receiving a higher model score [E3, E4, C2, C3]. | C2, C3, E3, E4 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **pass**<br>attribution_crosscheck: **pass** |
+| 17 | substantive | fail | Attribution evidence supporting STTC over HYP is weak and net negative (-0.076), with the largest individual cell contributions pushing the model towards HYP over STTC [E0, E3, E4]. | E0, E3, E4 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **fail** (claim says the region pushed towards STTC, but ['E3', 'E4'] have the opposite sign)<br>attribution_crosscheck: **pass** |
+| 18 | substantive | pass | Measurements for QRS duration and T-wave polarity in leads I, aVL, V1, and V6 are marked UNCERTAIN due to delineation limitations [M1, M2, M6, M8, M13]. | M1, M2, M6, M8, M13 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **pass**<br>attribution_crosscheck: **pass** |

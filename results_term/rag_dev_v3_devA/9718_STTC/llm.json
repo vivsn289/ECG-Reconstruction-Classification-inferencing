@@ -1,0 +1,26 @@
+{
+  "text": "Summary\nCalled positive at the validation-tuned thresholds: STTC (0.81). [P1] The attribution evidence (ΔIG) explains why STTC scored above NORM. [P1] The model assigned a high probability to STTC (0.81) relative to NORM (0.18), though total net attribution evidence relative to a flat baseline is negative (-0.032) with 3 cells supporting STTC over NORM. [P1, E0]\n\nAttribution evidence\nRelative to a flat baseline, the total net ΔIG share is -0.032, with 3 cells supporting STTC over NORM and 2 cells opposing it. [E0]\nLead aVF, QRS complex pushed the model towards STTC over NORM. [E1]\nLead V2, QRS complex pushed the model towards STTC over NORM. [E2]\nLead V3, T wave pushed the model towards STTC over NORM. [E3]\nLead V4, QRS complex pushed the model towards NORM over STTC. [E4]\nLead V1, QRS complex pushed the model towards NORM over STTC. [E5]\n\nMeasured findings\nLead V5 shows ST depression with an ST(J+60) measurement of -0.053 mV. [M12]\nST(J+60) measurements are within standard thresholds in leads I, II, III, aVR, aVL, aVF, V1, V2, V3, V4, and V6. [M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M13]\nT waves are upright in leads I, II, aVL, aVF, V2, V3, V4, V5, and V6. [M2, M3, M6, M7, M9, M10, M11, M12, M13]\nT waves are inverted in leads III and aVR. [M4, M5]\nLead V1 shows a flat T wave, marked UNCERTAIN. [M8]\nRecord QRS duration is 75 ms (normal), marked UNCERTAIN. [M1]\nNeither Sokolow-Lyon nor Cornell voltage criteria for hypertrophy are met. [M1]\n\nReference context\nTraining case C5 similarly shows STTC predicted over NORM despite a overall negative net attribution share. [C5, E0]\n\nLimitations and confidence\nAttribution evidence is weak and conflicting, with a negative total net ΔIG share (-0.032) and only 3 supporting cells against 2 opposing cells. [E0]\nThe contrast class NORM has a low calibrated probability of 0.18. [P1]\nQRS duration and Lead V1 T-wave polarity measurements are UNCERTAIN. [M1, M8]",
+  "provider": "gemini",
+  "model": "gemini-3.6-flash",
+  "model_version": "3.6-flash-07-2026",
+  "stop_reason": "STOP",
+  "usage": {
+    "input_tokens": 4181,
+    "output_tokens": 643,
+    "thinking_tokens": 3350,
+    "total_tokens": 8174
+  },
+  "cost_usd": 0.0,
+  "request_id": "3D0ya-HoJOXB4t4P4LySsQs",
+  "cached": false,
+  "seconds": 18.46849351200217,
+  "request_hash": "692c187505133d0a14a4dc074d31986b9000bd12b9b84ccadd097a76ce49068b",
+  "settings": {
+    "model": "gemini-3.6-flash",
+    "model_version": "3.6-flash-07-2026",
+    "temperature": 0.0,
+    "max_output_tokens": 16384,
+    "thinking_level": "medium",
+    "seed": 0
+  }
+}

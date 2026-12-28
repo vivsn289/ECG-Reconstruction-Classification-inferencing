@@ -1,0 +1,271 @@
+[
+  {
+    "claim_text": "Called positive at the validation-tuned thresholds: CD (0.98) [P1].",
+    "tag_ids": [
+      "P1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      8,
+      75
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "The attribution evidence (ΔIG) explains why CD scored above NORM [P1].",
+    "tag_ids": [
+      "P1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      76,
+      146
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "The model predicted Conduction Disturbance (CD) with a calibrated probability of 0.98, whereas Normal ECG (NORM) scored 0.01 [P1].",
+    "tag_ids": [
+      "P1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      147,
+      277
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "The net attribution evidence pushing the model towards CD over NORM is weak, with a total net ΔIG share of +0.058 [E0].",
+    "tag_ids": [
+      "E0"
+    ],
+    "is_unsupported": false,
+    "position": [
+      278,
+      397
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Lead V1, QRS complex pushed the model towards CD over NORM (signed share +0.022) [E1].",
+    "tag_ids": [
+      "E1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      420,
+      506
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Lead V2, QRS complex pushed the model towards CD over NORM (signed share +0.019) [E2].",
+    "tag_ids": [
+      "E2"
+    ],
+    "is_unsupported": false,
+    "position": [
+      507,
+      593
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Lead V3, ST segment pushed the model towards CD over NORM (signed share +0.012) [E3].",
+    "tag_ids": [
+      "E3"
+    ],
+    "is_unsupported": false,
+    "position": [
+      594,
+      679
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "No cells pushed the model towards NORM over CD [E0].",
+    "tag_ids": [
+      "E0"
+    ],
+    "is_unsupported": false,
+    "position": [
+      680,
+      732
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "The record exhibits a prolonged QRS duration of 151 ms, which is marked UNCERTAIN [M1].",
+    "tag_ids": [
+      "M1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      752,
+      839
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Cornell voltage criterion for female left ventricular hypertrophy is MET at 2.99 mV, while the Sokolow-Lyon voltage criterion is not met at 2.27 mV [M1].",
+    "tag_ids": [
+      "M1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      840,
+      993
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "ST-segment elevation is present in lead III (+0.147 mV) [M4], lead V1 (+0.345 mV) [M8], lead V2 (+0.529 mV) [M9], lead V3 (+0.439 mV) [M10], and lead V4 (+0.185 mV) [M11].",
+    "tag_ids": [
+      "M4",
+      "M8",
+      "M9",
+      "M10",
+      "M11"
+    ],
+    "is_unsupported": false,
+    "position": [
+      994,
+      1165
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "ST-segment depression is present in lead I (-0.140 mV) [M2] and lead aVL (-0.141 mV) [M6].",
+    "tag_ids": [
+      "M2",
+      "M6"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1166,
+      1256
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "The T wave is inverted in lead aVR [M5] and lead aVL [M6], upright in leads II [M3], III [M4], aVF [M7], V1 [M8], V2 [M9], V3 [M10], V4 [M11], V5 [M12], and V6 [M13], and biphasic (marked UNCERTAIN) in lead I [M2].",
+    "tag_ids": [
+      "M5",
+      "M6",
+      "M3",
+      "M4",
+      "M7",
+      "M8",
+      "M9",
+      "M10",
+      "M11",
+      "M12",
+      "M13",
+      "M2"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1257,
+      1471
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Textbook passage [T1] notes that QRS widening beyond 120 ms raises suspicion for bundle branch block or conduction disturbance, bearing directly on the record's measured QRS duration of 151 ms [M1, T1].",
+    "tag_ids": [
+      "T1",
+      "M1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1491,
+      1693
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Textbook passage [T2] describes intraventricular conduction delay associated with QRS prolongation beyond 110 ms, which relates directly to the measured QRS duration of 151 ms [M1, T2].",
+    "tag_ids": [
+      "T2",
+      "M1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1694,
+      1879
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Similar training cases [C1] and [C5] also showed attribution in lead V1, QRS complex [E1] and lead V2, QRS complex [E2] pushing the model towards CD over NORM [C1, C5, E1, E2].",
+    "tag_ids": [
+      "C1",
+      "C5",
+      "E1",
+      "E2"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1880,
+      2056
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "peak contrast probability for NORM is low (0.01), indicating that the model did not seriously consider NORM as a candidate class [P1, E0].",
+    "tag_ids": [
+      "P1",
+      "E0"
+    ],
+    "is_unsupported": false,
+    "position": [
+      2085,
+      2223
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Attribution evidence is weak, consisting of only three supporting cells and a total net ΔIG share of +0.058 [E0].",
+    "tag_ids": [
+      "E0"
+    ],
+    "is_unsupported": false,
+    "position": [
+      2225,
+      2338
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "The measured QRS duration of 151 ms is marked UNCERTAIN [M1].",
+    "tag_ids": [
+      "M1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      2339,
+      2400
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  }
+]

@@ -1,0 +1,64 @@
+{
+  "case_dir": "data/indices/case_v2",
+  "n_cases": 17084,
+  "n_cases_faiss": 17084,
+  "n_cases_build_meta": 17084,
+  "folds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "built_from_commit": "9157c4803c296e9844667d7a69a26a8de7181687",
+  "built_from_dirty_tree": false,
+  "build_command": "python /home/vivaswan/DL/nag_proj/src_ecg_1d/retrieval/build_case_index.py --seed 0",
+  "build_created": "2026-12-28T10:28:45",
+  "build_run_config": "results_term/rag_indices/case_v2/run_config.json",
+  "build_meta": {
+    "n_entries": 17084,
+    "n_skipped": 0,
+    "skipped": [],
+    "folds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "limit": null,
+    "seconds": 2491.0693368770008,
+    "seconds_per_record": 0.14581300262684388,
+    "checkpoint": "checkpoints/term/bce_full_seed42/best.pt",
+    "checkpoint_sha256": "974b2904ac9848111a5b6973474516c4846bb8d00fce86a6c7a2dfbb707372ad",
+    "calibration_sha256": "1b3c7d68fc8163d0884d0e956105963aa0b9fd887657715bda9939904592bb42",
+    "summary_function": "contrastive.evidence.record_evidence_query (metadata only)",
+    "embedded_text_function": "retrieval.case_text.case_evidence_text",
+    "text_version": 2,
+    "features_version": 2,
+    "embedder": {
+      "model": "sentence-transformers/all-MiniLM-L6-v2",
+      "revision_requested": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+      "revision_loaded": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+      "embedding_dim": 384,
+      "sentence_transformers": "5.6.0",
+      "transformers": "5.14.1"
+    }
+  },
+  "text_version": 2,
+  "faiss_sha256": "345ba985c994ab9bea68034376b3dab57db990f574b556036eec96b96e1f1c00",
+  "embedder_at_query_time": {
+    "model": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision_requested": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "revision_loaded": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "embedding_dim": 384,
+    "sentence_transformers": "5.6.0",
+    "transformers": "5.14.1"
+  }
+}

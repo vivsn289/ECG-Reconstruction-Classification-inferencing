@@ -1,0 +1,237 @@
+[
+  {
+    "claim_text": "No class is called positive at its validation-tuned threshold; the highest probability is NORM (0.40).",
+    "tag_ids": [],
+    "is_unsupported": false,
+    "position": [
+      8,
+      110
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "[P1] The attribution evidence (ΔIG) explains why NORM scored above MI.",
+    "tag_ids": [
+      "P1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      111,
+      181
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "[P1] The contrast class MI scored a low calibrated probability of 0.30, and neither class met its threshold for a positive call [P1].",
+    "tag_ids": [
+      "P1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      182,
+      315
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Net attribution evidence favoring NORM over MI is very weak, with a net share of +0.023 [E0].",
+    "tag_ids": [
+      "E0"
+    ],
+    "is_unsupported": false,
+    "position": [
+      316,
+      409
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "The cells that pushed the model towards NORM over MI were Lead aVR, QRS complex [E1], Lead II, QRS complex [E2], Lead aVF, QRS complex [E3], Lead V6, QRS complex [E4], and Lead V2, undelineated samples [E5].",
+    "tag_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5"
+    ],
+    "is_unsupported": false,
+    "position": [
+      432,
+      639
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "The cells that pushed the model towards MI over NORM were Lead V4, QRS complex [E6], Lead V3, QRS complex [E7], Lead V2, QRS complex [E8], Lead aVL, QRS complex [E9], and Lead III, QRS complex [E10].",
+    "tag_ids": [
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E10"
+    ],
+    "is_unsupported": false,
+    "position": [
+      640,
+      839
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Overall attribution evidence is weak and conflicting, with supporting cells summing to a share of +0.133 and opposing cells summing to -0.153 [E0].",
+    "tag_ids": [
+      "E0"
+    ],
+    "is_unsupported": false,
+    "position": [
+      840,
+      987
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Overall QRS duration is 88 ms (normal), though this measurement is marked UNCERTAIN [M1].",
+    "tag_ids": [
+      "M1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1007,
+      1096
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Sokolow-Lyon (1.36 mV) and Cornell (1.59 mV) voltage criteria for hypertrophy are not met [M1].",
+    "tag_ids": [
+      "M1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1097,
+      1192
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "ST depression is present in Lead I (-0.051 mV) [M2] and Lead aVL (-0.068 mV) [M6].",
+    "tag_ids": [
+      "M2",
+      "M6"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1193,
+      1275
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "T-wave polarity is flat in Lead aVL [M6] and Lead V1 [M8], but both measurements are UNCERTAIN [M6, M8].",
+    "tag_ids": [
+      "M6",
+      "M8"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1276,
+      1380
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "ST levels in Leads II, III, aVR, aVF, V1, V2, V3, V4, V5, and V6 remain within normal defined thresholds [M3, M4, M5, M7, M8, M9, M10, M11, M12, M13].",
+    "tag_ids": [
+      "M3",
+      "M4",
+      "M5",
+      "M7",
+      "M8",
+      "M9",
+      "M10",
+      "M11",
+      "M12",
+      "M13"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1381,
+      1531
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Retrieved training cases [C1], [C2], and [C3] display a matching attribution pattern, where QRS complexes in Lead aVR, Lead II, and Lead V6 pushed the model towards NORM over MI, while QRS complexes in Lead V3, Lead V4, and Lead aVL pushed the model towards MI over NORM [C1, C2, C3, E1, E2, E4, E6, E7, E9].",
+    "tag_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "E1",
+      "E2",
+      "E4",
+      "E6",
+      "E7",
+      "E9"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1551,
+      1859
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "No positive class was predicted because NORM (0.40) and MI (0.30) both fell below their decision thresholds of 0.44 and 0.33 [P1].",
+    "tag_ids": [
+      "P1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1888,
+      2018
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Attribution evidence is weak and mixed across different QRS lead segments [E0].",
+    "tag_ids": [
+      "E0"
+    ],
+    "is_unsupported": false,
+    "position": [
+      2019,
+      2098
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Signal measurements for QRS duration and T-wave flatness in Lead aVL and Lead V1 are UNCERTAIN [M1, M6, M8].",
+    "tag_ids": [
+      "M1",
+      "M6",
+      "M8"
+    ],
+    "is_unsupported": false,
+    "position": [
+      2099,
+      2207
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  }
+]

@@ -1,0 +1,317 @@
+[
+  {
+    "claim_text": "Called positive at the validation-tuned thresholds: CD (0.69) [P1].",
+    "tag_ids": [
+      "P1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      8,
+      75
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "The attribution evidence (ΔIG) explains why CD scored above NORM [P1].",
+    "tag_ids": [
+      "P1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      76,
+      146
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "The model's score for CD over NORM was supported primarily by QRS complexes in the inferior and high lateral leads and the ST segment in lead V6 [E1, E2, E3, E4].",
+    "tag_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4"
+    ],
+    "is_unsupported": false,
+    "position": [
+      147,
+      309
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Lead aVF, QRS complex pushed the model towards CD over NORM [E1].",
+    "tag_ids": [
+      "E1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      332,
+      397
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Lead III, QRS complex pushed the model towards CD over NORM [E2].",
+    "tag_ids": [
+      "E2"
+    ],
+    "is_unsupported": false,
+    "position": [
+      398,
+      463
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Lead aVL, QRS complex pushed the model towards CD over NORM [E3].",
+    "tag_ids": [
+      "E3"
+    ],
+    "is_unsupported": false,
+    "position": [
+      464,
+      529
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Lead V6, ST segment pushed the model towards CD over NORM [E4].",
+    "tag_ids": [
+      "E4"
+    ],
+    "is_unsupported": false,
+    "position": [
+      530,
+      593
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Lead aVL, undelineated samples pushed the model towards CD over NORM [E5].",
+    "tag_ids": [
+      "E5"
+    ],
+    "is_unsupported": false,
+    "position": [
+      594,
+      668
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Lead aVR, QRS complex pushed the model towards NORM over CD [E6].",
+    "tag_ids": [
+      "E6"
+    ],
+    "is_unsupported": false,
+    "position": [
+      669,
+      734
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Lead V3, QRS complex pushed the model towards NORM over CD [E7].",
+    "tag_ids": [
+      "E7"
+    ],
+    "is_unsupported": false,
+    "position": [
+      735,
+      799
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Lead V1, QRS complex pushed the model towards NORM over CD [E8].",
+    "tag_ids": [
+      "E8"
+    ],
+    "is_unsupported": false,
+    "position": [
+      800,
+      864
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Lead I, QRS complex pushed the model towards NORM over CD [E9].",
+    "tag_ids": [
+      "E9"
+    ],
+    "is_unsupported": false,
+    "position": [
+      865,
+      928
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "The measured QRS duration is 86 ms, categorized as normal (< 110 ms), though marked UNCERTAIN [M1].",
+    "tag_ids": [
+      "M1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      948,
+      1047
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "The Cornell voltage criterion is MET at 2.95 mV [M1].",
+    "tag_ids": [
+      "M1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1048,
+      1101
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "The Sokolow-Lyon voltage criterion is not met [M1].",
+    "tag_ids": [
+      "M1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1102,
+      1153
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "ST-segment levels across all measured leads are within standard thresholds [M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13].",
+    "tag_ids": [
+      "M2",
+      "M3",
+      "M4",
+      "M5",
+      "M6",
+      "M7",
+      "M8",
+      "M9",
+      "M10",
+      "M11",
+      "M12",
+      "M13"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1154,
+      1282
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "T-wave polarity is inverted in lead aVR [M5], flat UNCERTAIN in lead III [M4] and lead V1 [M8], and upright in leads I, II, aVL, aVF, and V2 through V6 [M2, M3, M6, M7, M9, M10, M11, M12, M13].",
+    "tag_ids": [
+      "M5",
+      "M4",
+      "M8",
+      "M2",
+      "M3",
+      "M6",
+      "M7",
+      "M9",
+      "M10",
+      "M11",
+      "M12",
+      "M13"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1283,
+      1476
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Textbook reference material defines a normal QRS duration as under 120 ms, which relates to the record's measured QRS duration of 86 ms [M1, T1].",
+    "tag_ids": [
+      "M1",
+      "T1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1496,
+      1641
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "A similar training record also featured attribution where the QRS complex in lead aVF, lead III, and lead aVL pushed the model towards CD over NORM [E1, E2, E3, C2].",
+    "tag_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "C2"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1642,
+      1807
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "The overall net attribution evidence is weak, with a net ΔIG share of +0.016 and low individual cell shares [E0].",
+    "tag_ids": [
+      "E0"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1836,
+      1949
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "The contrast class NORM had a low calibrated probability of 0.30 [P1].",
+    "tag_ids": [
+      "P1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1950,
+      2020
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "The measured QRS duration carries an UNCERTAIN designation [M1].",
+    "tag_ids": [
+      "M1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      2021,
+      2085
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  }
+]

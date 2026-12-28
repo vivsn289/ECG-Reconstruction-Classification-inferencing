@@ -1,0 +1,26 @@
+{
+  "text": "Summary\nCalled positive at the validation-tuned thresholds: NORM (0.74). [P1]\nThe attribution evidence (ΔIG) explains why NORM scored above MI. [P1]\nThe model predicted NORM with a calibrated probability of 0.74, while the runner-up class MI received a probability of 0.20. [P1]\n\nAttribution evidence\nLead aVR, QRS complex pushed the model towards NORM over MI. [E1]\nLead II, QRS complex pushed the model towards NORM over MI. [E2]\nLead V3, undelineated samples pushed the model towards NORM over MI. [E3]\nLead aVR, T wave pushed the model towards NORM over MI. [E4]\nLead V6, QRS complex pushed the model towards NORM over MI. [E5]\nLead V2, T wave pushed the model towards MI over NORM. [E6]\nLead V4, QRS complex pushed the model towards MI over NORM. [E7]\nLead V3, T wave pushed the model towards MI over NORM. [E8]\nLead aVL, QRS complex pushed the model towards MI over NORM. [E9]\n\nMeasured findings\nLead V4 demonstrates ST elevation of +0.106 mV at J+60 ms. [M11]\nLead V2 (+0.199 mV) and Lead V3 (+0.145 mV) show ST levels within their respective elevation thresholds. [M9, M10]\nT-wave polarity is upright in leads I, II, aVL, V2, V3, V4, V5, and V6, inverted in leads III and aVR, and flat UNCERTAIN in leads aVF and V1. [M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13]\nThe record QRS duration is 79 ms, classified as normal UNCERTAIN. [M1]\nNeither Sokolow-Lyon nor Cornell voltage criteria for hypertrophy are met. [M1]\n\nReference context\nA similar training record (C1) exhibits a comparable attribution pattern where Lead aVR, QRS complex, Lead II, QRS complex, and Lead aVR, T wave pushed the model towards NORM over MI. [C1, E1, E2, E4]\n\nLimitations and confidence\nThe contrast class MI scored a low probability of 0.20. [P1]\nThe overall net attribution evidence favoring NORM over MI is weak, with a total net ΔIG share of +0.051. [E0]\nQRS duration and the T-wave polarities in leads aVF and V1 are marked UNCERTAIN. [M1, M7, M8]",
+  "provider": "gemini",
+  "model": "gemini-3.6-flash",
+  "model_version": "3.6-flash-07-2026",
+  "stop_reason": "STOP",
+  "usage": {
+    "input_tokens": 4228,
+    "output_tokens": 631,
+    "thinking_tokens": 3045,
+    "total_tokens": 7904
+  },
+  "cost_usd": 0.0,
+  "request_id": "ATwya72yA_L_4-EP-qPh8A0",
+  "cached": false,
+  "seconds": 17.11586658800661,
+  "request_hash": "d9e6bfacf997ae5d5e8acf2531616357648c0dae0e307d8acf3235e3e84c3899",
+  "settings": {
+    "model": "gemini-3.6-flash",
+    "model_version": "3.6-flash-07-2026",
+    "temperature": 0.0,
+    "max_output_tokens": 16384,
+    "thinking_level": "medium",
+    "seed": 0
+  }
+}

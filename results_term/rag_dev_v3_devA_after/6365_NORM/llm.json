@@ -1,0 +1,26 @@
+{
+  "text": "Summary\nCalled positive at the validation-tuned thresholds: NORM (0.99). [P1]\nThe attribution evidence (ΔIG) explains why NORM scored above MI. [P1]\nThe model assigned Normal ECG (NORM) a calibrated probability of 0.99 while Myocardial Infarction (MI) received a calibrated probability of 0.00 [P1].\n\nAttribution evidence\nLead V2, QRS complex pushed the model towards NORM over MI [E1].\nLead II, QRS complex pushed the model towards NORM over MI [E2].\nLead V5, QRS complex pushed the model towards NORM over MI [E3].\nLead I, QRS complex pushed the model towards NORM over MI [E4].\nLead V6, QRS complex pushed the model towards MI over NORM [E5].\nLead V1, QRS complex pushed the model towards MI over NORM [E6].\nLead aVF, QRS complex pushed the model towards MI over NORM [E7].\nLead aVR, QRS complex pushed the model towards MI over NORM [E8].\n\nMeasured findings\nThe QRS duration is 84 ms, which is within the normal range (< 110 ms), though this measurement is UNCERTAIN [M1].\nNeither the Sokolow-Lyon nor the Cornell voltage criteria for hypertrophy were met [M1].\nST levels at J+60 ms remained within normal thresholds across all measured leads, including Lead V2 at +0.142 mV [M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13].\nT waves were upright in Lead I, Lead II, Lead aVL, Lead aVF, Lead V2, Lead V3, Lead V4, Lead V5, and Lead V6 [M2, M3, M6, M7, M9, M10, M11, M12, M13].\nT waves were inverted in Lead aVR [M5], and flat (UNCERTAIN) in Lead III and Lead V1 [M4, M8].\n\nReference context\nRetrieved training cases C1 through C5 demonstrate similar attribution patterns where QRS complex segments in leads V2, II, V5, or I pushed the model towards NORM over MI [E1, E2, E3, E4, C1, C2, C3, C4, C5].\n\nLimitations and confidence\nThe contrast class MI has a low calibrated probability of 0.00, meaning the model did not seriously consider it [P1, E0].\nThe total net attribution share supporting NORM over MI is modest (+0.124) [E0].\nQRS duration and T-wave polarity in Lead III and Lead V1 are marked as UNCERTAIN [M1, M4, M8].",
+  "provider": "gemini",
+  "model": "gemini-3.6-flash",
+  "model_version": "3.6-flash-07-2026",
+  "stop_reason": "STOP",
+  "usage": {
+    "input_tokens": 4224,
+    "output_tokens": 643,
+    "thinking_tokens": 3233,
+    "total_tokens": 8100
+  },
+  "cost_usd": 0.0,
+  "request_id": "Ejwya_3HIpPdg8UPh6G8gAM",
+  "cached": true,
+  "seconds": 114.06177523398947,
+  "request_hash": "fc0b9391af4ff868d90a7568efb30e11bc593a64ad9f4fec5e6614b0223828fa",
+  "settings": {
+    "model": "gemini-3.6-flash",
+    "model_version": "3.6-flash-07-2026",
+    "temperature": 0.0,
+    "max_output_tokens": 16384,
+    "thinking_level": "medium",
+    "seed": 0
+  }
+}

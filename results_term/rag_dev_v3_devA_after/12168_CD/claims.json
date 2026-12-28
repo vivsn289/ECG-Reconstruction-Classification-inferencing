@@ -1,0 +1,218 @@
+[
+  {
+    "claim_text": "Called positive at the validation-tuned thresholds: CD (0.77), MI (0.34). [P1]",
+    "tag_ids": [
+      "P1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      13,
+      91
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "The attribution evidence (ΔIG) explains why CD scored above MI. [P1]",
+    "tag_ids": [
+      "P1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      92,
+      160
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Both CD and MI are called positive; the evidence describes what made CD score higher than MI, not why MI was rejected. [P1]",
+    "tag_ids": [
+      "P1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      161,
+      284
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "The net attribution evidence slightly favored CD over MI, driven by QRS complex segments in chest leads V2, V5, and V1 [E0, E1, E2, E3].",
+    "tag_ids": [
+      "E0",
+      "E1",
+      "E2",
+      "E3"
+    ],
+    "is_unsupported": false,
+    "position": [
+      285,
+      421
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Lead V2, QRS complex [E1], Lead V5, QRS complex [E2], and Lead V1, QRS complex [E3] pushed the model towards CD over MI.",
+    "tag_ids": [
+      "E1",
+      "E2",
+      "E3"
+    ],
+    "is_unsupported": false,
+    "position": [
+      449,
+      569
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Conversely, Lead V4, QRS complex [E4], Lead aVR, QRS complex [E5], and Lead V3, QRS complex [E6] pushed the model towards MI over CD.",
+    "tag_ids": [
+      "E4",
+      "E5",
+      "E6"
+    ],
+    "is_unsupported": false,
+    "position": [
+      572,
+      705
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "The record-level QRS duration was measured at 76 ms, which is normal (< 110 ms) but marked UNCERTAIN [M1].",
+    "tag_ids": [
+      "M1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      730,
+      836
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Sokolow-Lyon voltage (2.24 mV) and Cornell voltage (1.40 mV) criteria for hypertrophy were not met [M1].",
+    "tag_ids": [
+      "M1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      838,
+      942
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "ST-segment values at J+60 ms remained within normal threshold limits across all 12 leads [M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13].",
+    "tag_ids": [
+      "M2",
+      "M3",
+      "M4",
+      "M5",
+      "M6",
+      "M7",
+      "M8",
+      "M9",
+      "M10",
+      "M11",
+      "M12",
+      "M13"
+    ],
+    "is_unsupported": false,
+    "position": [
+      944,
+      1086
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "T waves were measured as upright in leads I, II, aVF, V2, V3, V4, V5, and V6 [M2, M3, M7, M9, M10, M11, M12, M13], inverted in lead aVR [M5], and flat UNCERTAIN in leads III, aVL, and V1 [M4, M6, M8].",
+    "tag_ids": [
+      "M2",
+      "M3",
+      "M7",
+      "M9",
+      "M10",
+      "M11",
+      "M12",
+      "M13",
+      "M5",
+      "M4",
+      "M6",
+      "M8"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1088,
+      1288
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "The overall net ΔIG share favoring CD over MI is weak at +0.037 [E0].",
+    "tag_ids": [
+      "E0"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1322,
+      1391
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "The attribution evidence is closely balanced and mixed: three supporting cells contributed a total share of +0.054 [E1, E2, E3], while three opposing cells contributed a total share of -0.051 [E4, E5, E6].",
+    "tag_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1393,
+      1598
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "The measured QRS duration of 76 ms is tagged as UNCERTAIN [M1].",
+    "tag_ids": [
+      "M1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1600,
+      1663
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Both CD (0.77) and MI (0.34) met their respective decision thresholds and were called positive by the model [P1].",
+    "tag_ids": [
+      "P1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1665,
+      1778
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  }
+]

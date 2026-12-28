@@ -1,0 +1,375 @@
+[
+  {
+    "claim_text": "Called positive at the validation-tuned thresholds: STTC (0.81). [P1]",
+    "tag_ids": [
+      "P1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      8,
+      77
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "The attribution evidence (ΔIG) explains why STTC scored above MI. [P1]",
+    "tag_ids": [
+      "P1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      78,
+      148
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "The model assigned ST/T Change (STTC) a calibrated probability of 0.81, while Myocardial Infarction (MI) received 0.16 [P1].",
+    "tag_ids": [
+      "P1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      149,
+      273
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "The total net ΔIG share is -0.017 and 5 cells support STTC [E0].",
+    "tag_ids": [
+      "E0"
+    ],
+    "is_unsupported": false,
+    "position": [
+      275,
+      339
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Relative to a flat baseline, the regions listed mainly argue for MI, not for STTC [E0].",
+    "tag_ids": [
+      "E0"
+    ],
+    "is_unsupported": false,
+    "position": [
+      340,
+      427
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Lead V4, QRS complex pushed the model towards STTC over MI [E1].",
+    "tag_ids": [
+      "E1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      450,
+      514
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Lead II, ST segment pushed the model towards STTC over MI [E2].",
+    "tag_ids": [
+      "E2"
+    ],
+    "is_unsupported": false,
+    "position": [
+      515,
+      578
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Lead aVR, QRS complex pushed the model towards STTC over MI [E3].",
+    "tag_ids": [
+      "E3"
+    ],
+    "is_unsupported": false,
+    "position": [
+      579,
+      644
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Lead aVR, ST segment pushed the model towards STTC over MI [E4].",
+    "tag_ids": [
+      "E4"
+    ],
+    "is_unsupported": false,
+    "position": [
+      645,
+      709
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Lead V6, QRS complex pushed the model towards STTC over MI [E5].",
+    "tag_ids": [
+      "E5"
+    ],
+    "is_unsupported": false,
+    "position": [
+      710,
+      774
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Lead V1, QRS complex pushed the model towards MI over STTC [E6].",
+    "tag_ids": [
+      "E6"
+    ],
+    "is_unsupported": false,
+    "position": [
+      775,
+      839
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Lead V3, QRS complex pushed the model towards MI over STTC [E7].",
+    "tag_ids": [
+      "E7"
+    ],
+    "is_unsupported": false,
+    "position": [
+      840,
+      904
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Lead V2, QRS complex pushed the model towards MI over STTC [E8].",
+    "tag_ids": [
+      "E8"
+    ],
+    "is_unsupported": false,
+    "position": [
+      905,
+      969
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Lead III, QRS complex pushed the model towards MI over STTC [E9].",
+    "tag_ids": [
+      "E9"
+    ],
+    "is_unsupported": false,
+    "position": [
+      970,
+      1035
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Lead V1, ST segment pushed the model towards MI over STTC [E10].",
+    "tag_ids": [
+      "E10"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1036,
+      1100
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Record QRS duration was measured at 106 ms, which is normal but marked UNCERTAIN [M1].",
+    "tag_ids": [
+      "M1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1120,
+      1206
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Sokolow-Lyon and Cornell voltage criteria for hypertrophy were not met [M1].",
+    "tag_ids": [
+      "M1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1207,
+      1283
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "ST depression was measured in lead aVF (-0.052 mV) [M7], lead V4 (-0.052 mV) [M11], and lead V5 (-0.064 mV) [M12].",
+    "tag_ids": [
+      "M7",
+      "M11",
+      "M12"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1284,
+      1398
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "ST segment levels were within standard thresholds in lead I [M2], lead II [M3], lead III [M4], lead aVR [M5], lead aVL [M6], lead V1 [M8], lead V2 [M9], lead V3 [M10], and lead V6 [M13].",
+    "tag_ids": [
+      "M2",
+      "M3",
+      "M4",
+      "M5",
+      "M6",
+      "M8",
+      "M9",
+      "M10",
+      "M13"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1399,
+      1585
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "T waves were marked flat UNCERTAIN in leads I, II, III, aVR, aVL, aVF, V1, V3, V4, V5, and V6 [M2-M8, M10-M13].",
+    "tag_ids": [
+      "M2",
+      "M3",
+      "M4",
+      "M5",
+      "M6",
+      "M7",
+      "M8",
+      "M10",
+      "M11",
+      "M12",
+      "M13"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1586,
+      1697
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Lead V2 showed an upright T wave [M9].",
+    "tag_ids": [
+      "M9"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1698,
+      1736
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Textbook passage T2 notes that nonspecific ST-T changes feature minimal deviation, which bears on the ST depression measured in leads aVF, V4, and V5 [M7, M11, M12, T2].",
+    "tag_ids": [
+      "M7",
+      "M11",
+      "M12",
+      "T2"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1756,
+      1925
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Training case C1 demonstrates a similar pattern where the model predicted STTC over MI despite a negative total net attribution share [E0, C1].",
+    "tag_ids": [
+      "E0",
+      "C1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1926,
+      2069
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "The contrast class MI had a low calibrated probability of 0.16 [P1].",
+    "tag_ids": [
+      "P1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      2098,
+      2166
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Attribution evidence towards STTC over MI is weak, with only 5 supporting cells and a total net ΔIG share of -0.017 [E0].",
+    "tag_ids": [
+      "E0"
+    ],
+    "is_unsupported": false,
+    "position": [
+      2167,
+      2288
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  },
+  {
+    "claim_text": "Delineation of QRS duration [M1] and T-wave polarity across eleven leads [M2-M8, M10-M13] was marked UNCERTAIN.",
+    "tag_ids": [
+      "M1",
+      "M2",
+      "M3",
+      "M4",
+      "M5",
+      "M6",
+      "M7",
+      "M8",
+      "M10",
+      "M11",
+      "M12",
+      "M13"
+    ],
+    "is_unsupported": false,
+    "position": [
+      2289,
+      2400
+    ],
+    "kind": "substantive",
+    "meta_reason": ""
+  }
+]

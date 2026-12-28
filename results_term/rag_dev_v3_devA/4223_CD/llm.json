@@ -1,0 +1,26 @@
+{
+  "text": "Summary\nCalled positive at the validation-tuned thresholds: CD (0.69) [P1]. The attribution evidence (ΔIG) explains why CD scored above NORM [P1]. The model's score for CD over NORM was supported primarily by QRS complexes in the inferior and high lateral leads and the ST segment in lead V6 [E1, E2, E3, E4].\n\nAttribution evidence\nLead aVF, QRS complex pushed the model towards CD over NORM [E1].\nLead III, QRS complex pushed the model towards CD over NORM [E2].\nLead aVL, QRS complex pushed the model towards CD over NORM [E3].\nLead V6, ST segment pushed the model towards CD over NORM [E4].\nLead aVL, undelineated samples pushed the model towards CD over NORM [E5].\nLead aVR, QRS complex pushed the model towards NORM over CD [E6].\nLead V3, QRS complex pushed the model towards NORM over CD [E7].\nLead V1, QRS complex pushed the model towards NORM over CD [E8].\nLead I, QRS complex pushed the model towards NORM over CD [E9].\n\nMeasured findings\nThe measured QRS duration is 86 ms, categorized as normal (< 110 ms), though marked UNCERTAIN [M1].\nThe Cornell voltage criterion is MET at 2.95 mV [M1].\nThe Sokolow-Lyon voltage criterion is not met [M1].\nST-segment levels across all measured leads are within standard thresholds [M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13].\nT-wave polarity is inverted in lead aVR [M5], flat UNCERTAIN in lead III [M4] and lead V1 [M8], and upright in leads I, II, aVL, aVF, and V2 through V6 [M2, M3, M6, M7, M9, M10, M11, M12, M13].\n\nReference context\nTextbook reference material defines a normal QRS duration as under 120 ms, which relates to the record's measured QRS duration of 86 ms [M1, T1].\nA similar training record also featured attribution where the QRS complex in lead aVF, lead III, and lead aVL pushed the model towards CD over NORM [E1, E2, E3, C2].\n\nLimitations and confidence\nThe overall net attribution evidence is weak, with a net ΔIG share of +0.016 and low individual cell shares [E0].\nThe contrast class NORM had a low calibrated probability of 0.30 [P1].\nThe measured QRS duration carries an UNCERTAIN designation [M1].",
+  "provider": "gemini",
+  "model": "gemini-3.6-flash",
+  "model_version": "3.6-flash-07-2026",
+  "stop_reason": "STOP",
+  "usage": {
+    "input_tokens": 4250,
+    "output_tokens": 637,
+    "thinking_tokens": 3456,
+    "total_tokens": 8343
+  },
+  "cost_usd": 0.0,
+  "request_id": "dT4ya9qIO-He694Pt-q14A4",
+  "cached": false,
+  "seconds": 44.83577189299103,
+  "request_hash": "e904815cf5d71cbb76419fcf3b580d4b3f55642bfe587828675a81c6c63b44f0",
+  "settings": {
+    "model": "gemini-3.6-flash",
+    "model_version": "3.6-flash-07-2026",
+    "temperature": 0.0,
+    "max_output_tokens": 16384,
+    "thinking_level": "medium",
+    "seed": 0
+  }
+}

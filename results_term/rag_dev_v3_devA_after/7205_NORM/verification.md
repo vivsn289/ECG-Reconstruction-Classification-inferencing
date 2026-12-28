@@ -1,0 +1,27 @@
+# Verification report (ecg_id 7205: NORM over MI)
+
+Substantive claims: 17 (pass 15, warn 2, fail 0); meta claims (about the references or the report; not counted): 0; untagged clinical sentences: 0
+Summary framing (record-level): ok (called positive: NORM)
+
+Failures per check: tag_completeness 0, tag_validity 0, semantic_consistency 0, attribution_crosscheck 0
+Warnings per check: tag_completeness 0, tag_validity 0, semantic_consistency 2, attribution_crosscheck 0
+
+| # | kind | status | claim | tags | check results |
+|---|---|---|---|---|---|
+| 1 | substantive | pass | Called positive at the validation-tuned thresholds: NORM (0.78). [P1] | P1 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **pass**<br>attribution_crosscheck: **pass** |
+| 2 | substantive | pass | The attribution evidence (ΔIG) explains why NORM scored above MI. [P1] | P1 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **pass**<br>attribution_crosscheck: **pass** |
+| 3 | substantive | pass | The model favored NORM over MI primarily due to QRS features in limb leads and the PR segment in Lead V2 [E1, E2, E3, E4]. | E1, E2, E3, E4 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **pass**<br>attribution_crosscheck: **pass** |
+| 4 | substantive | pass | The contrast class, MI, received a low probability of 0.20 [P1]. | P1 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **pass**<br>attribution_crosscheck: **pass** |
+| 5 | substantive | pass | The following cells pushed the model towards NORM over MI: Lead aVR, QRS complex [E1]; Lead I, QRS complex [E2]; Lead V2, PR segment [E3]; and Lead II, QRS complex [E4]. | E1, E2, E3, E4 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **pass**<br>attribution_crosscheck: **pass** |
+| 6 | substantive | pass | The following cells pushed the model towards MI over NORM: Lead V5, QRS complex [E5]; Lead V2, QRS complex [E6]; and Lead V3, T wave [E7]. | E5, E6, E7 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **pass**<br>attribution_crosscheck: **pass** |
+| 7 | substantive | pass | The net attribution evidence supporting NORM over MI is weak, with a total net share of +0.046 across 4 supporting cells and 3 opposing cells [E0]. | E0 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **pass**<br>attribution_crosscheck: **pass** |
+| 8 | substantive | pass | ST elevation is present in Lead V3 (+0.236 mV) [M10] and Lead V4 (+0.135 mV) [M11]. | M10, M11 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **pass**<br>attribution_crosscheck: **pass** |
+| 9 | substantive | pass | ST levels remain within normal thresholds in Lead I [M2], Lead II [M3], Lead III [M4], Lead aVR [M5], Lead aVL [M6], Lead aVF [M7], Lead V1 [M8], Lead V2 [M9], Lead V5 [M12], and Lead V6 [M13]. | M2, M3, M4, M5, M6, M7, M8, M9, M12, M13 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **pass**<br>attribution_crosscheck: **pass** |
+| 10 | substantive | pass | The QRS duration is measured at 82 ms (normal), but this measurement is marked UNCERTAIN [M1]. | M1 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **pass**<br>attribution_crosscheck: **pass** |
+| 11 | substantive | pass | Neither Sokolow-Lyon nor Cornell voltage criteria for hypertrophy are met [M1]. | M1 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **pass**<br>attribution_crosscheck: **pass** |
+| 12 | substantive | warn | Flat T waves are observed in Lead III [M4] and Lead V1 [M8], both marked UNCERTAIN. | M4, M8 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **warn** (t_flat in ['III', 'V1'] rests on UNCERTAIN measurements)<br>attribution_crosscheck: **pass** |
+| 13 | substantive | pass | Textbook passage [T3] notes that changes in leads V1 through V4 localize to the anterior wall, which bears directly on the measured ST elevation in Lead V3 [M10] and Lead V4 [M11]. | T3, M10, M11 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **pass**<br>attribution_crosscheck: **pass** |
+| 14 | substantive | warn | Training cases [C2, C3, C4, C5] describe records where QRS complexes in limb leads pushed the model towards NORM over MI while anterior leads pushed towards MI [E1, E2, E4, E6, E7]. | C2, C3, C4, C5, E1, E2, E4, E6, E7 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **warn** (claim states both directions in one sentence)<br>attribution_crosscheck: **pass** |
+| 15 | substantive | pass | The contrast class MI scored a low probability of 0.20 [P1]. | P1 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **pass**<br>attribution_crosscheck: **pass** |
+| 16 | substantive | pass | The attribution evidence for NORM over MI is weak and mixed, with a net ΔIG share of only +0.046 [E0]. | E0 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **pass**<br>attribution_crosscheck: **pass** |
+| 17 | substantive | pass | Delineation uncertainty affects the measured QRS duration [M1] and the T-wave polarity determinations in Lead III [M4] and Lead V1 [M8]. | M1, M4, M8 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **pass**<br>attribution_crosscheck: **pass** |

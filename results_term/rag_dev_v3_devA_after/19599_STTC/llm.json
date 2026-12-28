@@ -1,0 +1,26 @@
+{
+  "text": "Summary\nCalled positive at the validation-tuned thresholds: STTC (0.81). [P1]\nThe attribution evidence (ΔIG) explains why STTC scored above MI. [P1]\n The model assigned ST/T Change (STTC) a calibrated probability of 0.81, while Myocardial Infarction (MI) received 0.16 [P1]. The total net ΔIG share is -0.017 and 5 cells support STTC [E0]. Relative to a flat baseline, the regions listed mainly argue for MI, not for STTC [E0].\n\nAttribution evidence\nLead V4, QRS complex pushed the model towards STTC over MI [E1].\nLead II, ST segment pushed the model towards STTC over MI [E2].\nLead aVR, QRS complex pushed the model towards STTC over MI [E3].\nLead aVR, ST segment pushed the model towards STTC over MI [E4].\nLead V6, QRS complex pushed the model towards STTC over MI [E5].\nLead V1, QRS complex pushed the model towards MI over STTC [E6].\nLead V3, QRS complex pushed the model towards MI over STTC [E7].\nLead V2, QRS complex pushed the model towards MI over STTC [E8].\nLead III, QRS complex pushed the model towards MI over STTC [E9].\nLead V1, ST segment pushed the model towards MI over STTC [E10].\n\nMeasured findings\nRecord QRS duration was measured at 106 ms, which is normal but marked UNCERTAIN [M1].\nSokolow-Lyon and Cornell voltage criteria for hypertrophy were not met [M1].\nST depression was measured in lead aVF (-0.052 mV) [M7], lead V4 (-0.052 mV) [M11], and lead V5 (-0.064 mV) [M12].\nST segment levels were within standard thresholds in lead I [M2], lead II [M3], lead III [M4], lead aVR [M5], lead aVL [M6], lead V1 [M8], lead V2 [M9], lead V3 [M10], and lead V6 [M13].\nT waves were marked flat UNCERTAIN in leads I, II, III, aVR, aVL, aVF, V1, V3, V4, V5, and V6 [M2-M8, M10-M13].\nLead V2 showed an upright T wave [M9].\n\nReference context\nTextbook passage T2 notes that nonspecific ST-T changes feature minimal deviation, which bears on the ST depression measured in leads aVF, V4, and V5 [M7, M11, M12, T2].\nTraining case C1 demonstrates a similar pattern where the model predicted STTC over MI despite a negative total net attribution share [E0, C1].\n\nLimitations and confidence\nThe contrast class MI had a low calibrated probability of 0.16 [P1].\nAttribution evidence towards STTC over MI is weak, with only 5 supporting cells and a total net ΔIG share of -0.017 [E0].\nDelineation of QRS duration [M1] and T-wave polarity across eleven leads [M2-M8, M10-M13] was marked UNCERTAIN.",
+  "provider": "gemini",
+  "model": "gemini-3.6-flash",
+  "model_version": "3.6-flash-07-2026",
+  "stop_reason": "STOP",
+  "usage": {
+    "input_tokens": 4372,
+    "output_tokens": 758,
+    "thinking_tokens": 3566,
+    "total_tokens": 8696
+  },
+  "cost_usd": 0.0,
+  "request_id": "7z0ya8rBJ5ze694PvN6D8AQ",
+  "cached": true,
+  "seconds": 24.78852575000201,
+  "request_hash": "ee80bc32d1d36fe834f93d43582a18d62f52078f88e514cf3253346244f8376b",
+  "settings": {
+    "model": "gemini-3.6-flash",
+    "model_version": "3.6-flash-07-2026",
+    "temperature": 0.0,
+    "max_output_tokens": 16384,
+    "thinking_level": "medium",
+    "seed": 0
+  }
+}

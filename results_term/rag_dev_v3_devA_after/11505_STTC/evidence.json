@@ -1,0 +1,1199 @@
+{
+  "ecg_id": 11505,
+  "true_labels": [
+    "HYP",
+    "STTC"
+  ],
+  "evidence": {
+    "pred_class": "STTC",
+    "contrast_class": "HYP",
+    "contrast_source": "runner_up",
+    "runner_up_class": "HYP",
+    "probs": {
+      "NORM": 0.030850864275947316,
+      "MI": 0.08310384640397495,
+      "STTC": 0.9059695609996485,
+      "CD": 0.07776792752089465,
+      "HYP": 0.30994896630726465
+    },
+    "positive_labels": [
+      "STTC",
+      "HYP"
+    ],
+    "delineation_quality": "ok",
+    "granularity": "lead_x_segment",
+    "supporting": [
+      {
+        "lead": "V2",
+        "lead_index": 7,
+        "segment": "QRS",
+        "region_label": "QRS complex",
+        "signed_share": 0.01312812795538969,
+        "abs_share": 0.05787805805432375,
+        "amp_share": 0.05560276974500387,
+        "n_samples": 132
+      },
+      {
+        "lead": "V3",
+        "lead_index": 8,
+        "segment": "QRS",
+        "region_label": "QRS complex",
+        "signed_share": 0.011361198327719061,
+        "abs_share": 0.05198122876844202,
+        "amp_share": 0.05935738822867498,
+        "n_samples": 132
+      }
+    ],
+    "opposing": [
+      {
+        "lead": "V5",
+        "lead_index": 10,
+        "segment": "QRS",
+        "region_label": "QRS complex",
+        "signed_share": -0.032503890242242636,
+        "abs_share": 0.07479389139048628,
+        "amp_share": 0.07569628261998317,
+        "n_samples": 132
+      },
+      {
+        "lead": "V4",
+        "lead_index": 9,
+        "segment": "QRS",
+        "region_label": "QRS complex",
+        "signed_share": -0.028247418020988374,
+        "abs_share": 0.08626468976809282,
+        "amp_share": 0.07045434254033972,
+        "n_samples": 132
+      }
+    ],
+    "cells": [
+      {
+        "lead": "I",
+        "lead_index": 0,
+        "segment": "TP",
+        "region_label": "TP segment (baseline between beats)",
+        "signed_share": -0.0021548411292033006,
+        "abs_share": 0.0038188090213917988,
+        "amp_share": 0.008147347752432255,
+        "n_samples": 314
+      },
+      {
+        "lead": "I",
+        "lead_index": 0,
+        "segment": "P",
+        "region_label": "P wave",
+        "signed_share": -0.0004106031961274768,
+        "abs_share": 0.00440204639949495,
+        "amp_share": 0.004174576747888922,
+        "n_samples": 134
+      },
+      {
+        "lead": "I",
+        "lead_index": 0,
+        "segment": "PR",
+        "region_label": "PR segment",
+        "signed_share": 0.00012953075944385447,
+        "abs_share": 0.0005377597633822374,
+        "amp_share": 0.00047498052437365914,
+        "n_samples": 21
+      },
+      {
+        "lead": "I",
+        "lead_index": 0,
+        "segment": "QRS",
+        "region_label": "QRS complex",
+        "signed_share": 0.006201340065410245,
+        "abs_share": 0.019381720345070134,
+        "amp_share": 0.012269684512042526,
+        "n_samples": 132
+      },
+      {
+        "lead": "I",
+        "lead_index": 0,
+        "segment": "ST",
+        "region_label": "ST segment",
+        "signed_share": -0.0013778861218498538,
+        "abs_share": 0.006149720864555146,
+        "amp_share": 0.0057169401617329085,
+        "n_samples": 200
+      },
+      {
+        "lead": "I",
+        "lead_index": 0,
+        "segment": "T",
+        "region_label": "T wave",
+        "signed_share": -0.0008143171805335186,
+        "abs_share": 0.0013886581164201102,
+        "amp_share": 0.0033690463504432687,
+        "n_samples": 131
+      },
+      {
+        "lead": "I",
+        "lead_index": 0,
+        "segment": null,
+        "region_label": "undelineated samples (no wave label)",
+        "signed_share": 0.000511767183807261,
+        "abs_share": 0.006897322204093167,
+        "amp_share": 0.003991736924175601,
+        "n_samples": 68
+      },
+      {
+        "lead": "II",
+        "lead_index": 1,
+        "segment": "TP",
+        "region_label": "TP segment (baseline between beats)",
+        "signed_share": -0.004144626077889722,
+        "abs_share": 0.009107798408413113,
+        "amp_share": 0.011679907689522387,
+        "n_samples": 314
+      },
+      {
+        "lead": "II",
+        "lead_index": 1,
+        "segment": "P",
+        "region_label": "P wave",
+        "signed_share": -0.008889423592704237,
+        "abs_share": 0.011878931601094664,
+        "amp_share": 0.009734682061504248,
+        "n_samples": 134
+      },
+      {
+        "lead": "II",
+        "lead_index": 1,
+        "segment": "PR",
+        "region_label": "PR segment",
+        "signed_share": 0.00021396099830210832,
+        "abs_share": 0.001053471138053703,
+        "amp_share": 0.0012545767051562306,
+        "n_samples": 21
+      },
+      {
+        "lead": "II",
+        "lead_index": 1,
+        "segment": "QRS",
+        "region_label": "QRS complex",
+        "signed_share": 0.005272961868722225,
+        "abs_share": 0.033708243489257404,
+        "amp_share": 0.024145520732290007,
+        "n_samples": 132
+      },
+      {
+        "lead": "II",
+        "lead_index": 1,
+        "segment": "ST",
+        "region_label": "ST segment",
+        "signed_share": -0.004647915155642858,
+        "abs_share": 0.01663449702027703,
+        "amp_share": 0.01834657074166935,
+        "n_samples": 200
+      },
+      {
+        "lead": "II",
+        "lead_index": 1,
+        "segment": "T",
+        "region_label": "T wave",
+        "signed_share": -0.0015352098914068084,
+        "abs_share": 0.005310951790440494,
+        "amp_share": 0.008570782180766097,
+        "n_samples": 131
+      },
+      {
+        "lead": "II",
+        "lead_index": 1,
+        "segment": null,
+        "region_label": "undelineated samples (no wave label)",
+        "signed_share": 0.0010197231436847266,
+        "abs_share": 0.012103977491645795,
+        "amp_share": 0.006837594505705798,
+        "n_samples": 68
+      },
+      {
+        "lead": "III",
+        "lead_index": 2,
+        "segment": "TP",
+        "region_label": "TP segment (baseline between beats)",
+        "signed_share": -0.0006721855821962237,
+        "abs_share": 0.003430874438451149,
+        "amp_share": 0.008681955205193374,
+        "n_samples": 314
+      },
+      {
+        "lead": "III",
+        "lead_index": 2,
+        "segment": "P",
+        "region_label": "P wave",
+        "signed_share": -0.0028750457663138467,
+        "abs_share": 0.005864799205019424,
+        "amp_share": 0.006905862825922819,
+        "n_samples": 134
+      },
+      {
+        "lead": "III",
+        "lead_index": 2,
+        "segment": "PR",
+        "region_label": "PR segment",
+        "signed_share": 0.0002271747755348842,
+        "abs_share": 0.0010676145730180542,
+        "amp_share": 0.0009448834252769468,
+        "n_samples": 21
+      },
+      {
+        "lead": "III",
+        "lead_index": 2,
+        "segment": "QRS",
+        "region_label": "QRS complex",
+        "signed_share": -0.0013124446707126326,
+        "abs_share": 0.014658398003849998,
+        "amp_share": 0.015367807924312481,
+        "n_samples": 132
+      },
+      {
+        "lead": "III",
+        "lead_index": 2,
+        "segment": "ST",
+        "region_label": "ST segment",
+        "signed_share": -0.002411164461033913,
+        "abs_share": 0.011880692568034347,
+        "amp_share": 0.015039204234301825,
+        "n_samples": 200
+      },
+      {
+        "lead": "III",
+        "lead_index": 2,
+        "segment": "T",
+        "region_label": "T wave",
+        "signed_share": -0.0006532937745334893,
+        "abs_share": 0.0040417189548851195,
+        "amp_share": 0.009186869848347639,
+        "n_samples": 131
+      },
+      {
+        "lead": "III",
+        "lead_index": 2,
+        "segment": null,
+        "region_label": "undelineated samples (no wave label)",
+        "signed_share": 0.004732323131600625,
+        "abs_share": 0.008767828997681689,
+        "amp_share": 0.004291504838072687,
+        "n_samples": 68
+      },
+      {
+        "lead": "aVR",
+        "lead_index": 3,
+        "segment": "TP",
+        "region_label": "TP segment (baseline between beats)",
+        "signed_share": -0.004855508667042502,
+        "abs_share": 0.009623285760079973,
+        "amp_share": 0.009201661369502036,
+        "n_samples": 314
+      },
+      {
+        "lead": "aVR",
+        "lead_index": 3,
+        "segment": "P",
+        "region_label": "P wave",
+        "signed_share": -0.006124365186065088,
+        "abs_share": 0.013009129998256166,
+        "amp_share": 0.0066064808033385524,
+        "n_samples": 134
+      },
+      {
+        "lead": "aVR",
+        "lead_index": 3,
+        "segment": "PR",
+        "region_label": "PR segment",
+        "signed_share": 0.00022575957953786533,
+        "abs_share": 0.0014861201613492292,
+        "amp_share": 0.0008061924075253986,
+        "n_samples": 21
+      },
+      {
+        "lead": "aVR",
+        "lead_index": 3,
+        "segment": "QRS",
+        "region_label": "QRS complex",
+        "signed_share": 0.00919413417937522,
+        "abs_share": 0.03274025746879292,
+        "amp_share": 0.017272478263503237,
+        "n_samples": 132
+      },
+      {
+        "lead": "aVR",
+        "lead_index": 3,
+        "segment": "ST",
+        "region_label": "ST segment",
+        "signed_share": -0.0016023440974584173,
+        "abs_share": 0.014567204968638241,
+        "amp_share": 0.011058462146008112,
+        "n_samples": 200
+      },
+      {
+        "lead": "aVR",
+        "lead_index": 3,
+        "segment": "T",
+        "region_label": "T wave",
+        "signed_share": -0.0010688344129538008,
+        "abs_share": 0.003903712859778389,
+        "amp_share": 0.00467205504131348,
+        "n_samples": 131
+      },
+      {
+        "lead": "aVR",
+        "lead_index": 3,
+        "segment": null,
+        "region_label": "undelineated samples (no wave label)",
+        "signed_share": 0.002333837190778513,
+        "abs_share": 0.011457414105831376,
+        "amp_share": 0.00515018355550931,
+        "n_samples": 68
+      },
+      {
+        "lead": "aVL",
+        "lead_index": 4,
+        "segment": "TP",
+        "region_label": "TP segment (baseline between beats)",
+        "signed_share": -9.377555954013539e-05,
+        "abs_share": 0.0018504260296754998,
+        "amp_share": 0.005843124408395475,
+        "n_samples": 314
+      },
+      {
+        "lead": "aVL",
+        "lead_index": 4,
+        "segment": "P",
+        "region_label": "P wave",
+        "signed_share": 0.0003350912150474413,
+        "abs_share": 0.0025282256692753767,
+        "amp_share": 0.003303595541700213,
+        "n_samples": 134
+      },
+      {
+        "lead": "aVL",
+        "lead_index": 4,
+        "segment": "PR",
+        "region_label": "PR segment",
+        "signed_share": -4.525503062364544e-05,
+        "abs_share": 0.00043911124005099715,
+        "amp_share": 0.0003630366192939551,
+        "n_samples": 21
+      },
+      {
+        "lead": "aVL",
+        "lead_index": 4,
+        "segment": "QRS",
+        "region_label": "QRS complex",
+        "signed_share": -0.0006324777645005744,
+        "abs_share": 0.004613430414812674,
+        "amp_share": 0.005666539532810192,
+        "n_samples": 132
+      },
+      {
+        "lead": "aVL",
+        "lead_index": 4,
+        "segment": "ST",
+        "region_label": "ST segment",
+        "signed_share": 0.0005192665549370738,
+        "abs_share": 0.0038914918793108728,
+        "amp_share": 0.006312046084754197,
+        "n_samples": 200
+      },
+      {
+        "lead": "aVL",
+        "lead_index": 4,
+        "segment": "T",
+        "region_label": "T wave",
+        "signed_share": -0.000793494229537401,
+        "abs_share": 0.0025820096404304983,
+        "amp_share": 0.005474321438356719,
+        "n_samples": 131
+      },
+      {
+        "lead": "aVL",
+        "lead_index": 4,
+        "segment": null,
+        "region_label": "undelineated samples (no wave label)",
+        "signed_share": 0.0009694899487275149,
+        "abs_share": 0.004145776519228314,
+        "amp_share": 0.002068858226688524,
+        "n_samples": 68
+      },
+      {
+        "lead": "aVF",
+        "lead_index": 5,
+        "segment": "TP",
+        "region_label": "TP segment (baseline between beats)",
+        "signed_share": -0.0022955984089235108,
+        "abs_share": 0.005012660874246247,
+        "amp_share": 0.009222353722502694,
+        "n_samples": 314
+      },
+      {
+        "lead": "aVF",
+        "lead_index": 5,
+        "segment": "P",
+        "region_label": "P wave",
+        "signed_share": -0.004621622583403991,
+        "abs_share": 0.008650919368063793,
+        "amp_share": 0.008082279794822077,
+        "n_samples": 134
+      },
+      {
+        "lead": "aVF",
+        "lead_index": 5,
+        "segment": "PR",
+        "region_label": "PR segment",
+        "signed_share": -4.129459717866777e-06,
+        "abs_share": 0.0013074261683422132,
+        "amp_share": 0.001099440624249806,
+        "n_samples": 21
+      },
+      {
+        "lead": "aVF",
+        "lead_index": 5,
+        "segment": "QRS",
+        "region_label": "QRS complex",
+        "signed_share": -0.0011241161748663307,
+        "abs_share": 0.026795503827041697,
+        "amp_share": 0.019282032734940866,
+        "n_samples": 132
+      },
+      {
+        "lead": "aVF",
+        "lead_index": 5,
+        "segment": "ST",
+        "region_label": "ST segment",
+        "signed_share": -0.0017128315629483257,
+        "abs_share": 0.013570241620458468,
+        "amp_share": 0.01657028535122878,
+        "n_samples": 200
+      },
+      {
+        "lead": "aVF",
+        "lead_index": 5,
+        "segment": "T",
+        "region_label": "T wave",
+        "signed_share": -0.0016629069314126634,
+        "abs_share": 0.004546691894202818,
+        "amp_share": 0.008686910725007555,
+        "n_samples": 131
+      },
+      {
+        "lead": "aVF",
+        "lead_index": 5,
+        "segment": null,
+        "region_label": "undelineated samples (no wave label)",
+        "signed_share": 0.0034134369031384253,
+        "abs_share": 0.007638738480303507,
+        "amp_share": 0.005317495876195729,
+        "n_samples": 68
+      },
+      {
+        "lead": "V1",
+        "lead_index": 6,
+        "segment": "TP",
+        "region_label": "TP segment (baseline between beats)",
+        "signed_share": -0.0011052012261732525,
+        "abs_share": 0.0030244060966173277,
+        "amp_share": 0.005787967416734615,
+        "n_samples": 314
+      },
+      {
+        "lead": "V1",
+        "lead_index": 6,
+        "segment": "P",
+        "region_label": "P wave",
+        "signed_share": -0.002272724511063022,
+        "abs_share": 0.008640253103599187,
+        "amp_share": 0.005343599441070475,
+        "n_samples": 134
+      },
+      {
+        "lead": "V1",
+        "lead_index": 6,
+        "segment": "PR",
+        "region_label": "PR segment",
+        "signed_share": -0.00034060271338794286,
+        "abs_share": 0.001055680914840842,
+        "amp_share": 0.0004166211525721465,
+        "n_samples": 21
+      },
+      {
+        "lead": "V1",
+        "lead_index": 6,
+        "segment": "QRS",
+        "region_label": "QRS complex",
+        "signed_share": 0.00022842242844987922,
+        "abs_share": 0.041399334623350464,
+        "amp_share": 0.026506639896206812,
+        "n_samples": 132
+      },
+      {
+        "lead": "V1",
+        "lead_index": 6,
+        "segment": "ST",
+        "region_label": "ST segment",
+        "signed_share": -0.004969873779703832,
+        "abs_share": 0.020973822052355227,
+        "amp_share": 0.016110201070368535,
+        "n_samples": 200
+      },
+      {
+        "lead": "V1",
+        "lead_index": 6,
+        "segment": "T",
+        "region_label": "T wave",
+        "signed_share": 0.0003336234252679721,
+        "abs_share": 0.0032199124848403655,
+        "amp_share": 0.006545125351697849,
+        "n_samples": 131
+      },
+      {
+        "lead": "V1",
+        "lead_index": 6,
+        "segment": null,
+        "region_label": "undelineated samples (no wave label)",
+        "signed_share": 0.0019688038148777155,
+        "abs_share": 0.010424090038648418,
+        "amp_share": 0.004618152266645001,
+        "n_samples": 68
+      },
+      {
+        "lead": "V2",
+        "lead_index": 7,
+        "segment": "TP",
+        "region_label": "TP segment (baseline between beats)",
+        "signed_share": -0.0006344079196643085,
+        "abs_share": 0.003353497643326778,
+        "amp_share": 0.008398371670723348,
+        "n_samples": 314
+      },
+      {
+        "lead": "V2",
+        "lead_index": 7,
+        "segment": "P",
+        "region_label": "P wave",
+        "signed_share": 0.0019203086702762467,
+        "abs_share": 0.00713881645244063,
+        "amp_share": 0.005241272960867625,
+        "n_samples": 134
+      },
+      {
+        "lead": "V2",
+        "lead_index": 7,
+        "segment": "PR",
+        "region_label": "PR segment",
+        "signed_share": -0.00012885698870314583,
+        "abs_share": 0.0013382272456350312,
+        "amp_share": 0.0007725745426786803,
+        "n_samples": 21
+      },
+      {
+        "lead": "V2",
+        "lead_index": 7,
+        "segment": "QRS",
+        "region_label": "QRS complex",
+        "signed_share": 0.01312812795538969,
+        "abs_share": 0.05787805805432375,
+        "amp_share": 0.05560276974500387,
+        "n_samples": 132
+      },
+      {
+        "lead": "V2",
+        "lead_index": 7,
+        "segment": "ST",
+        "region_label": "ST segment",
+        "signed_share": -0.009168383851763077,
+        "abs_share": 0.027865952420521128,
+        "amp_share": 0.023984333872763768,
+        "n_samples": 200
+      },
+      {
+        "lead": "V2",
+        "lead_index": 7,
+        "segment": "T",
+        "region_label": "T wave",
+        "signed_share": -0.003924188755045443,
+        "abs_share": 0.010266387785288003,
+        "amp_share": 0.015817058590080826,
+        "n_samples": 131
+      },
+      {
+        "lead": "V2",
+        "lead_index": 7,
+        "segment": null,
+        "region_label": "undelineated samples (no wave label)",
+        "signed_share": 0.00472881719098291,
+        "abs_share": 0.022821850796214904,
+        "amp_share": 0.008503116311573284,
+        "n_samples": 68
+      },
+      {
+        "lead": "V3",
+        "lead_index": 8,
+        "segment": "TP",
+        "region_label": "TP segment (baseline between beats)",
+        "signed_share": -0.0016960304252509242,
+        "abs_share": 0.003696038272791227,
+        "amp_share": 0.011219770076297356,
+        "n_samples": 314
+      },
+      {
+        "lead": "V3",
+        "lead_index": 8,
+        "segment": "P",
+        "region_label": "P wave",
+        "signed_share": 0.0006306755413700772,
+        "abs_share": 0.0036253200180357274,
+        "amp_share": 0.0037230115975384836,
+        "n_samples": 134
+      },
+      {
+        "lead": "V3",
+        "lead_index": 8,
+        "segment": "PR",
+        "region_label": "PR segment",
+        "signed_share": 0.0002188784739413364,
+        "abs_share": 0.0013380006366344181,
+        "amp_share": 0.0013052483221085826,
+        "n_samples": 21
+      },
+      {
+        "lead": "V3",
+        "lead_index": 8,
+        "segment": "QRS",
+        "region_label": "QRS complex",
+        "signed_share": 0.011361198327719061,
+        "abs_share": 0.05198122876844202,
+        "amp_share": 0.05935738822867498,
+        "n_samples": 132
+      },
+      {
+        "lead": "V3",
+        "lead_index": 8,
+        "segment": "ST",
+        "region_label": "ST segment",
+        "signed_share": 0.0002319551371728067,
+        "abs_share": 0.008745785439401658,
+        "amp_share": 0.01710788583839592,
+        "n_samples": 200
+      },
+      {
+        "lead": "V3",
+        "lead_index": 8,
+        "segment": "T",
+        "region_label": "T wave",
+        "signed_share": -0.002703491433415475,
+        "abs_share": 0.008410894848875545,
+        "amp_share": 0.017436911608019762,
+        "n_samples": 131
+      },
+      {
+        "lead": "V3",
+        "lead_index": 8,
+        "segment": null,
+        "region_label": "undelineated samples (no wave label)",
+        "signed_share": 0.0037808540017143584,
+        "abs_share": 0.01576126266687456,
+        "amp_share": 0.008570830356241826,
+        "n_samples": 68
+      },
+      {
+        "lead": "V4",
+        "lead_index": 9,
+        "segment": "TP",
+        "region_label": "TP segment (baseline between beats)",
+        "signed_share": -0.000574119082491103,
+        "abs_share": 0.0030871325231427438,
+        "amp_share": 0.010389204511703738,
+        "n_samples": 314
+      },
+      {
+        "lead": "V4",
+        "lead_index": 9,
+        "segment": "P",
+        "region_label": "P wave",
+        "signed_share": -0.00023337630904449497,
+        "abs_share": 0.0021732278563975,
+        "amp_share": 0.0034010240263501346,
+        "n_samples": 134
+      },
+      {
+        "lead": "V4",
+        "lead_index": 9,
+        "segment": "PR",
+        "region_label": "PR segment",
+        "signed_share": 3.727746837571083e-05,
+        "abs_share": 0.0019049880720979722,
+        "amp_share": 0.0017052252626752137,
+        "n_samples": 21
+      },
+      {
+        "lead": "V4",
+        "lead_index": 9,
+        "segment": "QRS",
+        "region_label": "QRS complex",
+        "signed_share": -0.028247418020988374,
+        "abs_share": 0.08626468976809282,
+        "amp_share": 0.07045434254033972,
+        "n_samples": 132
+      },
+      {
+        "lead": "V4",
+        "lead_index": 9,
+        "segment": "ST",
+        "region_label": "ST segment",
+        "signed_share": -2.0233426820241925e-05,
+        "abs_share": 0.01144056714963491,
+        "amp_share": 0.01788598968761378,
+        "n_samples": 200
+      },
+      {
+        "lead": "V4",
+        "lead_index": 9,
+        "segment": "T",
+        "region_label": "T wave",
+        "signed_share": -0.00032080811009765247,
+        "abs_share": 0.002043101514678809,
+        "amp_share": 0.005177490053529029,
+        "n_samples": 131
+      },
+      {
+        "lead": "V4",
+        "lead_index": 9,
+        "segment": null,
+        "region_label": "undelineated samples (no wave label)",
+        "signed_share": -0.001996534362293248,
+        "abs_share": 0.008479400702055025,
+        "amp_share": 0.009056429040516444,
+        "n_samples": 68
+      },
+      {
+        "lead": "V5",
+        "lead_index": 10,
+        "segment": "TP",
+        "region_label": "TP segment (baseline between beats)",
+        "signed_share": -0.00041431488774458676,
+        "abs_share": 0.003477027499953211,
+        "amp_share": 0.010004084797632656,
+        "n_samples": 314
+      },
+      {
+        "lead": "V5",
+        "lead_index": 10,
+        "segment": "P",
+        "region_label": "P wave",
+        "signed_share": -0.0006094062562517227,
+        "abs_share": 0.0020750469539275243,
+        "amp_share": 0.0037815003030349224,
+        "n_samples": 134
+      },
+      {
+        "lead": "V5",
+        "lead_index": 10,
+        "segment": "PR",
+        "region_label": "PR segment",
+        "signed_share": -0.00025180273763684155,
+        "abs_share": 0.0008217330310932345,
+        "amp_share": 0.0008897644096906597,
+        "n_samples": 21
+      },
+      {
+        "lead": "V5",
+        "lead_index": 10,
+        "segment": "QRS",
+        "region_label": "QRS complex",
+        "signed_share": -0.032503890242242636,
+        "abs_share": 0.07479389139048628,
+        "amp_share": 0.07569628261998317,
+        "n_samples": 132
+      },
+      {
+        "lead": "V5",
+        "lead_index": 10,
+        "segment": "ST",
+        "region_label": "ST segment",
+        "signed_share": 0.0032208052736535375,
+        "abs_share": 0.02901186724331618,
+        "amp_share": 0.029805589738425134,
+        "n_samples": 200
+      },
+      {
+        "lead": "V5",
+        "lead_index": 10,
+        "segment": "T",
+        "region_label": "T wave",
+        "signed_share": 0.0007021992842992224,
+        "abs_share": 0.0028051481694225337,
+        "amp_share": 0.009922828432235579,
+        "n_samples": 131
+      },
+      {
+        "lead": "V5",
+        "lead_index": 10,
+        "segment": null,
+        "region_label": "undelineated samples (no wave label)",
+        "signed_share": 0.002379188481385112,
+        "abs_share": 0.01162349530054776,
+        "amp_share": 0.010349942636756636,
+        "n_samples": 68
+      },
+      {
+        "lead": "V6",
+        "lead_index": 11,
+        "segment": "TP",
+        "region_label": "TP segment (baseline between beats)",
+        "signed_share": -0.0007121868271007033,
+        "abs_share": 0.0036253941198530846,
+        "amp_share": 0.009544891394513704,
+        "n_samples": 314
+      },
+      {
+        "lead": "V6",
+        "lead_index": 11,
+        "segment": "P",
+        "region_label": "P wave",
+        "signed_share": 0.0003090936728735564,
+        "abs_share": 0.0025580386111995375,
+        "amp_share": 0.004284948188674705,
+        "n_samples": 134
+      },
+      {
+        "lead": "V6",
+        "lead_index": 11,
+        "segment": "PR",
+        "region_label": "PR segment",
+        "signed_share": -0.00024033380958771546,
+        "abs_share": 0.0006771892687711379,
+        "amp_share": 0.0007071288538077416,
+        "n_samples": 21
+      },
+      {
+        "lead": "V6",
+        "lead_index": 11,
+        "segment": "QRS",
+        "region_label": "QRS complex",
+        "signed_share": -0.004683245432479182,
+        "abs_share": 0.05095731912187944,
+        "amp_share": 0.05343911661780826,
+        "n_samples": 132
+      },
+      {
+        "lead": "V6",
+        "lead_index": 11,
+        "segment": "ST",
+        "region_label": "ST segment",
+        "signed_share": -0.0024195859758696274,
+        "abs_share": 0.02045358299967412,
+        "amp_share": 0.02376088138837407,
+        "n_samples": 200
+      },
+      {
+        "lead": "V6",
+        "lead_index": 11,
+        "segment": "T",
+        "region_label": "T wave",
+        "signed_share": -0.0003050162049010948,
+        "abs_share": 0.0031086695405527494,
+        "amp_share": 0.007861390032292387,
+        "n_samples": 131
+      },
+      {
+        "lead": "V6",
+        "lead_index": 11,
+        "segment": null,
+        "region_label": "undelineated samples (no wave label)",
+        "signed_share": 0.0028485710360835505,
+        "abs_share": 0.009214055457467394,
+        "amp_share": 0.008321224989000628,
+        "n_samples": 68
+      }
+    ],
+    "total_net_share": -0.07568365227698105,
+    "n_supporting": 2,
+    "n_opposing": 2,
+    "supporting_share_sum": 0.02448932628310875,
+    "opposing_share_sum": -0.06075130826323101,
+    "k": 5,
+    "min_share": 0.01,
+    "flags": [
+      "negative_total"
+    ],
+    "ecg_id": 11505,
+    "contrast_prob": 0.30994896630726465
+  },
+  "features": {
+    "delineation_quality": "ok",
+    "sex": "female",
+    "age": 83.0,
+    "qrs_duration_ms": 84.0,
+    "qrs_status": "normal (< 110 ms)",
+    "qrs_uncertain": true,
+    "sokolow_lyon_mv": 2.86320008225739,
+    "sokolow_lyon_met": false,
+    "cornell_mv": 1.2660000307369046,
+    "cornell_threshold_mv": 2.0,
+    "cornell_met": false,
+    "voltage_uncertain": false,
+    "leads": [
+      {
+        "lead": "I",
+        "st_j60_mv": -0.0009999995119869716,
+        "st_status": "within thresholds",
+        "st_elevation_threshold_mv": 0.1,
+        "r_amp_mv": 0.37199998944997786,
+        "s_amp_mv": 0.10919999573379754,
+        "t_polarity": "flat",
+        "n_beats": 13,
+        "st_uncertain": false,
+        "amp_uncertain": false,
+        "t_uncertain": true,
+        "uncertain_reasons": [
+          "flat T agrees < 90% (or kappa < 0.4) with PTB-XL+ reference measurements"
+        ]
+      },
+      {
+        "lead": "II",
+        "st_j60_mv": -0.03500000089406967,
+        "st_status": "within thresholds",
+        "st_elevation_threshold_mv": 0.1,
+        "r_amp_mv": 0.6552666575958331,
+        "s_amp_mv": 0.057999998331069946,
+        "t_polarity": "upright",
+        "n_beats": 13,
+        "st_uncertain": false,
+        "amp_uncertain": false,
+        "t_uncertain": false,
+        "uncertain_reasons": []
+      },
+      {
+        "lead": "III",
+        "st_j60_mv": -0.041000000387430194,
+        "st_status": "within thresholds",
+        "st_elevation_threshold_mv": 0.1,
+        "r_amp_mv": 0.39799999445676804,
+        "s_amp_mv": 0.06560000255703927,
+        "t_polarity": "upright",
+        "n_beats": 13,
+        "st_uncertain": false,
+        "amp_uncertain": false,
+        "t_uncertain": false,
+        "uncertain_reasons": []
+      },
+      {
+        "lead": "aVR",
+        "st_j60_mv": 0.01379999741911888,
+        "st_status": "within thresholds",
+        "st_elevation_threshold_mv": 0.1,
+        "r_amp_mv": 0.06120000332593918,
+        "s_amp_mv": 0.5048999890685082,
+        "t_polarity": "inverted",
+        "n_beats": 13,
+        "st_uncertain": false,
+        "amp_uncertain": false,
+        "t_uncertain": false,
+        "uncertain_reasons": []
+      },
+      {
+        "lead": "aVL",
+        "st_j60_mv": 0.020500000892207028,
+        "st_status": "within thresholds",
+        "st_elevation_threshold_mv": 0.1,
+        "r_amp_mv": 0.05879999751923606,
+        "s_amp_mv": 0.13719999735476449,
+        "t_polarity": "flat",
+        "n_beats": 13,
+        "st_uncertain": false,
+        "amp_uncertain": false,
+        "t_uncertain": true,
+        "uncertain_reasons": [
+          "flat T agrees < 90% (or kappa < 0.4) with PTB-XL+ reference measurements"
+        ]
+      },
+      {
+        "lead": "aVF",
+        "st_j60_mv": -0.03780000060796737,
+        "st_status": "within thresholds",
+        "st_elevation_threshold_mv": 0.1,
+        "r_amp_mv": 0.5216666668653488,
+        "s_amp_mv": 0.062000006437301636,
+        "t_polarity": "upright",
+        "n_beats": 13,
+        "st_uncertain": false,
+        "amp_uncertain": false,
+        "t_uncertain": false,
+        "uncertain_reasons": []
+      },
+      {
+        "lead": "V1",
+        "st_j60_mv": 0.08720000274479389,
+        "st_status": "within thresholds",
+        "st_elevation_threshold_mv": 0.1,
+        "r_amp_mv": 0.27633334541072446,
+        "s_amp_mv": 0.6078000050038099,
+        "t_polarity": "flat",
+        "n_beats": 13,
+        "st_uncertain": false,
+        "amp_uncertain": false,
+        "t_uncertain": true,
+        "uncertain_reasons": [
+          "flat T agrees < 90% (or kappa < 0.4) with PTB-XL+ reference measurements"
+        ]
+      },
+      {
+        "lead": "V2",
+        "st_j60_mv": 0.1224666697283586,
+        "st_status": "within thresholds",
+        "st_elevation_threshold_mv": 0.15,
+        "r_amp_mv": 0.6209999734535814,
+        "s_amp_mv": 1.2743999895950158,
+        "t_polarity": "upright",
+        "n_beats": 13,
+        "st_uncertain": false,
+        "amp_uncertain": false,
+        "t_uncertain": false,
+        "uncertain_reasons": []
+      },
+      {
+        "lead": "V3",
+        "st_j60_mv": 0.1026000015437603,
+        "st_status": "within thresholds",
+        "st_elevation_threshold_mv": 0.15,
+        "r_amp_mv": 0.8792999893426895,
+        "s_amp_mv": 1.2072000332176684,
+        "t_polarity": "upright",
+        "n_beats": 13,
+        "st_uncertain": false,
+        "amp_uncertain": false,
+        "t_uncertain": false,
+        "uncertain_reasons": []
+      },
+      {
+        "lead": "V4",
+        "st_j60_mv": -0.024200002849102023,
+        "st_status": "within thresholds",
+        "st_elevation_threshold_mv": 0.1,
+        "r_amp_mv": 1.7813999444246291,
+        "s_amp_mv": 0.6703999737898508,
+        "t_polarity": "upright",
+        "n_beats": 13,
+        "st_uncertain": false,
+        "amp_uncertain": false,
+        "t_uncertain": false,
+        "uncertain_reasons": []
+      },
+      {
+        "lead": "V5",
+        "st_j60_mv": -0.11089999619871378,
+        "st_status": "depressed",
+        "st_elevation_threshold_mv": 0.1,
+        "r_amp_mv": 2.2554000772535803,
+        "s_amp_mv": 0.38160000666975974,
+        "t_polarity": "inverted",
+        "n_beats": 13,
+        "st_uncertain": false,
+        "amp_uncertain": false,
+        "t_uncertain": false,
+        "uncertain_reasons": []
+      },
+      {
+        "lead": "V6",
+        "st_j60_mv": -0.08000000193715096,
+        "st_status": "depressed",
+        "st_elevation_threshold_mv": 0.1,
+        "r_amp_mv": 1.6131999756209552,
+        "s_amp_mv": 0.12779999375343323,
+        "t_polarity": "flat",
+        "n_beats": 13,
+        "st_uncertain": false,
+        "amp_uncertain": false,
+        "t_uncertain": true,
+        "uncertain_reasons": [
+          "flat T agrees < 90% (or kappa < 0.4) with PTB-XL+ reference measurements"
+        ]
+      }
+    ],
+    "notes": [
+      "QRS duration is measured from all 12 leads (onset to offset of the combined QRS, 500 Hz).",
+      "S amplitudes are the deepest negative QRS deflection (Q, S or QS), as used by the voltage criteria.",
+      "ST is measured at J + 60 ms in single leads; the published criteria use the J point and two contiguous leads."
+    ],
+    "signal_fs": 500,
+    "version": 2
+  },
+  "query": "STTC (ST/T change) versus HYP (hypertrophy). Towards STTC over HYP: QRS complex in V2, V3. Towards HYP over STTC: QRS complex in V5, V4. Total net evidence negative.",
+  "case_query": "Attribution evidence. Supporting cells: QRS complex in V2 (+0.01); QRS complex in V3 (+0.01). Opposing cells: QRS complex in V5 (-0.03); QRS complex in V4 (-0.03). Net share -0.08; 2 supporting and 2 opposing cells; delineation ok. Measured features: QRS duration 84 ms; Sokolow-Lyon voltage 2.9 mV; Cornell voltage 1.3 mV; ST depression in V5, V6; T-wave inversion in V5; flat T wave in I, aVL, V1, V6.",
+  "textbook": [
+    {
+      "id": "cd_001",
+      "sim": 0.3934212625026703
+    },
+    {
+      "id": "sttc_010",
+      "sim": 0.3853662610054016
+    },
+    {
+      "id": "hyp_012",
+      "sim": 0.37384092807769775
+    },
+    {
+      "id": "norm_009",
+      "sim": 0.3616793155670166
+    },
+    {
+      "id": "norm_004",
+      "sim": 0.35821622610092163
+    }
+  ],
+  "cases": [
+    {
+      "id": 18769,
+      "sim": 0.9897205829620361,
+      "true": [
+        "CD",
+        "HYP"
+      ],
+      "pred": "CD",
+      "contrast": "HYP"
+    },
+    {
+      "id": 16408,
+      "sim": 0.9860712289810181,
+      "true": [
+        "CD",
+        "STTC"
+      ],
+      "pred": "STTC",
+      "contrast": "HYP"
+    },
+    {
+      "id": 2275,
+      "sim": 0.9838875532150269,
+      "true": [
+        "HYP",
+        "STTC"
+      ],
+      "pred": "STTC",
+      "contrast": "HYP"
+    },
+    {
+      "id": 20077,
+      "sim": 0.982764482498169,
+      "true": [
+        "CD",
+        "MI",
+        "STTC"
+      ],
+      "pred": "CD",
+      "contrast": "STTC"
+    },
+    {
+      "id": 18870,
+      "sim": 0.9824867248535156,
+      "true": [
+        "CD"
+      ],
+      "pred": "CD",
+      "contrast": "STTC"
+    }
+  ]
+}
