@@ -1,0 +1,564 @@
+\documentclass[conference]{IEEEtran}
+% Only packages present in a minimal TeX Live (texlive-latex-base) are used.
+% Times (texlive-fonts-recommended) is not installed here: Latin Modern instead
+% (see ot1ptm.fd / t1ptm.fd in this folder, which map IEEEtran's ptm to lmr).
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{array}
+\usepackage{url}
+
+\newcommand{\dig}{$\Delta$IG}
+\newcommand{\pp}{\,pp}
+\renewcommand{\arraystretch}{1.08}
+
+\begin{document}
+
+\title{From Waveform to Words: Faithful, Grounded Explanations for Multi-Label ECG Diagnosis}
+
+\author{\IEEEauthorblockN{Vivaswan Rai}
+\IEEEauthorblockA{Indian Institute of Technology Hyderabad\\
+es24btech11040@iith.ac.in}}
+
+\maketitle
+
+\begin{abstract}
+Deep networks read 12-lead ECGs well, but a clinician cannot check a probability, heatmaps
+are often unreliable, and language models asked to explain a diagnosis invent findings. We
+build and evaluate a pipeline that goes from waveform to a checked text explanation on
+PTB-XL. A residual CNN with efficient channel attention and a Transformer (BCE, Platt
+calibration, per-class thresholds, all frozen before testing) reaches a fold-10 macro-AUROC
+of $0.917\pm0.002$ over three seeds, with calibrated ECE $0.021$. Contrastive Integrated
+Gradients (\dig{}, predicted minus runner-up class), pooled into lead$\times$segment cells
+from real beat delineation, was tested in a pre-registered study on 300 test records: it
+beats a model-free amplitude control on deletion ($+3.09$ logit-AUC) and insertion ($+2.72$),
+but its magnitudes correlate $\rho=0.79$ with amplitude and survive model randomization,
+while its sign does not. Explanations grounded in signed cell evidence, validated
+measurements and evidence-only retrieval cut the rate of waveform claims contradicted by
+PTB-XL+ from $68\%$ to $19\%$ ($+49.5$\pp{} [$23.5$, $74.9$]) with a small local model,
+but not the number of errors per report. We report what failed as well as what worked.
+\end{abstract}
+
+\begin{IEEEkeywords}
+ECG classification, PTB-XL, explainability, integrated gradients, faithfulness,
+calibration, retrieval-augmented generation, hallucination
+\end{IEEEkeywords}
+
+%======================================================================
+\section{Introduction}
+%======================================================================
+
+\textit{Motivation.} The 12-lead ECG is among the most frequently recorded clinical tests, and
+reading it takes trained attention that is not always available. Deep networks trained on
+large public datasets now classify ECGs at a level that makes assistance plausible
+\cite{wagner2020,strodthoff2021}. Three problems block their use. First, a probability is
+not an explanation: a reader cannot see \emph{which} part of the trace drove it. Second,
+saliency heatmaps, the usual answer, can look convincing and still be insensitive to the
+model they claim to explain \cite{adebayo2018}. Third, a language model asked to turn a
+prediction into prose will readily state findings that are not in the record; such
+hallucinations are a known failure of text generation \cite{ji2023}, and in a medical report
+they are dangerous precisely because they read fluently.
+
+\textit{Prior work.} PTB-XL \cite{wagner2020} (published on PhysioNet \cite{goldberger2000})
+provides 21{,}799 10-s 12-lead records with five diagnostic superclasses and a recommended
+ten-fold split; Strodthoff \emph{et al.} \cite{strodthoff2021} benchmarked deep models on it
+(superclass macro-AUROC $0.930$ for the best single model). PTB-XL+ \cite{strodthoff2023}
+adds fiducial points and measurements from three independent algorithms (GE 12SL, Uni-G,
+ECGDeli), which we use as an independent reference. Integrated Gradients (IG)
+\cite{sundararajan2017} attributes a logit to input samples and satisfies
+\emph{completeness}: the attributions sum to the logit change from a baseline. Adebayo
+\emph{et al.} \cite{adebayo2018} showed that many saliency methods survive randomization of
+the model weights, i.e.\ they describe the input more than the model. Deletion and insertion
+curves \cite{petsiuk2018} measure whether the regions an explanation ranks highest actually
+move the output. Modern networks are often miscalibrated, which post-hoc scaling corrects
+\cite{guo2017}. Retrieval-augmented generation (RAG) conditions a generator on retrieved
+documents \cite{lewis2020} and is a common remedy for hallucination, but grounding a model
+in evidence does not by itself guarantee that it uses the evidence correctly \cite{ji2023}.
+
+\textit{Context.} The classifier, the contrastive IG code and a first RAG pipeline with a
+four-check verifier existed before this course; the term's work is the evaluation and the
+extensions listed below.
+
+\textit{Contributions.}
+\begin{enumerate}
+\item A leakage-free retraining of the classifier on folds 1--8, with calibration and
+thresholds chosen on fold 9 and frozen before a single fold-10 evaluation (3 seeds).
+\item A corrected and verified IG implementation (midpoint rule, completeness-based step count).
+\item Real beat delineation that turns sample attributions into lead$\times$segment cells,
+checked against PTB-XL+.
+\item A pre-registered faithfulness study of \dig{} with an amplitude control,
+randomization and robustness tests, plus a post-hoc analysis of the attribution sign.
+\item A grounded explanation pipeline (signed evidence, validated measurements,
+evidence-only retrieval) and a pre-registered hallucination study with an independent
+rule-based judge.
+\end{enumerate}
+
+%======================================================================
+\section{Materials and Methods}
+%======================================================================
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/pipeline.pdf}
+\caption{Pipeline. Top: prediction and contrastive attribution. Bottom: attribution pooled
+into cells, combined with measured features, retrieved cases and a tagged prompt; the
+verifier checks the generated claims against the evidence.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Dataset and splits}
+We use PTB-XL v1.0.3 \cite{wagner2020} at 100\,Hz (one $12\times1000$ window per record) with
+its five superclasses NORM, MI (myocardial infarction), STTC (ST/T change), CD (conduction
+disturbance) and HYP (hypertrophy) as a multi-label target. The recommended
+\texttt{strat\_fold} split is used strictly: folds 1--8 for training (also the only source of
+the retrieval index, 17{,}084 cases), fold 9 (2{,}146 labelled records) for \emph{every}
+choice (epoch, calibration, thresholds, IG steps, feature parameters, prompts, judge rules),
+and fold 10 (2{,}158 records) only for final evaluations, each run once from a clean,
+committed tree. PTB-XL+ v1.0.1 \cite{strodthoff2023} is the measurement reference: 12SL and
+Uni-G measurements, ECGDeli fiducial points.
+
+\subsection{Problem statement and specific goals}
+Given a 12-lead ECG, produce (i) calibrated superclass probabilities, (ii) an attribution
+that answers ``why the predicted class rather than the runner-up'', and (iii) a text report
+whose record-specific claims are supported by the record. Goals: G1, a classifier evaluated
+without leakage and compared with \cite{strodthoff2021}; G2, evidence that the attribution
+is faithful to the model and not merely to signal amplitude; G3, a measurable reduction of
+hallucinated waveform claims by grounding, judged independently of our own verifier.
+
+\subsection{Classifier}
+A four-stage residual 1-D CNN with efficient channel attention (ECA) \cite{wang2020}
+produces a feature sequence that a two-layer, four-head pre-norm Transformer encoder
+\cite{vaswani2017} pools into five logits. Training uses \texttt{BCEWithLogitsLoss} with a
+per-class \texttt{pos\_weight} from the training folds, AdamW (lr $10^{-3}$, weight decay
+$10^{-2}$), batch 32, up to 50 epochs, and early stopping (patience 10) on fold-9
+macro-AUROC; seeds 42, 43, 44. Because \texttt{pos\_weight} inflates the raw sigmoid, we
+fit post-hoc calibration on fold 9 \cite{guo2017}: the simplest of temperature, per-class
+temperature and per-class Platt scaling ($p_c=\sigma(a_c z_c+b_c)$) that is not clearly
+beaten in 5-fold cross-validated NLL inside fold 9; Platt was selected. Per-class thresholds
+maximise fold-9 F1 of the calibrated probabilities. Checkpoints, calibration and thresholds
+were then frozen by SHA-256, and the fold-10 script refuses any other pair.
+
+\subsection{Contrastive Integrated Gradients}
+For input $x\in\mathbb{R}^{12\times1000}$, baseline $b$ (per-lead mean), predicted class $p$
+and runner-up $r$ (the two highest \emph{calibrated} probabilities), we attribute the logit
+margin $g=f_p-f_r$:
+\begin{equation}
+\begin{aligned}
+\Delta\mathrm{IG}_i&=(x_i-b_i)\int_0^1\frac{\partial g\big(b+\alpha(x-b)\big)}{\partial x_i}\,d\alpha\\
+&\approx\frac{x_i-b_i}{m}\sum_{k=0}^{m-1}\frac{\partial g\big(b+\alpha_k(x-b)\big)}{\partial x_i},
+\end{aligned}
+\end{equation}
+with the midpoint rule $\alpha_k=(k+\tfrac12)/m$. By completeness
+$\sum_i\Delta\mathrm{IG}_i\approx g(x)-g(b)$: a positive cell moves the margin towards $p$
+\emph{relative to a flat baseline}. Since ReLU and LayerNorm make the integrand rough near
+the baseline, $m$ was chosen by measuring the relative completeness gap on 50 fold-9
+records: $m=256$ is the smallest step count with per-pass median gap $<5\%$ and 90th
+percentile $<10\%$ (1.63\% and 8.82\%; 128 steps gave 2.99\% and 16.67\%). TF32 is
+disabled during attribution.
+
+\subsection{Beat delineation and lead$\times$segment cells}
+NeuroKit2's wavelet delineator \cite{makowski2021} on lead II gives P, PR, QRS, ST, T and
+TP (isoelectric) segments, applied to all 12 leads; samples that cannot be assigned safely
+(before the first beat, after the last T offset, gaps suggesting a missed beat) are
+``unknown''. A cell is (lead, segment type), up to 84 per record, and its score is the sum
+of \dig{} over its samples. Against ECGDeli points on 300 fold-9 records the median
+boundary error is 16--22\,ms (mean of medians 17.6\,ms); T onset and T offset are the
+weakest (p90 112 and 288\,ms). Record quality is ok, partial or failed.
+
+\subsection{Pre-registered faithfulness protocol}
+A protocol fixing every method, statistic and verdict rule was committed before \dig{} was
+computed on fold 10. Subset T: 300 fold-10 records, 60 per predicted class (equal
+allocation, seed 0), delineation ok or partial (3 failed records excluded). Methods: \dig{},
+IG of the predicted logit, Gradient$\times$Input, five random cell orders, and an
+\textbf{amplitude control} $|x-b|$. Because $\mathrm{IG}_i=(x_i-b_i)\cdot\overline{\partial
+f}$, large deflections collect attribution mechanically; $|x-b|$ keeps that factor and
+removes the model, so a method is informative only to the extent that it beats it.
+\emph{Deletion}: replace cells in rank order with the replacement signal (channel mean, or a
+Gaussian blur with $\sigma=100$\,ms fixed a priori) and record the margin; \emph{insertion}
+restores cells into the replacement. The x-axis is the fraction of the 12{,}000 samples, so
+long cells are not favoured. The \textbf{primary endpoint} is the \dig{}$-$amplitude AUC
+difference on the margin, channel-mean replacement, for deletion \emph{and} insertion, with
+95\% bootstrap CIs stratified by class (2{,}000 resamples). Secondary analyses: a cascading
+model-randomization test (head to input, Spearman $\rho$ of cell scores) \cite{adebayo2018};
+robustness to the baseline and to white noise (30/20/10\,dB); and per-class enrichment of
+$|\Delta\mathrm{IG}|$ share over amplitude share in six clinical hypotheses (e.g.\ ST in MI, QRS in CD).
+
+\subsection{Grounded RAG pipeline}
+For each record the prompt contains (1) calibrated probabilities and positive calls; (2)
+the \textbf{signed} \dig{} cells with their share of the record's total $|\Delta\mathrm{IG}|$, tagged
+E1, E2, \dots; (3) \textbf{measured features} M1--M13 from the 500\,Hz signal (QRS duration
+from 12-lead spatial velocity, R/S amplitudes, Sokolow-Lyon and Cornell voltage, ST at
+J+60\,ms against the Fourth Universal Definition thresholds \cite{thygesen2018}, T
+polarity), each validated against PTB-XL+ on 300 fold-9 records, with unreliable ones
+(QRS duration, flat and biphasic T) always marked UNCERTAIN; (4) the five most similar
+training cases from a FAISS index \cite{johnson2021} of Sentence-BERT embeddings
+\cite{reimers2019}. Case texts are \textbf{evidence-only} (cells, net share, features; no
+class names or labels): with class-named texts, 98.6\% of retrieved cases shared the query's
+predicted class, so retrieval simply echoed the prediction; with evidence-only texts it
+is 52.8\% (chance 29.4\%). The model must tag every claim. A verifier then runs four
+checks: (1) a clinical claim cites a tag, (2) every tag exists, (3) the claim agrees with
+the items it cites, (4) its directional statements agree with the full signed cell table.
+The verifier was developed on fold-9 set A only.
+
+\subsection{Hallucination evaluation design}
+A second protocol was committed before generation. Sixty fold-10 records (12 per predicted
+class) were explained by \texttt{Qwen2.5-3B-Instruct} \cite{qwen2024} (4-bit, greedy, 600
+new tokens) under five conditions: \textbf{A} unconstrained (probabilities only), \textbf{B}
+grounded, \textbf{C} B filtered by the verifier, \textbf{C2} B filtered by the content
+checks 3--4 only, \textbf{D} B without features, \textbf{E} B without retrieved cases.
+Textbook passages were excluded from all conditions because they have no traceable
+source. An \textbf{independent rule-based judge}, which imports nothing from the verifier,
+splits reports into claims, keeps record-specific ones, and scores waveform claims against
+\textbf{PTB-XL+} (Uni-G ST at J+60, T polarity, 12SL QRS duration and voltages, Uni-G Q
+waves), and separately against our own evidence. Its agreement with an independent LLM
+annotator was measured on 40 sampled claims (Section~\ref{sec:halluc}).
+
+%======================================================================
+\section{Results}
+%======================================================================
+
+\subsection{Classifier}
+Table~\ref{tab:clf} gives fold-10 results. Macro-AUROC is $0.917\pm0.002$, about $0.013$
+below the best single model of \cite{strodthoff2021} on their test split; HYP is the
+weakest class. Calibration lowers macro ECE from $0.094$ to $0.021$
+and Brier from $0.109$ to $0.087$; tuned thresholds raise macro-F1 from $0.711$ to $0.730$,
+mostly through precision. Fold-9 to fold-10 drops are small (macro-AUROC $0.927\to0.917$
+for seed 42), consistent with selection on fold 9 only.
+
+\begin{table}[t]
+\centering
+\caption{Fold 10 (2{,}158 records), mean $\pm$ std over seeds 42/43/44. F1 at tuned
+thresholds on calibrated probabilities; ECE (15 equal-width bins) raw $\to$ calibrated.}
+\label{tab:clf}
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{lccc}
+\hline
+Class & AUROC & F1 (tuned) & ECE raw $\to$ cal. \\
+\hline
+NORM & $0.939\pm0.001$ & $0.852\pm0.006$ & $0.059\to0.025$ \\
+MI   & $0.917\pm0.004$ & $0.726\pm0.009$ & $0.082\to0.020$ \\
+STTC & $0.928\pm0.000$ & $0.757\pm0.002$ & $0.102\to0.025$ \\
+CD   & $0.909\pm0.004$ & $0.734\pm0.013$ & $0.109\to0.019$ \\
+HYP  & $0.893\pm0.002$ & $0.584\pm0.019$ & $0.116\to0.015$ \\
+\textbf{Macro} & $\mathbf{0.917\pm0.002}$ & $\mathbf{0.730\pm0.002}$ & $\mathbf{0.094\to0.021}$ \\
+\hline
+\multicolumn{4}{l}{Strodthoff \emph{et al.} \cite{strodthoff2021}, superclass macro-AUROC:}\\
+\multicolumn{4}{l}{\quad resnet1d\_wang $0.930$, xresnet1d101 $0.928$, ensemble $0.934$}\\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Faithfulness of \dig{} (pre-registered, fold 10)}
+IG completeness held on the test subset (median relative gap of \dig{} 1.7\%). The primary
+endpoint is met (Table~\ref{tab:faith}, Fig.~\ref{fig:curves}): ranking cells by \dig{}
+destroys the margin faster and restores it faster than amplitude, in 87\% and 88\% of
+records. \dig{} also beats IG(pred), Grad$\times$Input and random orders on the margin, and
+the result holds with the blurred replacement. As expected, on the predicted logit alone
+IG(pred) beats \dig{} (deletion advantage $-0.57$ [$-0.70$, $-0.45$]): each method is most
+faithful to its own target. Ranking cells by the positive part only is clearly worse than
+the net signed sum ($2.12$ [$1.78$, $2.46$]).
+
+\begin{table}[t]
+\centering
+\caption{Advantage of \dig{} in logit-AUC on the margin (positive favours \dig{}), 300
+fold-10 records, 95\% CI; every blur CI also excludes 0. Primary endpoint in bold.}
+\label{tab:faith}
+\footnotesize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{lcccc}
+\hline
+& \multicolumn{2}{c}{channel mean} & \multicolumn{2}{c}{Gaussian blur} \\
+vs & deletion & insertion & deletion & insertion \\
+\hline
+Amplitude & $\mathbf{3.09}$ {\scriptsize[2.75, 3.44]} & $\mathbf{2.72}$ {\scriptsize[2.45, 3.00]} & 2.50 & 1.91\\
+Random & 3.96 {\scriptsize[3.70, 4.21]} & 3.65 {\scriptsize[3.44, 3.88]} & 3.13 & 2.87\\
+IG(pred) & 0.67 {\scriptsize[0.51, 0.84]} & 0.50 {\scriptsize[0.36, 0.66]} & 0.46 & 0.33\\
+Grad$\times$Inp. & 1.35 {\scriptsize[1.08, 1.63]} & 0.92 {\scriptsize[0.65, 1.19]} & 0.98 & 0.46\\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/curves.pdf}
+\caption{Mean deletion and insertion curves of the logit margin (300 fold-10 records,
+channel-mean replacement). Ranking by \dig{} (blue) removes and restores the margin fastest;
+the amplitude control (dark grey) is far closer to random.}
+\label{fig:curves}
+\end{figure}
+
+\textit{Sign versus magnitude.} Table~\ref{tab:sign} shows the less flattering half. The
+\emph{magnitude} of \dig{} per cell correlates $\rho=0.79$ with $|x-b|$ and keeps $\rho\approx0.7$
+after the whole network is re-initialised, the pattern Adebayo \emph{et al.} warn about
+\cite{adebayo2018}. The \emph{sign} decorrelates as soon as the head is randomized
+($\rho\approx0$). The signed ranking is also the fragile one: changing the baseline from
+channel mean to blur keeps $|\cdot|$ at $\rho=0.83$ but signed at $0.42$. The pre-registered
+enrichment hypotheses ``held'' for ST in MI and STTC, QRS in CD and precordial QRS in HYP
+and were contradicted for T in MI and STTC, but NORM shows the same QRS (1.38) and ST (1.30)
+enrichment as CD (1.41, 1.30): the magnitude pattern is a property of the model, not of a
+diagnosis. The model-specific information is in the sign.
+
+\begin{table}[t]
+\centering
+\caption{Sign vs magnitude of \dig{} cell scores (Spearman $\rho$, median [IQR] over 300
+records). Rows 1--2: trained vs randomized model.}
+\label{tab:sign}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcc}
+\hline
+& $|\Delta$IG$|$ per cell & signed $\Delta$IG \\
+\hline
+head randomized & 0.95 [0.93, 0.97] & $-0.08$ [$-0.36$, 0.27] \\
+all layers randomized & 0.76 [0.65, 0.84] & 0.02 [$-0.07$, 0.10] \\
+vs amplitude $|x-b|$ & 0.79 [0.69, 0.86] & -- \\
+blur vs mean baseline & 0.83 [0.76, 0.87] & 0.42 [0.30, 0.53] \\
+10\,dB noise vs clean & 0.94 [0.91, 0.96] & 0.67 [0.59, 0.77] \\
+\hline
+\end{tabular}
+\end{table}
+
+\textit{Contrast-pair evidence (post hoc, from saved fold-10 attributions).} Grouping records
+by (predicted, contrast) pair, the signed net share of a segment type is reproducible from
+fold 9 to fold 10: 29 of 49 fold-9 expectations hold, 19 are inconclusive at $n=15$--33 and
+one is contradicted. Fig.~\ref{fig:pairs} shows that QRS favours MI and HYP over STTC
+($+0.089$, $+0.100$) and the T wave favours NORM over STTC ($+0.055$), whatever side is
+predicted: in STTC-predicted records QRS points towards the contrast class. ST carries
+almost no net evidence, contrary to the clinical prior. Effects are a few percent of the
+record's $|\Delta\mathrm{IG}|$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/pairs.pdf}
+\caption{Signed \dig{} net share of QRS, ST and T by contrast pair (fold 10, pairs with
+$\geq15$ records, mean and 95\% CI). Exploratory and post hoc.}
+\label{fig:pairs}
+\end{figure}
+
+\subsection{Measured features}
+Table~\ref{tab:feat} summarises the validation against PTB-XL+ (300 fold-9 records, before
+and after fixing four bugs). The largest error was a definition bug: S was taken as the
+minimum \emph{after} the R peak, so a QS complex gave $S=0$. Record 2727 (Fig.~\ref{fig:ex})
+had V1 $S=0.00$\,mV and Sokolow-Lyon $3.31$\,mV ``not met''; the reference algorithms give a
+0.6\,mV QS and $4.18/4.14$\,mV (met), and the fixed code gives $4.2$\,mV. The generated report
+repeated the wrong value, and the verifier passed it, because the claim matched its cited
+tag exactly. The report was not regenerated after the fix (no new LLM calls).
+
+\begin{table}[t]
+\centering
+\caption{Measured features vs PTB-XL+ (300 fold-9 records), before $\to$ after the fixes.
+Agreement in \%, $\kappa$ after.}
+\label{tab:feat}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llcc}
+\hline
+Feature & ref. & before $\to$ after & $\kappa$ / $r$ \\
+\hline
+S amplitude (per lead) & 12SL & $r$ $0.820\to0.995$ & -- \\
+QRS duration & 12SL & $r$ $0.247\to0.683$ & -- \\
+Sokolow-Lyon $\geq3.5$\,mV & 12SL & $97.0\to99.7$ & 0.977 \\
+Cornell voltage & 12SL & $96.0\to100.0$ & 1.000 \\
+QRS $\geq120$\,ms & 12SL & $66.1\to92.8$ & 0.549 \\
+ST elevation (J+60) & Uni-G & $95.6\to95.9$ & 0.725 \\
+T inverted & Uni-G & $96.5\to96.7$ & 0.850 \\
+T flat (UNCERTAIN) & 12SL & $88.6\to89.3$ & 0.710 \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/ex2727.pdf}
+\caption{Record 2727 before and after the S-wave fix. The pre-fix report (fold-9 development
+run) states the wrong voltage verdict, faithfully copied from our own measurement.}
+\label{fig:ex}
+\end{figure}
+
+\subsection{Hallucination of generated reports (fold 10)}
+\label{sec:halluc}
+\textit{Waveform claims, A vs B.} Of the unconstrained model's waveform claims, 68.4\% (13/19)
+are contradicted by PTB-XL+, against 18.9\% (18/95) for the grounded prompt, a paired
+difference of $+49.5$\pp{} [$+23.5$, $+74.9$] (Table~\ref{tab:halluc}). Against our own
+evidence the rate falls from 23.0\% to 8.5\%. But the grounded model makes far more
+record-specific claims (16.6 vs 1.8 per report), so unsupported claims \emph{per report} do
+not fall (0.22 vs 0.30; difference $-0.08$ [$-0.32$, $+0.12$]). Of B's 18 contradicted
+waveform claims, 13 copy our measurement faithfully where it disagrees with PTB-XL+; only 5
+are wrong against both. Removing retrieved cases (E) raises the rate to 31.7\%, driven by ST
+elevation (19/27 unsupported), but the CI of the difference includes 0. D forbids waveform
+findings without features, and the model complied, so D has none to judge.
+
+\textit{The verifier with a 3B model.} Qwen2.5-3B rarely tags claims (about 12 format
+failures per report), so the full verifier (C) removes almost everything (0.72 claims
+left); its 0\% error is an empty report. The content checks alone (C2) remove some wrong
+attribution claims (8.5\%$\to$5.5\% vs our evidence; $+3.0$\pp{} [$+1.1$, $+5.4$]) but no
+waveform error, since untagged claims are never content-checked.
+
+\textit{Judge check.} On 40 sampled claims the judge agrees with an independent LLM
+annotator (not a human) on 55\% of three-way labels ($\kappa=0.31$) and on 90\% (19/21,
+$\kappa=0.61$) when both give a yes/no verdict. Most disagreements are claims the judge
+could not read; 8 of these the annotator calls unsupported. The grounded attribution rates
+are therefore \textbf{lower bounds}. The A-vs-B waveform comparison is unaffected, as those
+unread lines are attribution, not waveform, claims.
+
+\begin{table}[t]
+\centering
+\caption{Hallucination by condition (60 fold-10 records, 95\% bootstrap CI). Claims: record-specific claims per report; ``vs ref.'': waveform claims contradicted by PTB-XL+ (A 13/19, B 18/95, C2 18/84, E 26/82); ``vs ours'': claims contradicted by our evidence (lower bounds for B--E).}
+\label{tab:halluc}
+\footnotesize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{lccc}
+\hline
+Condition & claims & vs ref. (\%) & vs ours \\
+\hline
+A unconstrained & 1.80 & 68.4 {\scriptsize[47.6, 90.9]} & 23.0\% \\
+B grounded & 16.60 & 18.9 {\scriptsize[9.1, 31.9]} & 8.5\% \\
+C B + verifier & 0.72 & n/a (0 waveform) & 0.0\% \\
+C2 B + content & 15.70 & 21.4 {\scriptsize[10.6, 36.2]} & 5.5\% \\
+D no features & 11.82 & n/a (0 waveform) & 11.1\% \\
+E no cases & 13.48 & 31.7 {\scriptsize[18.8, 46.2]} & 9.6\% \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Two corrections that changed the project}
+\textit{Leakage.} The pre-existing checkpoint had been trained with a random split over
+\emph{windows} of all records, so windows of one patient sat in both training and
+validation, and folds 9 and 10 were seen in training. Its numbers are void. It is
+identified by SHA-256 and refused by every script that reports a metric; every number here
+comes from the retrained, fold-disciplined models.
+
+\textit{IG bug.} The inherited IG loop skipped $\alpha=0$ yet divided the $m-1$ gradients by
+$m$, a biased left Riemann sum that was never checked against completeness. It was replaced
+by the midpoint rule, unit tests (exact on a linear model) and the measured step choice of
+Section~II-D.
+
+%======================================================================
+\section{Discussion and Learning}
+%======================================================================
+
+\textit{What the results mean.} The classifier is close to, not at, the published benchmark,
+and is honestly calibrated after Platt scaling; that matters because the predicted/runner-up
+pair, and hence every explanation, is chosen from calibrated probabilities. \dig{} is
+faithful in the operational sense the protocol tested: its ranking moves the margin far
+more than amplitude does. But the magnitude map that a heatmap would show is mostly
+amplitude and largely model-independent. Only the sign, aggregated by contrast pair, carries
+reproducible model-specific evidence, and it is small and relative to a flat baseline. For
+reports, grounding changes \emph{what} the model says: it says much more about the record,
+far more of it correct, but not fewer wrong things per report. The remaining errors were
+mostly our own measurements, faithfully copied.
+
+\textit{What I learned.}
+(1) \emph{Leakage hides in the split, not the model.} A random split over windows
+produced plausible numbers from a contaminated model; freezing everything on fold 9 and
+touching fold 10 once, with the code refusing otherwise, was the only defensible fix.
+(2) \emph{Check numerical correctness before interpreting.} The IG bug produced
+plausible heatmaps; only the completeness gap revealed it, and the step count had to be
+measured, not assumed. (3) \emph{Sign versus magnitude.} An attribution can beat every
+baseline on deletion and still be mostly an amplitude map; the amplitude control and the
+randomization test were what showed this. (4) \emph{Verification is only as good as its
+evidence.} In record 2727 every check passed on a wrong measurement; the fix had to be
+validating features against an independent reference. (5) \emph{Pre-registration} kept me
+honest: contradicted hypotheses (T wave in MI and STTC) and a verifier that empties reports
+stayed in the results rather than being tuned away. (6) \emph{The flat-baseline STTC
+effect.} In STTC-predicted pairs the total net \dig{} is negative (e.g.\ $-0.06$ for STTC vs
+NORM): a flat line already favours STTC over NORM more than the real trace does, so
+``supports STTC'' only ever means ``relative to a flat signal''.
+
+\textit{Limitations.} The generator is a small local model (Qwen2.5-3B, 4-bit), sampled once,
+greedily, per record and condition, so sampling variability is not estimated and the
+verifier's behaviour may differ with a stronger model. The judge is rule-based and was
+checked only against an independent LLM annotator on 40 claims, not against human labels;
+its grounded attribution rates are lower bounds. Textbook passages were excluded because
+they are unsourced, so the textbook half of RAG was not evaluated. The verifier was
+developed on set A but never measured on the held-out set B (API quota), so no
+generalisation rate for it is reported. Delineation on lead II is least accurate in
+pathological records (T onset; QRS capped in wide complexes), which blurs the ST/T split.
+PTB-XL+ is algorithmic, not cardiologist-measured. The planned forgetting experiment and
+second dataset were not done.
+
+%======================================================================
+\section{Conclusion and Future Work}
+%======================================================================
+A leakage-free CNN--ECA--Transformer with frozen calibration reaches a macro-AUROC of
+0.917 on PTB-XL fold 10. Contrastive IG on delineated lead$\times$segment cells passes a
+pre-registered deletion/insertion test against an amplitude control, but its magnitudes are
+mostly amplitude; its sign is what is model-specific. Grounding explanations in signed
+evidence and validated measurements cuts contradicted waveform claims from 68\% to 19\%, and
+the remaining errors are largely measurement disagreements. Future work: measure the frozen
+verifier on set B with a model that follows the tagging format; replace the flat baseline
+with a class-conditional reference; validate the judge on human labels; multi-lead
+delineation; and the forgetting and external-dataset studies.
+
+\section*{Data and Code Availability}
+\noindent Code (branch \texttt{term-project}):\\
+\url{https://github.com/vivsn289/ECG-Reconstruction-Classification-inferencing}\\
+PTB-XL: \url{https://physionet.org/content/ptb-xl/1.0.3/}\\
+PTB-XL+: \url{https://physionet.org/content/ptb-xl-plus/1.0.1/}\\
+Results, checkpoints and literature: \url{DRIVE_LINK}
+
+\begin{thebibliography}{00}
+\bibitem{wagner2020} P. Wagner, N. Strodthoff, R.-D. Bousseljot, D. Kreiseler, F. I. Lunze,
+W. Samek, and T. Schaeffter, ``PTB-XL, a large publicly available electrocardiography
+dataset,'' \textit{Sci. Data}, vol. 7, no. 1, Art. no. 154, May 2020, doi:
+10.1038/s41597-020-0495-6.
+\bibitem{strodthoff2021} N. Strodthoff, P. Wagner, T. Schaeffter, and W. Samek, ``Deep
+learning for ECG analysis: Benchmarks and insights from PTB-XL,'' \textit{IEEE J. Biomed.
+Health Inform.}, vol. 25, no. 5, pp. 1519--1528, May 2021, doi: 10.1109/JBHI.2020.3022989.
+\bibitem{adebayo2018} J. Adebayo, J. Gilmer, M. Muelly, I. Goodfellow, M. Hardt, and B. Kim,
+``Sanity checks for saliency maps,'' in \textit{Adv. Neural Inf. Process. Syst. 31 (NeurIPS
+2018)}, 2018.
+\bibitem{ji2023} Z. Ji, N. Lee, R. Frieske, T. Yu, D. Su, Y. Xu, E. Ishii, Y. J. Bang,
+A. Madotto, and P. Fung, ``Survey of hallucination in natural language generation,''
+\textit{ACM Comput. Surv.}, vol. 55, no. 12, pp. 1--38, 2023, doi: 10.1145/3571730.
+\bibitem{goldberger2000} A. L. Goldberger, L. A. N. Amaral, L. Glass, J. M. Hausdorff,
+P. Ch. Ivanov, R. G. Mark, J. E. Mietus, G. B. Moody, C.-K. Peng, and H. E. Stanley,
+``PhysioBank, PhysioToolkit, and PhysioNet: Components of a new research resource for
+complex physiologic signals,'' \textit{Circulation}, vol. 101, no. 23, pp. e215--e220,
+Jun. 2000, doi: 10.1161/01.CIR.101.23.e215.
+\bibitem{strodthoff2023} N. Strodthoff, T. Mehari, C. Nagel, P. J. Aston, A. Sundar,
+C. Graff, J. K. Kanters, W. Haverkamp, O. D\"ossel, A. Loewe, M. B\"ar, and T. Schaeffter,
+``PTB-XL+, a comprehensive electrocardiographic feature dataset,'' \textit{Sci. Data},
+vol. 10, no. 1, Art. no. 279, May 2023, doi: 10.1038/s41597-023-02153-8.
+\bibitem{sundararajan2017} M. Sundararajan, A. Taly, and Q. Yan, ``Axiomatic attribution for
+deep networks,'' in \textit{Proc. 34th Int. Conf. Mach. Learn. (ICML)}, PMLR vol. 70, 2017,
+pp. 3319--3328.
+\bibitem{petsiuk2018} V. Petsiuk, A. Das, and K. Saenko, ``RISE: Randomized input sampling
+for explanation of black-box models,'' in \textit{Proc. British Machine Vision Conf. (BMVC)},
+2018.
+\bibitem{guo2017} C. Guo, G. Pleiss, Y. Sun, and K. Q. Weinberger, ``On calibration of
+modern neural networks,'' in \textit{Proc. 34th Int. Conf. Mach. Learn. (ICML)}, PMLR
+vol. 70, 2017, pp. 1321--1330.
+\bibitem{lewis2020} P. Lewis, E. Perez, A. Piktus, F. Petroni, V. Karpukhin, N. Goyal,
+H. K\"uttler, M. Lewis, W. Yih, T. Rockt\"aschel, S. Riedel, and D. Kiela,
+``Retrieval-augmented generation for knowledge-intensive NLP tasks,'' in \textit{Adv. Neural
+Inf. Process. Syst. 33 (NeurIPS 2020)}, 2020, pp. 9459--9474.
+\bibitem{wang2020} Q. Wang, B. Wu, P. Zhu, P. Li, W. Zuo, and Q. Hu, ``ECA-Net: Efficient
+channel attention for deep convolutional neural networks,'' in \textit{Proc. IEEE/CVF Conf.
+Comput. Vis. Pattern Recognit. (CVPR)}, 2020, pp. 11531--11539, doi:
+10.1109/CVPR42600.2020.01155.
+\bibitem{vaswani2017} A. Vaswani, N. Shazeer, N. Parmar, J. Uszkoreit, L. Jones, A. N. Gomez,
+{\L}. Kaiser, and I. Polosukhin, ``Attention is all you need,'' in \textit{Adv. Neural Inf.
+Process. Syst. 30 (NIPS 2017)}, 2017.
+\bibitem{makowski2021} D. Makowski, T. Pham, Z. J. Lau, J. C. Brammer, F. Lespinasse, H. Pham,
+C. Sch\"olzel, and S. H. A. Chen, ``NeuroKit2: A Python toolbox for neurophysiological
+signal processing,'' \textit{Behav. Res. Methods}, vol. 53, no. 4, pp. 1689--1696, Aug.
+2021, doi: 10.3758/s13428-020-01516-y.
+\bibitem{thygesen2018} K. Thygesen, J. S. Alpert, A. S. Jaffe, B. R. Chaitman, J. J. Bax,
+D. A. Morrow, and H. D. White, ``Fourth universal definition of myocardial infarction
+(2018),'' \textit{Circulation}, vol. 138, no. 20, pp. e618--e651, Nov. 2018, doi:
+10.1161/CIR.0000000000000617.
+\bibitem{johnson2021} J. Johnson, M. Douze, and H. J\'egou, ``Billion-scale similarity search
+with GPUs,'' \textit{IEEE Trans. Big Data}, vol. 7, no. 3, pp. 535--547, Jul. 2021, doi:
+10.1109/TBDATA.2019.2921572.
+\bibitem{reimers2019} N. Reimers and I. Gurevych, ``Sentence-BERT: Sentence embeddings using
+Siamese BERT-networks,'' in \textit{Proc. EMNLP-IJCNLP}, 2019, pp. 3980--3990, doi:
+10.18653/v1/D19-1410.
+\bibitem{qwen2024} Qwen Team (A. Yang \textit{et al.}), ``Qwen2.5 technical report,''
+arXiv:2412.15115, 2024.
+\end{thebibliography}
+
+\end{document}

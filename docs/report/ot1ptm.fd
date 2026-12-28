@@ -1,0 +1,18 @@
+% Local stand-in: Times (ptm, from texlive-fonts-recommended) is not installed on the
+% build machine, and IEEEtran.cls selects ptm unconditionally. This maps ptm to Latin
+% Modern Roman. Delete this file once Times is installed to get the IEEE default font.
+\ProvidesFile{ot1ptm.fd}[local substitute ptm -> lmr]
+\DeclareFontFamily{OT1}{ptm}{}
+\DeclareFontShape{OT1}{ptm}{m}{n}{<->ssub * lmr/m/n}{}
+\DeclareFontShape{OT1}{ptm}{m}{it}{<->ssub * lmr/m/it}{}
+\DeclareFontShape{OT1}{ptm}{m}{sl}{<->ssub * lmr/m/sl}{}
+\DeclareFontShape{OT1}{ptm}{m}{sc}{<->ssub * lmr/m/sc}{}
+\DeclareFontShape{OT1}{ptm}{b}{n}{<->ssub * lmr/bx/n}{}
+\DeclareFontShape{OT1}{ptm}{b}{it}{<->ssub * lmr/bx/it}{}
+\DeclareFontShape{OT1}{ptm}{b}{sl}{<->ssub * lmr/bx/sl}{}
+\DeclareFontShape{OT1}{ptm}{b}{sc}{<->ssub * lmr/m/sc}{}
+\DeclareFontShape{OT1}{ptm}{bx}{n}{<->ssub * lmr/bx/n}{}
+\DeclareFontShape{OT1}{ptm}{bx}{it}{<->ssub * lmr/bx/it}{}
+\DeclareFontShape{OT1}{ptm}{bx}{sl}{<->ssub * lmr/bx/sl}{}
+\DeclareFontShape{OT1}{ptm}{bx}{sc}{<->ssub * lmr/m/sc}{}
+\endinput
