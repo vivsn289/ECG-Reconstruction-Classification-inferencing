@@ -1,0 +1,136 @@
+{
+  "seed": 0,
+  "fold": 9,
+  "rule": "fold-9 records minus the 5 rag_dev records, grouped by calibrated predicted class; each group shuffled with numpy default_rng(seed) (one generator, classes in CLASS_NAMES order); first 4 -> A, next 4 -> B; all delineation qualities eligible",
+  "original_5": [
+    21837,
+    2727,
+    3433,
+    17165,
+    7856
+  ],
+  "A": [
+    9658,
+    6365,
+    7205,
+    17294,
+    4166,
+    889,
+    7023,
+    16858,
+    7653,
+    11505,
+    9718,
+    19599,
+    19232,
+    12168,
+    4223,
+    946,
+    12311,
+    6481,
+    5330,
+    7441
+  ],
+  "B": [
+    10155,
+    30,
+    18537,
+    12116,
+    2264,
+    529,
+    15508,
+    16741,
+    3877,
+    1936,
+    18628,
+    5625,
+    1982,
+    2940,
+    11804,
+    4124,
+    9615,
+    5926,
+    5892,
+    9228
+  ],
+  "by_predicted_class": {
+    "NORM": {
+      "A": [
+        9658,
+        6365,
+        7205,
+        17294
+      ],
+      "B": [
+        10155,
+        30,
+        18537,
+        12116
+      ],
+      "pool": 1016
+    },
+    "MI": {
+      "A": [
+        4166,
+        889,
+        7023,
+        16858
+      ],
+      "B": [
+        2264,
+        529,
+        15508,
+        16741
+      ],
+      "pool": 360
+    },
+    "STTC": {
+      "A": [
+        7653,
+        11505,
+        9718,
+        19599
+      ],
+      "B": [
+        3877,
+        1936,
+        18628,
+        5625
+      ],
+      "pool": 396
+    },
+    "CD": {
+      "A": [
+        19232,
+        12168,
+        4223,
+        946
+      ],
+      "B": [
+        1982,
+        2940,
+        11804,
+        4124
+      ],
+      "pool": 315
+    },
+    "HYP": {
+      "A": [
+        12311,
+        6481,
+        5330,
+        7441
+      ],
+      "B": [
+        9615,
+        5926,
+        5892,
+        9228
+      ],
+      "pool": 54
+    }
+  },
+  "predictions_from": "results_term/eval/bce_full_seed42_fold9.npz",
+  "predictions_sha256": "d7cb6993d3b27b327128e27f9ffc195f4a3ecaba42271d15d4e292c261f7340c",
+  "checkpoint_sha256": "974b2904ac9848111a5b6973474516c4846bb8d00fce86a6c7a2dfbb707372ad"
+}
