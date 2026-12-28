@@ -305,7 +305,76 @@ class AnthropicClient(_CachedClient):
                            seconds=secs, settings=self.settings())
 
 
+# Local Hugging Face model
+# ----------------------------------------------------------------------
+
+class LocalHFClient(_CachedClient):
+    """A local instruct model via transformers: greedy decoding (do_sample=False), a fixed
+    max_new_tokens, the model's own chat template, weights pinned by revision. A response that
+    hits max_new_tokens is kept (stop_reason "max_new_tokens") rather than raised: the budget is
+    part of the protocol. Local calls are not written to the quota ledger."""
+    provider = "local_hf"
+
+    def __init__(self, model: str = C.LOCAL_LLM_MODEL, revision: str = C.LOCAL_LLM_REVISION,
+                 quant: str = C.LOCAL_LLM_QUANT, max_new_tokens: int = C.LOCAL_LLM_MAX_NEW_TOKENS,
+                 cache_dir: Optional[str] = C.LLM_CACHE_DIR, use_cache: bool = True):
+        super().__init__(cache_dir, use_cache)
+        self.model, self.revision, self.quant, self.max_new_tokens = model, revision, quant, max_new_tokens
+        self.model_version = f"{model}@{revision}"
+        self._tok = self._lm = None
+
+    def settings(self) -> dict:
+        return {"model": self.model, "revision": self.revision, "quant": self.quant,
+                "max_new_tokens": self.max_new_tokens, "decoding": "greedy"}
+
+    def _load_model(self):
+        if self._lm is not None:
+            return
+        import torch
+        from transformers import AutoModelForCausalLM, AutoTokenizer
+        self._tok = AutoTokenizer.from_pretrained(self.model, revision=self.revision)
+        kw = {"revision": self.revision, "device_map": "cuda:0"}
+        if self.quant == "4bit":
+            from transformers import BitsAndBytesConfig
+            kw["quantization_config"] = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
+                                                           bnb_4bit_compute_dtype=torch.float16)
+        else:
+            kw["dtype"] = torch.float16
+        self._lm = AutoModelForCausalLM.from_pretrained(self.model, **kw).eval()
+
+    def _request(self, system_prompt, user_prompt) -> dict:
+        return {**self.settings(), "messages": [{"role": "system", "content": system_prompt},
+                                                {"role": "user", "content": user_prompt}]}
+
+    def _call(self, req: dict) -> LLMResponse:
+        import torch
+        self._load_model()
+        ids = self._tok.apply_chat_template(req["messages"], add_generation_prompt=True, return_tensors="pt",
+                                            return_dict=True).to(self._lm.device)
+        t0 = time.perf_counter()
+        with torch.no_grad():
+            out = self._lm.generate(**ids, do_sample=False, temperature=None, top_p=None, top_k=None,
+                                    max_new_tokens=self.max_new_tokens, pad_token_id=self._tok.eos_token_id)
+        torch.cuda.synchronize()
+        secs = time.perf_counter() - t0
+        new = out[0, ids["input_ids"].shape[1]:]
+        n_out = int(new.shape[0])
+        hit_eos = n_out > 0 and int(new[-1]) in {self._tok.eos_token_id, *(self._lm.generation_config.eos_token_id
+                                                                          if isinstance(self._lm.generation_config.eos_token_id, list)
+                                                                          else [self._lm.generation_config.eos_token_id])}
+        return LLMResponse(text=self._tok.decode(new, skip_special_tokens=True).strip(), provider=self.provider,
+                           model=self.model, model_version=self.model_version,
+                           stop_reason="eos" if hit_eos or n_out < self.max_new_tokens else "max_new_tokens",
+                           usage={"input_tokens": int(ids["input_ids"].shape[1]), "output_tokens": n_out},
+                           seconds=secs, settings=self.settings())
+
+    def _ledger(self, r: LLMResponse) -> None:
+        return
+
+
 def build_llm_client(provider: str = C.LLM_PROVIDER, **kwargs):
+    if provider == "local_hf":
+        return LocalHFClient(**kwargs)
     if provider == "gemini":
         return GeminiClient(**kwargs)
     if provider == "anthropic":

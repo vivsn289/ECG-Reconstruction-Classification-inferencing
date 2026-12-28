@@ -203,6 +203,13 @@ LLM_CACHE_DIR = os.path.join("data", "cache", "llm")   # responses keyed by SHA-
 # Model chosen 2026-12-27 from the key's model list (scripts/check_llm.py):
 # listed as "Stable" on Google's models page. gemini-2.5-flash was NOT used:
 # it is deprecated and silently routed to gemini-3.5-flash-lite.
+# Local LLM (hallucination evaluation, 2026-12-28): transformers on the RTX 4050 (6 GB), greedy
+# decoding, fixed new-token budget, the model's own chat template. Pinned by revision.
+LOCAL_LLM_MODEL = "Qwen/Qwen2.5-3B-Instruct"
+LOCAL_LLM_REVISION = "aa8e72537993ba99e69dfaafa59ed015b17504d1"
+LOCAL_LLM_QUANT = "4bit"          # "4bit" (bitsandbytes nf4, fp16 compute) | "fp16"
+LOCAL_LLM_MAX_NEW_TOKENS = 600
+
 GEMINI_MODEL = "gemini-3.6-flash"
 GEMINI_MODEL_VERSION = "3.6-flash-07-2026"   # Models API `version`; checked at client start-up
 GEMINI_TEMPERATURE = 0.0                     # lowest supported (range 0-2)
