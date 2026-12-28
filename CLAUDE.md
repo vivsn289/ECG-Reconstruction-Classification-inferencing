@@ -127,11 +127,13 @@ is `docs/TERM_PROJECT_PLAN.md`; read it before starting a task.
   thinking `medium`, max_output_tokens 16384; key from `GEMINI_API_KEY` only.
   Free tier: Google may use inputs (fine for PTB-XL only; `docs/LLM_PROVIDER.md`).
   Responses are cached in `data/cache/llm/` by request hash; a daily-quota
-  stop exits with code 3 and a rerun resumes. `results_term/rag_dev/` used
-  the 50-record case index `data/indices/case_limit50`; the full folds 1–8
-  case index `data/indices/case` (17,084 cases, built 2026-12-28 at `d8542f9`,
-  2318 s; provenance `results_term/rag_indices/case/run_config.json`) is used
-  from `results_term/rag_dev_v2/` on. The embedding model revision is pinned
-  (`EMBEDDING_MODEL_REVISION`); rebuild the index if it changes. The old `data/indices/case` (July, legacy evidence
-  format) was moved to `data/indices/case_STALE_2026-07-16_legacy`.
-  The verifier was debugged on the 5 rag_dev outputs: judge it on new records.
+  stop exits with code 3 and a rerun resumes.
+- Case index (2026-12-28): `data/indices/case` holds 17,084 cases from folds
+  1–8, built at commit `d8542f9` in 2318 s (provenance:
+  `results_term/rag_indices/case/run_config.json`); `results_term/rag_dev_v2/`
+  used it. `results_term/rag_dev/` used the 50-record index
+  `data/indices/case_limit50`. The July index in the legacy evidence format is
+  kept at `data/indices/case_STALE_2026-07-16_legacy`. The embedding model
+  revision is pinned (`configs/config_1d.EMBEDDING_MODEL_REVISION`); rebuild
+  the indices if it changes.
+- The verifier was debugged on the 5 rag_dev outputs: judge it on new records.
