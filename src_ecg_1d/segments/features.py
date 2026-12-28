@@ -135,7 +135,11 @@ QRS_SEARCH_PRE_MS, QRS_SEARCH_POST_MS, QRS_PEAK_TOL_MS = 150, 200, 50
 # records is below 90% is listed here and always shown as UNCERTAIN
 # (results_term/features/validation.md). Keys: "qrs_duration", "qrs_borderline",
 # "amplitude", "voltage", "st", "t_polarity", "t_flat".
-UNRELIABLE: set = set()
+# Applied 2026-12-28 from results_term/features/after/: QRS >= 110 ms agrees 88.7% with
+# Uni-G (and >= 120 ms has sensitivity 0.57-0.65), flat T 89.3% with 12SL. Biphasic T
+# passes on % agreement only because it is rare (kappa 0.18 / 0.40; the references
+# agree with each other at kappa 0.30), so it is added beyond the rule.
+UNRELIABLE: set = {"qrs_duration", "t_flat", "t_biphasic"}
 
 _I = {k: m for m, k in enumerate(FIDUCIALS)}
 
@@ -345,6 +349,9 @@ def measure_features(x: np.ndarray, d: Delineation, sex: Optional[str] = None, a
             t_pol = str(vals[int(np.argmax(cnt))])
         else:
             t_pol = None
+        t_unrel = (t_pol == "flat" and "t_flat" in UNRELIABLE) or (t_pol == "biphasic" and "t_biphasic" in UNRELIABLE)
+        if t_unrel:
+            reasons.append(f"{t_pol} T agrees < 90% (or kappa < 0.4) with PTB-XL+ reference measurements")
         r_amp, s_amp = amp(P["r"]), amp(P["s"])
         for wave, v in (("R", r_amp), ("Q/S", s_amp)):
             if v is None and P["qrs_beats"]:
@@ -355,7 +362,7 @@ def measure_features(x: np.ndarray, d: Delineation, sex: Optional[str] = None, a
             t_polarity=t_pol, n_beats=len(P["qrs_beats"]),
             st_uncertain=bool(common) or qrs_bad or len(P["st"]) < 2 or "st" in UNRELIABLE,
             amp_uncertain=bool(common) or qrs_bad or "amplitude" in UNRELIABLE,
-            t_uncertain=bool(common) or t_bad or len(P["t"]) < 2 or "t_polarity" in UNRELIABLE,
+            t_uncertain=bool(common) or t_bad or len(P["t"]) < 2 or "t_polarity" in UNRELIABLE or t_unrel,
             uncertain_reasons=reasons))
 
     qrs = float(np.median(qrs_d)) if len(qrs_d) >= 2 else None

@@ -180,6 +180,8 @@ class PromptBuilder:
 
     # ------------------------------------------------------------ Block 3
     def _block3(self, f: Optional[RecordFeatures], reg) -> str:
+        """Only features that were actually measured are listed; a value that could not be
+        measured (None) is left out, never shown as 0 or n/a."""
         lines = ["## BLOCK 3: MEASURED WAVEFORM FEATURES (from the signal, independent of the model)", ""]
         if f is None:
             lines.append("(Not available: delineation failed. No waveform finding can be stated for this record.)")
@@ -187,37 +189,46 @@ class PromptBuilder:
         lines += ["Measured on every delineated beat, median over beats. Baseline = PR segment. ST at J point + 60 ms. "
                   "Thresholds: ST elevation >= 0.10 mV (V2-V3: 0.15 mV women, 0.20 mV men >= 40 y, 0.25 mV men "
                   "< 40 y); ST depression <= -0.05 mV; T inverted / upright = beyond -/+0.10 mV, flat = within "
-                  "+/-0.10 mV; QRS >= 120 ms prolonged, 110-119 ms borderline. Values marked UNCERTAIN come "
-                  "from less reliable delineation.", ""]
+                  "+/-0.10 mV; QRS >= 120 ms prolonged, 110-119 ms borderline. R = tallest positive QRS deflection; "
+                  "Q/S = deepest negative QRS deflection (Q, S or QS). Values marked UNCERTAIN come from less "
+                  "reliable delineation or from a measurement that agrees poorly with reference ECG algorithms. "
+                  "Anything not listed was not measurable in this record.", ""]
         sex = f.sex or "unknown sex"
-        rec = [f"QRS duration {f.qrs_duration_ms:.0f} ms: {f.qrs_status}"
-               + (" [UNCERTAIN]" if f.qrs_uncertain else "") if f.qrs_duration_ms is not None else "QRS duration n/a"]
+        rec = []
+        if f.qrs_duration_ms is not None:
+            rec.append(f"QRS duration {f.qrs_duration_ms:.0f} ms: {f.qrs_status}" + (" UNCERTAIN" if f.qrs_uncertain else ""))
         if f.sokolow_lyon_mv is not None:
-            rec.append(f"Sokolow-Lyon voltage S(V1) + max R(V5, V6) = {f.sokolow_lyon_mv:.2f} mV "
-                       f"(criterion >= 3.5 mV: {'MET' if f.sokolow_lyon_met else 'not met'})")
+            rec.append(f"Sokolow-Lyon voltage Q/S(V1) + max R(V5, V6) = {f.sokolow_lyon_mv:.2f} mV "
+                       f"(criterion >= 3.5 mV: {'MET' if f.sokolow_lyon_met else 'not met'})"
+                       + (" UNCERTAIN" if f.voltage_uncertain else ""))
         if f.cornell_mv is not None:
             crit = (f"criterion > {f.cornell_threshold_mv:.1f} mV for {sex}: "
                     f"{'MET' if f.cornell_met else 'not met'}") if f.cornell_met is not None else "sex unknown"
-            rec.append(f"Cornell voltage R(aVL) + S(V3) = {f.cornell_mv:.2f} mV ({crit})")
-        if f.voltage_uncertain:
-            rec.append("voltage values UNCERTAIN")
-        m1 = "Record level: " + "; ".join(rec) + ". Notes: " + " ".join(f.notes)
-        lines.append(f"[M1] {m1}")
-        reg["M1"] = TaggedEvidence("M1", "measured", m1, {"lead": None, "features": f})
+            rec.append(f"Cornell voltage R(aVL) + Q/S(V3) = {f.cornell_mv:.2f} mV ({crit})"
+                       + (" UNCERTAIN" if f.voltage_uncertain else ""))
+        if rec:
+            m1 = "Record level: " + "; ".join(rec) + ". Notes: " + " ".join(f.notes)
+            lines.append(f"[M1] {m1}")
+            reg["M1"] = TaggedEvidence("M1", "measured", m1, {"lead": None, "features": f})
         for i, lf in enumerate(f.leads, start=2):
             tag = f"M{i}"
-            st = "ST n/a" if lf.st_j60_mv is None else \
-                f"ST(J+60) {_mv(lf.st_j60_mv)} ({lf.st_status}" + \
-                (f"; elevation threshold {lf.st_elevation_threshold_mv:.2f} mV" if lf.lead in ("V2", "V3") else "") + ")"
-            if lf.st_uncertain and lf.st_j60_mv is not None:
-                st += " UNCERTAIN"
-            amp = f"R {lf.r_amp_mv:.2f} mV, S {lf.s_amp_mv:.2f} mV" if lf.r_amp_mv is not None else "R/S n/a"
-            if lf.amp_uncertain and lf.r_amp_mv is not None:
-                amp += " UNCERTAIN"
-            t = f"T wave {lf.t_polarity}" if lf.t_polarity else "T wave n/a"
-            if lf.t_uncertain and lf.t_polarity:
-                t += " UNCERTAIN"
-            text = f"Lead {lf.lead}: {st}; {amp}; {t}"
+            parts = []
+            if lf.st_j60_mv is not None:
+                st = f"ST(J+60) {_mv(lf.st_j60_mv)} ({lf.st_status}" + \
+                    (f"; elevation threshold {lf.st_elevation_threshold_mv:.2f} mV" if lf.lead in ("V2", "V3") else "") + ")"
+                parts.append(st + (" UNCERTAIN" if lf.st_uncertain else ""))
+            amps = []
+            if lf.r_amp_mv is not None:
+                amps.append(f"R {lf.r_amp_mv:.2f} mV")
+            if lf.s_amp_mv is not None:
+                amps.append(f"Q/S {lf.s_amp_mv:.2f} mV")
+            if amps:
+                parts.append(", ".join(amps) + (" UNCERTAIN" if lf.amp_uncertain else ""))
+            if lf.t_polarity:
+                parts.append(f"T wave {lf.t_polarity}" + (" UNCERTAIN" if lf.t_uncertain else ""))
+            if not parts:
+                continue
+            text = f"Lead {lf.lead}: " + "; ".join(parts)
             lines.append(f"[{tag}] {text}")
             reg[tag] = TaggedEvidence(tag, "measured", text, {"lead": lf.lead, "lead_features": lf, "features": f})
         return "\n".join(lines)

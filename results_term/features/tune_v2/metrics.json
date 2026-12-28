@@ -1,0 +1,363 @@
+{
+  "continuous": {
+    "qrs_ms_vs_12sl": {
+      "n": 192,
+      "median_abs_diff": 6.0,
+      "median_diff_ours_minus_ref": -4.0,
+      "pearson_r": 0.7575126481193003,
+      "coverage": 0.96
+    },
+    "r_amp_mv_vs_12sl": {
+      "n": 2362,
+      "median_abs_diff": 0.019525015878879177,
+      "median_diff_ours_minus_ref": 0.015000004190262858,
+      "pearson_r": 0.9861150843002453,
+      "coverage": 0.9841666666666666
+    },
+    "s_amp_mv_vs_12sl": {
+      "n": 2375,
+      "median_abs_diff": 0.0168075678688826,
+      "median_diff_ours_minus_ref": 0.011274994200095534,
+      "pearson_r": 0.9740067132343603,
+      "coverage": 0.9895833333333334
+    },
+    "sokolow_mv_vs_12sl": {
+      "n": 198,
+      "median_abs_diff": 0.02175711869297703,
+      "median_diff_ours_minus_ref": 0.005656227072517561,
+      "pearson_r": 0.904712343706653,
+      "coverage": 0.99
+    },
+    "cornell_mv_vs_12sl": {
+      "n": 198,
+      "median_abs_diff": 0.020330654916610916,
+      "median_diff_ours_minus_ref": 0.0014066503609259373,
+      "pearson_r": 0.9694941508964485,
+      "coverage": 0.99
+    },
+    "st_mv:st_j60_vs_12sl_st_j": {
+      "n": 2400,
+      "median_abs_diff": 0.03479999829136898,
+      "median_diff_ours_minus_ref": 0.024946684143078345,
+      "pearson_r": 0.6828178523670677,
+      "coverage": 1.0
+    },
+    "t_coverage_12sl": {
+      "coverage": 1.0
+    },
+    "qrs_ms_vs_unig": {
+      "n": 192,
+      "median_abs_diff": 8.0,
+      "median_diff_ours_minus_ref": -6.0,
+      "pearson_r": 0.7851208648000582,
+      "coverage": 0.96
+    },
+    "r_amp_mv_vs_unig": {
+      "n": 2362,
+      "median_abs_diff": 0.013955767173893185,
+      "median_diff_ours_minus_ref": 0.009574983127415171,
+      "pearson_r": 0.986324313171014,
+      "coverage": 0.9841666666666666
+    },
+    "s_amp_mv_vs_unig": {
+      "n": 2375,
+      "median_abs_diff": 0.014212500237859915,
+      "median_diff_ours_minus_ref": 0.010679987363517274,
+      "pearson_r": 0.9737210000277734,
+      "coverage": 0.9895833333333334
+    },
+    "sokolow_mv_vs_unig": {
+      "n": 198,
+      "median_abs_diff": 0.01915218935192131,
+      "median_diff_ours_minus_ref": 0.007462013499978326,
+      "pearson_r": 0.9035839989403613,
+      "coverage": 0.99
+    },
+    "cornell_mv_vs_unig": {
+      "n": 198,
+      "median_abs_diff": 0.018681348441730028,
+      "median_diff_ours_minus_ref": 0.011125950991446976,
+      "pearson_r": 0.9699578271134084,
+      "coverage": 0.99
+    },
+    "st_mv:st_j60_vs_unig_st_j": {
+      "n": 2400,
+      "median_abs_diff": 0.019850001625716686,
+      "median_diff_ours_minus_ref": 0.01306964643689505,
+      "pearson_r": 0.846222549748333,
+      "coverage": 1.0
+    },
+    "st_mv:st_j60_vs_unig_st_j60": {
+      "n": 2400,
+      "median_abs_diff": 0.011210002709180118,
+      "median_diff_ours_minus_ref": 0.00014594541740528327,
+      "pearson_r": 0.8853886771429424,
+      "coverage": 1.0
+    },
+    "t_coverage_unig": {
+      "coverage": 1.0
+    },
+    "CEILING qrs_ms 12sl_vs_unig": {
+      "n": 200,
+      "median_abs_diff": 4.0,
+      "median_diff_ours_minus_ref": -2.0,
+      "pearson_r": 0.9082017916414031
+    },
+    "CEILING r_amp 12sl_vs_unig": {
+      "n": 2400,
+      "median_abs_diff": 0.009000000000000008,
+      "median_diff_ours_minus_ref": -0.0040000000000000036,
+      "pearson_r": 0.9994452247014247
+    },
+    "CEILING s_amp 12sl_vs_unig": {
+      "n": 2400,
+      "median_abs_diff": 0.008000000000000002,
+      "median_diff_ours_minus_ref": 0.0,
+      "pearson_r": 0.9994827710568556
+    },
+    "CEILING st_j 12sl_vs_unig": {
+      "n": 2400,
+      "median_abs_diff": 0.019,
+      "median_diff_ours_minus_ref": -0.012,
+      "pearson_r": 0.8837590945773726
+    }
+  },
+  "decisions": {
+    "qrs>=120_vs_12sl": {
+      "n": 192,
+      "agreement": 0.96875,
+      "kappa": 0.7528957528957527,
+      "ref_prevalence": 0.057291666666666664,
+      "ours_prevalence": 0.078125,
+      "positive_agreement": 0.9090909090909091,
+      "n_ref_positive": 11
+    },
+    "qrs>=110_vs_12sl": {
+      "n": 192,
+      "agreement": 0.9114583333333334,
+      "kappa": 0.555555555555556,
+      "ref_prevalence": 0.09895833333333333,
+      "ours_prevalence": 0.125,
+      "positive_agreement": 0.6842105263157895,
+      "n_ref_positive": 19
+    },
+    "sokolow>=3.5_vs_12sl": {
+      "n": 198,
+      "agreement": 0.98989898989899,
+      "kappa": 0.9356725146198833,
+      "ref_prevalence": 0.09090909090909091,
+      "ours_prevalence": 0.08080808080808081,
+      "positive_agreement": 0.8888888888888888,
+      "n_ref_positive": 18
+    },
+    "cornell_met_vs_12sl": {
+      "n": 198,
+      "agreement": 1.0,
+      "kappa": 1.0,
+      "ref_prevalence": 0.09090909090909091,
+      "ours_prevalence": 0.09090909090909091,
+      "positive_agreement": 1.0,
+      "n_ref_positive": 18
+    },
+    "st_elevation:st_j60_vs_12sl_st_j": {
+      "n": 2400,
+      "agreement": 0.9379166666666666,
+      "kappa": 0.3348956589666323,
+      "ref_prevalence": 0.01875,
+      "ours_prevalence": 0.0775,
+      "positive_agreement": 0.9111111111111111,
+      "n_ref_positive": 45
+    },
+    "st_depression:st_j60_vs_12sl_st_j": {
+      "n": 2400,
+      "agreement": 0.9016666666666666,
+      "kappa": 0.4264884568651271,
+      "ref_prevalence": 0.10416666666666667,
+      "ours_prevalence": 0.085,
+      "positive_agreement": 0.436,
+      "n_ref_positive": 250
+    },
+    "t_inverted_vs_12sl": {
+      "n": 2400,
+      "agreement": 0.9541666666666667,
+      "kappa": 0.7951493857585372,
+      "ref_prevalence": 0.12583333333333332,
+      "ours_prevalence": 0.13083333333333333,
+      "positive_agreement": 0.8377483443708609,
+      "n_ref_positive": 302
+    },
+    "t_inverted_excl_aVR_vs_12sl": {
+      "n": 2200,
+      "agreement": 0.96,
+      "kappa": 0.6832823465898863,
+      "ref_prevalence": 0.065,
+      "ours_prevalence": 0.07045454545454545,
+      "positive_agreement": 0.7342657342657343,
+      "n_ref_positive": 143
+    },
+    "t_flat_vs_12sl": {
+      "n": 2400,
+      "agreement": 0.885,
+      "kappa": 0.6785966941651519,
+      "ref_prevalence": 0.23708333333333334,
+      "ours_prevalence": 0.22958333333333333,
+      "positive_agreement": 0.7416520210896309,
+      "n_ref_positive": 569
+    },
+    "t_category_4class_vs_12sl": {
+      "n": 2400,
+      "agreement": 0.8608333333333333
+    },
+    "qrs>=120_vs_unig": {
+      "n": 192,
+      "agreement": 0.9635416666666666,
+      "kappa": 0.7389277389277384,
+      "ref_prevalence": 0.07291666666666667,
+      "ours_prevalence": 0.078125,
+      "positive_agreement": 0.7857142857142857,
+      "n_ref_positive": 14
+    },
+    "qrs>=110_vs_unig": {
+      "n": 192,
+      "agreement": 0.90625,
+      "kappa": 0.5714285714285714,
+      "ref_prevalence": 0.125,
+      "ours_prevalence": 0.125,
+      "positive_agreement": 0.625,
+      "n_ref_positive": 24
+    },
+    "sokolow>=3.5_vs_unig": {
+      "n": 198,
+      "agreement": 0.98989898989899,
+      "kappa": 0.9356725146198833,
+      "ref_prevalence": 0.09090909090909091,
+      "ours_prevalence": 0.08080808080808081,
+      "positive_agreement": 0.8888888888888888,
+      "n_ref_positive": 18
+    },
+    "cornell_met_vs_unig": {
+      "n": 198,
+      "agreement": 0.9949494949494949,
+      "kappa": 0.9686609686609685,
+      "ref_prevalence": 0.08585858585858586,
+      "ours_prevalence": 0.09090909090909091,
+      "positive_agreement": 1.0,
+      "n_ref_positive": 17
+    },
+    "st_elevation:st_j60_vs_unig_st_j": {
+      "n": 2400,
+      "agreement": 0.94625,
+      "kappa": 0.47197151102106016,
+      "ref_prevalence": 0.02875,
+      "ours_prevalence": 0.0775,
+      "positive_agreement": 0.9130434782608695,
+      "n_ref_positive": 69
+    },
+    "st_depression:st_j60_vs_unig_st_j": {
+      "n": 2400,
+      "agreement": 0.9454166666666667,
+      "kappa": 0.6266849049613858,
+      "ref_prevalence": 0.07375,
+      "ours_prevalence": 0.085,
+      "positive_agreement": 0.7062146892655368,
+      "n_ref_positive": 177
+    },
+    "st_elevation:st_j60_vs_unig_st_j60": {
+      "n": 2400,
+      "agreement": 0.9675,
+      "kappa": 0.7596894448209998,
+      "ref_prevalence": 0.06833333333333333,
+      "ours_prevalence": 0.0775,
+      "positive_agreement": 0.8292682926829268,
+      "n_ref_positive": 164
+    },
+    "st_depression:st_j60_vs_unig_st_j60": {
+      "n": 2400,
+      "agreement": 0.9554166666666667,
+      "kappa": 0.693629205440229,
+      "ref_prevalence": 0.07291666666666667,
+      "ours_prevalence": 0.085,
+      "positive_agreement": 0.7771428571428571,
+      "n_ref_positive": 175
+    },
+    "t_inverted_vs_unig": {
+      "n": 2400,
+      "agreement": 0.9654166666666667,
+      "kappa": 0.843494165600772,
+      "ref_prevalence": 0.12208333333333334,
+      "ours_prevalence": 0.13083333333333333,
+      "positive_agreement": 0.89419795221843,
+      "n_ref_positive": 293
+    },
+    "t_inverted_excl_aVR_vs_unig": {
+      "n": 2200,
+      "agreement": 0.9704545454545455,
+      "kappa": 0.760885559494348,
+      "ref_prevalence": 0.06181818181818182,
+      "ours_prevalence": 0.07045454545454545,
+      "positive_agreement": 0.8308823529411765,
+      "n_ref_positive": 136
+    },
+    "t_flat_vs_unig": {
+      "n": 2400,
+      "agreement": 0.9145833333333333,
+      "kappa": 0.7692688636772914,
+      "ref_prevalence": 0.26,
+      "ours_prevalence": 0.22958333333333333,
+      "positive_agreement": 0.7772435897435898,
+      "n_ref_positive": 624
+    },
+    "t_category_4class_vs_unig": {
+      "n": 2400,
+      "agreement": 0.89875
+    },
+    "CEILING qrs>=120 12sl_vs_unig": {
+      "n": 200,
+      "agreement": 0.98,
+      "kappa": 0.8464491362763914,
+      "ref_prevalence": 0.075,
+      "ours_prevalence": 0.065,
+      "positive_agreement": 0.8,
+      "n_ref_positive": 15
+    },
+    "CEILING sokolow 12sl_vs_unig": {
+      "n": 200,
+      "agreement": 1.0,
+      "kappa": 1.0,
+      "ref_prevalence": 0.09,
+      "ours_prevalence": 0.09,
+      "positive_agreement": 1.0,
+      "n_ref_positive": 18
+    },
+    "CEILING st_elevation_j 12sl_vs_unig": {
+      "n": 2400,
+      "agreement": 0.9858333333333333,
+      "kappa": 0.6948277796477061,
+      "ref_prevalence": 0.02875,
+      "ours_prevalence": 0.01875,
+      "positive_agreement": 0.5797101449275363,
+      "n_ref_positive": 69
+    },
+    "CEILING st_depression_j 12sl_vs_unig": {
+      "n": 2400,
+      "agreement": 0.9354166666666667,
+      "kappa": 0.6026914450496634,
+      "ref_prevalence": 0.07375,
+      "ours_prevalence": 0.10416666666666667,
+      "positive_agreement": 0.768361581920904,
+      "n_ref_positive": 177
+    },
+    "CEILING t_inverted 12sl_vs_unig": {
+      "n": 2400,
+      "agreement": 0.9695833333333334,
+      "kappa": 0.8599551728658352,
+      "ref_prevalence": 0.12208333333333334,
+      "ours_prevalence": 0.12583333333333332,
+      "positive_agreement": 0.8907849829351536,
+      "n_ref_positive": 293
+    }
+  },
+  "n_records": 200,
+  "n_delineation_failed": 0,
+  "features_module_doc_first_line": "Measured waveform features from the lead-II delineation (Prompt 3)."
+}
