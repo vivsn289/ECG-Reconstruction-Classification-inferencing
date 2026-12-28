@@ -29,10 +29,13 @@ from src_ecg_1d.utils.run_logging import require_clean_tree, save_run_config
 
 ORIGINAL_5 = [21837, 2727, 3433, 17165, 7856]           # results_term/rag_dev, rag_dev_v2
 PER_CLASS = 4
+RULE = ("fold-9 records minus the 5 rag_dev records, grouped by calibrated predicted class; each group shuffled "
+        "with numpy default_rng(seed) (one generator, classes in CLASS_NAMES order); first 4 -> A, next 4 -> B; "
+        "all delineation qualities eligible")
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(description="Fixed fold-9 record sets A / B for rag_dev_v3 (" + RULE + ")")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--checkpoint", default=MODEL_CHECKPOINT)
     ap.add_argument("--out", default=os.path.join("results_term", "rag_dev_v3"))
@@ -62,7 +65,7 @@ def main(argv=None):
         sets["A"] += order[:PER_CLASS]
         sets["B"] += order[PER_CLASS:2 * PER_CLASS]
         by_class[c] = {"A": order[:PER_CLASS], "B": order[PER_CLASS:2 * PER_CLASS], "pool": len(pool)}
-    out = {"seed": args.seed, "fold": 9, "rule": __doc__.split("Rule:")[1].split("Predictions")[0].strip(),
+    out = {"seed": args.seed, "fold": 9, "rule": RULE,
            "original_5": ORIGINAL_5, "A": sets["A"], "B": sets["B"], "by_predicted_class": by_class,
            "predictions_from": npz, "predictions_sha256": file_sha256(npz),
            "checkpoint_sha256": file_sha256(args.checkpoint)}
