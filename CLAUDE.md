@@ -105,6 +105,13 @@ is `docs/TERM_PROJECT_PLAN.md`; read it before starting a task.
   full model randomization; segment enrichment is the same for all classes
   (see fold10/POSTHOC_NOTES.md). Develop further work on
   `results_term/faithfulness/fold9_dev/` only.
+- Hallucination of generated reports HAS BEEN EVALUATED on fold 10
+  (2026-12-28, once, 60 records, protocol `results_term/halluc/PROTOCOL_HALLUC.md`
+  committed at `c8dda98` before generation): `results_term/halluc/RESULTS.md`.
+  Local generator `Qwen/Qwen2.5-3B-Instruct` (4-bit, `LocalHFClient`,
+  `LLM_PROVIDER="local_hf"`), independent judge
+  `src_ecg_1d/evaluation/hallucination.py` (never import the verifier there).
+  Do not rerun it on fold 10 with changed prompts, judge or model.
 - WSL's wall clock jumps (even backwards); time things with
   `time.perf_counter()`, never `time.time()`.
 - `scripts/fix_train_val_split.py` belongs to the legacy image pipeline and
