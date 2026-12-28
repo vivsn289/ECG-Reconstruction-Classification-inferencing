@@ -57,13 +57,14 @@ def main(argv=None):
     ap.add_argument("--n-boot", type=int, default=5000)
     ap.add_argument("--n-human", type=int, default=40)
     ap.add_argument("--kappa", default=None, help="filled human-check CSV")
+    ap.add_argument("--conditions", nargs="*", default=None, help="subset of A B C C2 D E (default: all present)")
     args = ap.parse_args(argv)
     root, ctx, outs = load(args.name)
     sd = os.path.join(root, "scores")
     os.makedirs(sd, exist_ok=True)
     if args.kappa:
         return kappa(args, sd)
-    conds = [c for c in ORDER if c in outs]
+    conds = [c for c in ORDER if c in outs and (not args.conditions or c in args.conditions)]
     ids = sorted(set.intersection(*[set(outs[c]) for c in conds]) & set(ctx))
     scored, rows = {}, {}
     for c in conds:
