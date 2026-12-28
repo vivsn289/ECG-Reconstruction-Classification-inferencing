@@ -481,6 +481,9 @@ def is_record_specific(t: str) -> bool:
     return False
 
 
+_LEAD_LABEL = re.compile(r"^\W*(?:\*\*)?\s*(Leads?\s+[^:*]{1,40})(?:\*\*)?\s*:", re.I)
+
+
 def judge_claim(c: Claim, ctx: dict) -> Claim:
     # the training-case rule applies to the whole SENTENCE: a case line split at ";" ("[C1] ... training
     # record 19807; true labels: STTC; model predicted STTC (0.48)") stays about the case in every clause
@@ -489,7 +492,13 @@ def judge_claim(c: Claim, ctx: dict) -> Claim:
     if not c.record_specific:
         return c
     per = {"reference": [], "ours": [], "evidence": [], "truth": []}
+    # a finding with no lead of its own takes the leads of the sentence's "Lead X:" label ("Lead aVR:
+    # ST(J+60) -0.013 mV; T wave inverted" -> T inverted in aVR) (deviation 2, DEVIATIONS.md)
+    lab = _LEAD_LABEL.match(c.sentence)
+    label_leads = sorted({l for _, _, l in find_leads(lab.group(1))}, key=LEADS.index) if lab else []
     for f in extract_findings(c.text):
+        if not f["leads"] and label_leads and f["kind"] not in ("qrs_prolonged", "lvh_voltage"):
+            f["leads"] = label_leads
         a = {"type": "finding", **f}
         v_ref, n_ref = judge_finding(f, ctx["ref"], ctx["sex"], ctx["age"])
         v_our, n_our = judge_finding(f, ctx["ours"], ctx["sex"], ctx["age"]) if f["kind"] != "q_waves" else \

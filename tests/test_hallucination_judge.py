@@ -59,3 +59,13 @@ def test_case_line_clauses_are_not_about_this_record():
            "sex": None, "age": None}
     cs = split_claims("[C1] (similarity 0.99) training record 19807; true labels: STTC; model predicted STTC (0.48).")
     assert cs and not any(judge_claim(c, ctx).record_specific for c in cs)
+
+
+def test_lead_label_carries_to_findings_in_later_clauses():
+    from src_ecg_1d.evaluation.hallucination import judge_claim
+    ctx = {"probs": {c: 0.1 for c in ["NORM", "MI", "STTC", "CD", "HYP"]}, "positive": [], "pred": "NORM",
+           "contrast": "MI", "true_labels": [], "cells": [], "sex": None, "age": None,
+           "ref": {"leads": {"aVR": {"t_cat": "inverted"}, "V1": {"t_cat": "upright"}}}, "ours": {"leads": {}}}
+    cs = [judge_claim(c, ctx) for c in split_claims("Lead aVR: ST(J+60) -0.013 mV, R 0.05 mV; T wave inverted.")]
+    t = [a for c in cs for a in c.assertions if a.get("kind") == "t_inversion"]
+    assert t and t[0]["leads"] == ["aVR"] and t[0]["ref"] == "supported"
