@@ -1,0 +1,52 @@
+{
+  "case_dir": "data/indices/case",
+  "n_cases": 17084,
+  "n_cases_faiss": 17084,
+  "n_cases_build_meta": 17084,
+  "folds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "built_from_commit": "d8542f95cb99c67f1433ba4d1fb5ab538c6e8fb6",
+  "built_from_dirty_tree": false,
+  "build_command": "python /home/vivaswan/DL/nag_proj/src_ecg_1d/retrieval/build_case_index.py --seed 0",
+  "build_created": "2026-12-28T08:52:45",
+  "build_run_config": "results_term/rag_indices/case/run_config.json",
+  "build_meta": {
+    "n_entries": 17084,
+    "n_skipped": 0,
+    "skipped": [],
+    "folds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "limit": null,
+    "seconds": 2318.120461429993,
+    "seconds_per_record": 0.1356895610764454,
+    "checkpoint": "checkpoints/term/bce_full_seed42/best.pt",
+    "checkpoint_sha256": "974b2904ac9848111a5b6973474516c4846bb8d00fce86a6c7a2dfbb707372ad",
+    "calibration_sha256": "1b3c7d68fc8163d0884d0e956105963aa0b9fd887657715bda9939904592bb42",
+    "summary_function": "contrastive.evidence.record_evidence_query"
+  },
+  "faiss_sha256": "95fd1469f2f2bb8f6267a3019d900674a90298e37f6397eeed1c3af785a6e24b",
+  "embedder_at_query_time": {
+    "model": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision_requested": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "revision_loaded": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "embedding_dim": 384,
+    "sentence_transformers": "5.6.0",
+    "transformers": "5.14.1"
+  }
+}

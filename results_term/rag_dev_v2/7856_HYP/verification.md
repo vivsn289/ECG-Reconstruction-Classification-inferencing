@@ -1,0 +1,27 @@
+# Verification report (ecg_id 7856: HYP over STTC)
+
+Claims: 18 (pass 17, warn 0, fail 1); untagged clinical sentences: 0
+
+Failures per check: tag_completeness 0, tag_validity 0, semantic_consistency 1, attribution_crosscheck 0
+Warnings per check: tag_completeness 0, tag_validity 0, semantic_consistency 0, attribution_crosscheck 0
+
+| # | status | claim | tags | check results |
+|---|---|---|---|---|
+| 1 | pass | The model predicted Hypertrophy (HYP) with a calibrated probability of 0.86, compared to the contrast class ST/T Change (STTC) at 0.79 [P1]. | P1 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **pass**<br>attribution_crosscheck: **pass** |
+| 2 | pass | Model attribution was driven by QRS complex segments across several leads pushing the model towards HYP over STTC [E0, E1, E2, E3, E4, E5]. | E0, E1, E2, E3, E4, E5 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **pass**<br>attribution_crosscheck: **pass** |
+| 3 | pass | The total net attribution share supported HYP over STTC with a net share of +0.198 across 9 supporting cells [E0]. | E0 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **pass**<br>attribution_crosscheck: **pass** |
+| 4 | pass | Lead I, QRS complex pushed the model towards HYP over STTC [E1]. | E1 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **pass**<br>attribution_crosscheck: **pass** |
+| 5 | pass | Lead III, QRS complex pushed the model towards HYP over STTC [E2]. | E2 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **pass**<br>attribution_crosscheck: **pass** |
+| 6 | pass | Lead V2, QRS complex pushed the model towards HYP over STTC [E3]. | E3 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **pass**<br>attribution_crosscheck: **pass** |
+| 7 | pass | Lead aVR, QRS complex pushed the model towards HYP over STTC [E4]. | E4 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **pass**<br>attribution_crosscheck: **pass** |
+| 8 | pass | Lead aVF, QRS complex pushed the model towards HYP over STTC [E5]. | E5 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **pass**<br>attribution_crosscheck: **pass** |
+| 9 | fail | No individual cells reached the threshold to push the model towards STTC over HYP [E0]. | E0 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **fail** (claim says the net evidence pushed towards STTC, but the total net share is +0.198)<br>attribution_crosscheck: **pass** |
+| 10 | pass | Record-level measurements show a prolonged QRS duration of 120 ms [M1]. | M1 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **pass**<br>attribution_crosscheck: **pass** |
+| 11 | pass | The female Cornell voltage criterion for hypertrophy is met at 2.87 mV, whereas the Sokolow-Lyon voltage criterion is not met at 3.01 mV [M1]. | M1 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **pass**<br>attribution_crosscheck: **pass** |
+| 12 | pass | ST-segment depression is present in Lead I (-0.09 mV), Lead II (-0.06 mV), Lead aVL (-0.06 mV), and Lead V5 (-0.06 mV) [M2, M3, M6, M12]. | M2, M3, M6, M12 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **pass**<br>attribution_crosscheck: **pass** |
+| 13 | pass | T-wave polarity determinations are marked UNCERTAIN across all leads, including inverted in Lead I [M2], upright in Lead aVR [M5], and flat in Leads II, III, aVL, aVF, V1, V2, V3, V4, V5, and V6 [M3, M4, M6, M7, M8, M9, M10, M11, M12, M13]. | M2, M5, M3, M4, M6, M7, M8, M9, M10, M11, M12, M13 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **pass**<br>attribution_crosscheck: **pass** |
+| 14 | pass | Reference text describes QRS widening beyond 120 ms as delayed conduction [T1, T4] and notes that repolarization changes from left ventricular hypertrophy strain can produce secondary ST-T changes [T1, T5]. | T1, T4, T5 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **pass**<br>attribution_crosscheck: **pass** |
+| 15 | pass | Retrieved training cases with similar attributions were predicted as HYP over STTC primarily through QRS complex features [C1, C2, C3, C4, C5]. | C1, C2, C3, C4, C5 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **pass**<br>attribution_crosscheck: **pass** |
+| 16 | pass | The contrast class STTC has a high calibrated probability of 0.79, indicating a close decision relative to the predicted class HYP (0.86) [P1]. | P1 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **pass**<br>attribution_crosscheck: **pass** |
+| 17 | pass | The net attribution share supporting HYP over STTC is modest (+0.198) [E0]. | E0 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **pass**<br>attribution_crosscheck: **pass** |
+| 18 | pass | Additionally, all T-wave morphology measurements are marked UNCERTAIN due to signal delineation limitations [M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13]. | M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13 | tag_completeness: **pass**<br>tag_validity: **pass**<br>semantic_consistency: **pass**<br>attribution_crosscheck: **pass** |

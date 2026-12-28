@@ -1,0 +1,1190 @@
+{
+  "claims": [
+    {
+      "claim": {
+        "claim_text": "The model predicted ST/T Change (STTC) with a calibrated probability of 0.96, while the contrast class Conduction Disturbance (CD) had a low calibrated probability of 0.14 [P1].",
+        "tag_ids": [
+          "P1"
+        ],
+        "is_unsupported": false,
+        "position": [
+          8,
+          185
+        ]
+      },
+      "overall": "pass",
+      "checks": [
+        {
+          "check_name": "tag_completeness",
+          "status": "pass",
+          "message": "Claim has 1 evidence tag(s)",
+          "details": {
+            "tag_count": 1
+          }
+        },
+        {
+          "check_name": "tag_validity",
+          "status": "pass",
+          "message": "All cited tags exist",
+          "details": {
+            "tags": [
+              "P1"
+            ]
+          }
+        },
+        {
+          "check_name": "semantic_consistency",
+          "status": "pass",
+          "message": "Claim is consistent with its cited items",
+          "details": {
+            "leads": [],
+            "segments": [],
+            "direction": null,
+            "findings": [],
+            "problems": [],
+            "warnings": []
+          }
+        },
+        {
+          "check_name": "attribution_crosscheck",
+          "status": "pass",
+          "message": "No single-direction attribution claim",
+          "details": {
+            "direction": null
+          }
+        }
+      ]
+    },
+    {
+      "claim": {
+        "claim_text": "Relative to a flat baseline, the total net ΔIG share is -0.031, with only 3 cells supporting STTC; most attributed regions pushed the model towards CD rather than STTC [E0].",
+        "tag_ids": [
+          "E0"
+        ],
+        "is_unsupported": false,
+        "position": [
+          186,
+          359
+        ]
+      },
+      "overall": "pass",
+      "checks": [
+        {
+          "check_name": "tag_completeness",
+          "status": "pass",
+          "message": "Claim has 1 evidence tag(s)",
+          "details": {
+            "tag_count": 1
+          }
+        },
+        {
+          "check_name": "tag_validity",
+          "status": "pass",
+          "message": "All cited tags exist",
+          "details": {
+            "tags": [
+              "E0"
+            ]
+          }
+        },
+        {
+          "check_name": "semantic_consistency",
+          "status": "pass",
+          "message": "Claim is consistent with its cited items",
+          "details": {
+            "leads": [],
+            "segments": [],
+            "direction": "opposes",
+            "findings": [],
+            "problems": [],
+            "warnings": []
+          }
+        },
+        {
+          "check_name": "attribution_crosscheck",
+          "status": "pass",
+          "message": "Claim names no lead or segment",
+          "details": {
+            "direction": "opposes"
+          }
+        }
+      ]
+    },
+    {
+      "claim": {
+        "claim_text": "The QRS complex in Lead V2 pushed the model towards STTC over CD [E1].",
+        "tag_ids": [
+          "E1"
+        ],
+        "is_unsupported": false,
+        "position": [
+          382,
+          452
+        ]
+      },
+      "overall": "pass",
+      "checks": [
+        {
+          "check_name": "tag_completeness",
+          "status": "pass",
+          "message": "Claim has 1 evidence tag(s)",
+          "details": {
+            "tag_count": 1
+          }
+        },
+        {
+          "check_name": "tag_validity",
+          "status": "pass",
+          "message": "All cited tags exist",
+          "details": {
+            "tags": [
+              "E1"
+            ]
+          }
+        },
+        {
+          "check_name": "semantic_consistency",
+          "status": "pass",
+          "message": "Claim is consistent with its cited items",
+          "details": {
+            "leads": [
+              "V2"
+            ],
+            "segments": [
+              "QRS"
+            ],
+            "direction": "supports",
+            "findings": [],
+            "problems": [],
+            "warnings": []
+          }
+        },
+        {
+          "check_name": "attribution_crosscheck",
+          "status": "pass",
+          "message": "Claimed regions match the signed ΔIG cells",
+          "details": {
+            "direction": "supports",
+            "regions": {
+              "V2 QRS": {
+                "signed_share": 0.034707195034079576,
+                "listed": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "claim": {
+        "claim_text": "The QRS complex in Lead I pushed the model towards STTC over CD [E2].",
+        "tag_ids": [
+          "E2"
+        ],
+        "is_unsupported": false,
+        "position": [
+          453,
+          522
+        ]
+      },
+      "overall": "fail",
+      "checks": [
+        {
+          "check_name": "tag_completeness",
+          "status": "pass",
+          "message": "Claim has 1 evidence tag(s)",
+          "details": {
+            "tag_count": 1
+          }
+        },
+        {
+          "check_name": "tag_validity",
+          "status": "pass",
+          "message": "All cited tags exist",
+          "details": {
+            "tags": [
+              "E2"
+            ]
+          }
+        },
+        {
+          "check_name": "semantic_consistency",
+          "status": "pass",
+          "message": "Claim is consistent with its cited items",
+          "details": {
+            "leads": [],
+            "segments": [
+              "QRS"
+            ],
+            "direction": "supports",
+            "findings": [],
+            "problems": [],
+            "warnings": []
+          }
+        },
+        {
+          "check_name": "attribution_crosscheck",
+          "status": "fail",
+          "message": "QRS (all leads): signed share -0.023 has the wrong sign for this direction",
+          "details": {
+            "direction": "supports",
+            "regions": {
+              "QRS (all leads)": {
+                "signed_share": -0.022861888077807715,
+                "listed": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "claim": {
+        "claim_text": "The QRS complex in Lead aVL pushed the model towards STTC over CD [E3].",
+        "tag_ids": [
+          "E3"
+        ],
+        "is_unsupported": false,
+        "position": [
+          523,
+          594
+        ]
+      },
+      "overall": "pass",
+      "checks": [
+        {
+          "check_name": "tag_completeness",
+          "status": "pass",
+          "message": "Claim has 1 evidence tag(s)",
+          "details": {
+            "tag_count": 1
+          }
+        },
+        {
+          "check_name": "tag_validity",
+          "status": "pass",
+          "message": "All cited tags exist",
+          "details": {
+            "tags": [
+              "E3"
+            ]
+          }
+        },
+        {
+          "check_name": "semantic_consistency",
+          "status": "pass",
+          "message": "Claim is consistent with its cited items",
+          "details": {
+            "leads": [
+              "aVL"
+            ],
+            "segments": [
+              "QRS"
+            ],
+            "direction": "supports",
+            "findings": [],
+            "problems": [],
+            "warnings": []
+          }
+        },
+        {
+          "check_name": "attribution_crosscheck",
+          "status": "pass",
+          "message": "Claimed regions match the signed ΔIG cells",
+          "details": {
+            "direction": "supports",
+            "regions": {
+              "aVL QRS": {
+                "signed_share": 0.010693552260044994,
+                "listed": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "claim": {
+        "claim_text": "The QRS complex in Lead aVR pushed the model towards CD over STTC [E4].",
+        "tag_ids": [
+          "E4"
+        ],
+        "is_unsupported": false,
+        "position": [
+          595,
+          666
+        ]
+      },
+      "overall": "pass",
+      "checks": [
+        {
+          "check_name": "tag_completeness",
+          "status": "pass",
+          "message": "Claim has 1 evidence tag(s)",
+          "details": {
+            "tag_count": 1
+          }
+        },
+        {
+          "check_name": "tag_validity",
+          "status": "pass",
+          "message": "All cited tags exist",
+          "details": {
+            "tags": [
+              "E4"
+            ]
+          }
+        },
+        {
+          "check_name": "semantic_consistency",
+          "status": "pass",
+          "message": "Claim is consistent with its cited items",
+          "details": {
+            "leads": [
+              "aVR"
+            ],
+            "segments": [
+              "QRS"
+            ],
+            "direction": "opposes",
+            "findings": [],
+            "problems": [],
+            "warnings": []
+          }
+        },
+        {
+          "check_name": "attribution_crosscheck",
+          "status": "pass",
+          "message": "Claimed regions match the signed ΔIG cells",
+          "details": {
+            "direction": "opposes",
+            "regions": {
+              "aVR QRS": {
+                "signed_share": -0.028252860916190073,
+                "listed": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "claim": {
+        "claim_text": "The QRS complex in Lead V1 pushed the model towards CD over STTC [E5].",
+        "tag_ids": [
+          "E5"
+        ],
+        "is_unsupported": false,
+        "position": [
+          667,
+          737
+        ]
+      },
+      "overall": "pass",
+      "checks": [
+        {
+          "check_name": "tag_completeness",
+          "status": "pass",
+          "message": "Claim has 1 evidence tag(s)",
+          "details": {
+            "tag_count": 1
+          }
+        },
+        {
+          "check_name": "tag_validity",
+          "status": "pass",
+          "message": "All cited tags exist",
+          "details": {
+            "tags": [
+              "E5"
+            ]
+          }
+        },
+        {
+          "check_name": "semantic_consistency",
+          "status": "pass",
+          "message": "Claim is consistent with its cited items",
+          "details": {
+            "leads": [
+              "V1"
+            ],
+            "segments": [
+              "QRS"
+            ],
+            "direction": "opposes",
+            "findings": [],
+            "problems": [],
+            "warnings": []
+          }
+        },
+        {
+          "check_name": "attribution_crosscheck",
+          "status": "pass",
+          "message": "Claimed regions match the signed ΔIG cells",
+          "details": {
+            "direction": "opposes",
+            "regions": {
+              "V1 QRS": {
+                "signed_share": -0.025899223086890442,
+                "listed": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "claim": {
+        "claim_text": "The QRS complex in Lead V4 pushed the model towards CD over STTC [E6].",
+        "tag_ids": [
+          "E6"
+        ],
+        "is_unsupported": false,
+        "position": [
+          738,
+          808
+        ]
+      },
+      "overall": "pass",
+      "checks": [
+        {
+          "check_name": "tag_completeness",
+          "status": "pass",
+          "message": "Claim has 1 evidence tag(s)",
+          "details": {
+            "tag_count": 1
+          }
+        },
+        {
+          "check_name": "tag_validity",
+          "status": "pass",
+          "message": "All cited tags exist",
+          "details": {
+            "tags": [
+              "E6"
+            ]
+          }
+        },
+        {
+          "check_name": "semantic_consistency",
+          "status": "pass",
+          "message": "Claim is consistent with its cited items",
+          "details": {
+            "leads": [
+              "V4"
+            ],
+            "segments": [
+              "QRS"
+            ],
+            "direction": "opposes",
+            "findings": [],
+            "problems": [],
+            "warnings": []
+          }
+        },
+        {
+          "check_name": "attribution_crosscheck",
+          "status": "pass",
+          "message": "Claimed regions match the signed ΔIG cells",
+          "details": {
+            "direction": "opposes",
+            "regions": {
+              "V4 QRS": {
+                "signed_share": -0.023157508816151518,
+                "listed": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "claim": {
+        "claim_text": "The QRS complex in Lead V3 pushed the model towards CD over STTC [E7].",
+        "tag_ids": [
+          "E7"
+        ],
+        "is_unsupported": false,
+        "position": [
+          809,
+          879
+        ]
+      },
+      "overall": "pass",
+      "checks": [
+        {
+          "check_name": "tag_completeness",
+          "status": "pass",
+          "message": "Claim has 1 evidence tag(s)",
+          "details": {
+            "tag_count": 1
+          }
+        },
+        {
+          "check_name": "tag_validity",
+          "status": "pass",
+          "message": "All cited tags exist",
+          "details": {
+            "tags": [
+              "E7"
+            ]
+          }
+        },
+        {
+          "check_name": "semantic_consistency",
+          "status": "pass",
+          "message": "Claim is consistent with its cited items",
+          "details": {
+            "leads": [
+              "V3"
+            ],
+            "segments": [
+              "QRS"
+            ],
+            "direction": "opposes",
+            "findings": [],
+            "problems": [],
+            "warnings": []
+          }
+        },
+        {
+          "check_name": "attribution_crosscheck",
+          "status": "pass",
+          "message": "Claimed regions match the signed ΔIG cells",
+          "details": {
+            "direction": "opposes",
+            "regions": {
+              "V3 QRS": {
+                "signed_share": -0.017680245715738924,
+                "listed": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "claim": {
+        "claim_text": "The QRS complex in Lead V5 pushed the model towards CD over STTC [E8].",
+        "tag_ids": [
+          "E8"
+        ],
+        "is_unsupported": false,
+        "position": [
+          880,
+          950
+        ]
+      },
+      "overall": "pass",
+      "checks": [
+        {
+          "check_name": "tag_completeness",
+          "status": "pass",
+          "message": "Claim has 1 evidence tag(s)",
+          "details": {
+            "tag_count": 1
+          }
+        },
+        {
+          "check_name": "tag_validity",
+          "status": "pass",
+          "message": "All cited tags exist",
+          "details": {
+            "tags": [
+              "E8"
+            ]
+          }
+        },
+        {
+          "check_name": "semantic_consistency",
+          "status": "pass",
+          "message": "Claim is consistent with its cited items",
+          "details": {
+            "leads": [
+              "V5"
+            ],
+            "segments": [
+              "QRS"
+            ],
+            "direction": "opposes",
+            "findings": [],
+            "problems": [],
+            "warnings": []
+          }
+        },
+        {
+          "check_name": "attribution_crosscheck",
+          "status": "pass",
+          "message": "Claimed regions match the signed ΔIG cells",
+          "details": {
+            "direction": "opposes",
+            "regions": {
+              "V5 QRS": {
+                "signed_share": -0.012823702411457865,
+                "listed": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "claim": {
+        "claim_text": "The record-level QRS duration was measured at 95 ms, which is within the normal range [M1].",
+        "tag_ids": [
+          "M1"
+        ],
+        "is_unsupported": false,
+        "position": [
+          970,
+          1061
+        ]
+      },
+      "overall": "pass",
+      "checks": [
+        {
+          "check_name": "tag_completeness",
+          "status": "pass",
+          "message": "Claim has 1 evidence tag(s)",
+          "details": {
+            "tag_count": 1
+          }
+        },
+        {
+          "check_name": "tag_validity",
+          "status": "pass",
+          "message": "All cited tags exist",
+          "details": {
+            "tags": [
+              "M1"
+            ]
+          }
+        },
+        {
+          "check_name": "semantic_consistency",
+          "status": "pass",
+          "message": "Claim is consistent with its cited items",
+          "details": {
+            "leads": [],
+            "segments": [
+              "QRS"
+            ],
+            "direction": null,
+            "findings": [],
+            "problems": [],
+            "warnings": []
+          }
+        },
+        {
+          "check_name": "attribution_crosscheck",
+          "status": "pass",
+          "message": "No single-direction attribution claim",
+          "details": {
+            "direction": null
+          }
+        }
+      ]
+    },
+    {
+      "claim": {
+        "claim_text": "Voltage criteria for hypertrophy were not met, with Sokolow-Lyon at 2.28 mV and Cornell at 1.37 mV [M1].",
+        "tag_ids": [
+          "M1"
+        ],
+        "is_unsupported": false,
+        "position": [
+          1062,
+          1166
+        ]
+      },
+      "overall": "pass",
+      "checks": [
+        {
+          "check_name": "tag_completeness",
+          "status": "pass",
+          "message": "Claim has 1 evidence tag(s)",
+          "details": {
+            "tag_count": 1
+          }
+        },
+        {
+          "check_name": "tag_validity",
+          "status": "pass",
+          "message": "All cited tags exist",
+          "details": {
+            "tags": [
+              "M1"
+            ]
+          }
+        },
+        {
+          "check_name": "semantic_consistency",
+          "status": "pass",
+          "message": "Claim is consistent with its cited items",
+          "details": {
+            "leads": [],
+            "segments": [],
+            "direction": null,
+            "findings": [
+              [
+                "lvh_voltage",
+                true,
+                []
+              ]
+            ],
+            "problems": [],
+            "warnings": []
+          }
+        },
+        {
+          "check_name": "attribution_crosscheck",
+          "status": "pass",
+          "message": "No single-direction attribution claim",
+          "details": {
+            "direction": null
+          }
+        }
+      ]
+    },
+    {
+      "claim": {
+        "claim_text": "ST-segment levels at J+60 ms were within normal thresholds in all leads [M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13].",
+        "tag_ids": [
+          "M2",
+          "M3",
+          "M4",
+          "M5",
+          "M6",
+          "M7",
+          "M8",
+          "M9",
+          "M10",
+          "M11",
+          "M12",
+          "M13"
+        ],
+        "is_unsupported": false,
+        "position": [
+          1167,
+          1292
+        ]
+      },
+      "overall": "pass",
+      "checks": [
+        {
+          "check_name": "tag_completeness",
+          "status": "pass",
+          "message": "Claim has 12 evidence tag(s)",
+          "details": {
+            "tag_count": 12
+          }
+        },
+        {
+          "check_name": "tag_validity",
+          "status": "pass",
+          "message": "All cited tags exist",
+          "details": {
+            "tags": [
+              "M2",
+              "M3",
+              "M4",
+              "M5",
+              "M6",
+              "M7",
+              "M8",
+              "M9",
+              "M10",
+              "M11",
+              "M12",
+              "M13"
+            ]
+          }
+        },
+        {
+          "check_name": "semantic_consistency",
+          "status": "pass",
+          "message": "Claim is consistent with its cited items",
+          "details": {
+            "leads": [],
+            "segments": [
+              "ST"
+            ],
+            "direction": null,
+            "findings": [],
+            "problems": [],
+            "warnings": []
+          }
+        },
+        {
+          "check_name": "attribution_crosscheck",
+          "status": "pass",
+          "message": "No single-direction attribution claim",
+          "details": {
+            "direction": null
+          }
+        }
+      ]
+    },
+    {
+      "claim": {
+        "claim_text": "T waves were measured as flat in Lead I [M2], Lead II [M3], Lead III [M4], Lead aVR [M5], Lead aVL [M6], Lead aVF [M7], Lead V1 [M8], Lead V2 [M9], Lead V3 [M10], Lead V4 [M11], Lead V5 [M12], and Lead V6 [M13].",
+        "tag_ids": [
+          "M2",
+          "M3",
+          "M4",
+          "M5",
+          "M6",
+          "M7",
+          "M8",
+          "M9",
+          "M10",
+          "M11",
+          "M12",
+          "M13"
+        ],
+        "is_unsupported": false,
+        "position": [
+          1293,
+          1504
+        ]
+      },
+      "overall": "pass",
+      "checks": [
+        {
+          "check_name": "tag_completeness",
+          "status": "pass",
+          "message": "Claim has 12 evidence tag(s)",
+          "details": {
+            "tag_count": 12
+          }
+        },
+        {
+          "check_name": "tag_validity",
+          "status": "pass",
+          "message": "All cited tags exist",
+          "details": {
+            "tags": [
+              "M2",
+              "M3",
+              "M4",
+              "M5",
+              "M6",
+              "M7",
+              "M8",
+              "M9",
+              "M10",
+              "M11",
+              "M12",
+              "M13"
+            ]
+          }
+        },
+        {
+          "check_name": "semantic_consistency",
+          "status": "pass",
+          "message": "Claim is consistent with its cited items",
+          "details": {
+            "leads": [
+              "I",
+              "II",
+              "III",
+              "V1",
+              "V2",
+              "V3",
+              "V4",
+              "V5",
+              "V6",
+              "aVF",
+              "aVL",
+              "aVR"
+            ],
+            "segments": [
+              "T"
+            ],
+            "direction": null,
+            "findings": [],
+            "problems": [],
+            "warnings": []
+          }
+        },
+        {
+          "check_name": "attribution_crosscheck",
+          "status": "pass",
+          "message": "No single-direction attribution claim",
+          "details": {
+            "direction": null
+          }
+        }
+      ]
+    },
+    {
+      "claim": {
+        "claim_text": "Retrieved textbook passages describe general definitions for normal QRS duration [T2] and conduction disturbances including LBBB [T1], IVCD [T3], first-degree AV block [T4], and RBBB [T5].",
+        "tag_ids": [
+          "T2",
+          "T1",
+          "T3",
+          "T4",
+          "T5"
+        ],
+        "is_unsupported": false,
+        "position": [
+          1524,
+          1712
+        ]
+      },
+      "overall": "pass",
+      "checks": [
+        {
+          "check_name": "tag_completeness",
+          "status": "pass",
+          "message": "Claim has 5 evidence tag(s)",
+          "details": {
+            "tag_count": 5
+          }
+        },
+        {
+          "check_name": "tag_validity",
+          "status": "pass",
+          "message": "All cited tags exist",
+          "details": {
+            "tags": [
+              "T2",
+              "T1",
+              "T3",
+              "T4",
+              "T5"
+            ]
+          }
+        },
+        {
+          "check_name": "semantic_consistency",
+          "status": "pass",
+          "message": "Claim is consistent with its cited items",
+          "details": {
+            "leads": [],
+            "segments": [
+              "QRS"
+            ],
+            "direction": null,
+            "findings": [],
+            "similarity_score": 0.606634259223938,
+            "problems": [],
+            "warnings": []
+          }
+        },
+        {
+          "check_name": "attribution_crosscheck",
+          "status": "pass",
+          "message": "No single-direction attribution claim",
+          "details": {
+            "direction": null
+          }
+        }
+      ]
+    },
+    {
+      "claim": {
+        "claim_text": "Similar training cases showed matching attribution patterns with negative net evidence in records where STTC was predicted over CD [C1, C2, C3, C4, C5].",
+        "tag_ids": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5"
+        ],
+        "is_unsupported": false,
+        "position": [
+          1713,
+          1865
+        ]
+      },
+      "overall": "pass",
+      "checks": [
+        {
+          "check_name": "tag_completeness",
+          "status": "pass",
+          "message": "Claim has 5 evidence tag(s)",
+          "details": {
+            "tag_count": 5
+          }
+        },
+        {
+          "check_name": "tag_validity",
+          "status": "pass",
+          "message": "All cited tags exist",
+          "details": {
+            "tags": [
+              "C1",
+              "C2",
+              "C3",
+              "C4",
+              "C5"
+            ]
+          }
+        },
+        {
+          "check_name": "semantic_consistency",
+          "status": "pass",
+          "message": "Claim is consistent with its cited items",
+          "details": {
+            "leads": [],
+            "segments": [],
+            "direction": null,
+            "findings": [],
+            "similarity_score": 0.6578325033187866,
+            "problems": [],
+            "warnings": []
+          }
+        },
+        {
+          "check_name": "attribution_crosscheck",
+          "status": "pass",
+          "message": "No single-direction attribution claim",
+          "details": {
+            "direction": null
+          }
+        }
+      ]
+    },
+    {
+      "claim": {
+        "claim_text": "The model's attribution evidence towards STTC over CD is weak and mixed, given that the net ΔIG is negative (-0.031) and supported by only 3 cells [E0].",
+        "tag_ids": [
+          "E0"
+        ],
+        "is_unsupported": false,
+        "position": [
+          1894,
+          2046
+        ]
+      },
+      "overall": "fail",
+      "checks": [
+        {
+          "check_name": "tag_completeness",
+          "status": "pass",
+          "message": "Claim has 1 evidence tag(s)",
+          "details": {
+            "tag_count": 1
+          }
+        },
+        {
+          "check_name": "tag_validity",
+          "status": "pass",
+          "message": "All cited tags exist",
+          "details": {
+            "tags": [
+              "E0"
+            ]
+          }
+        },
+        {
+          "check_name": "semantic_consistency",
+          "status": "fail",
+          "message": "claim says the net evidence pushed towards STTC, but the total net share is -0.031",
+          "details": {
+            "leads": [],
+            "segments": [],
+            "direction": "supports",
+            "findings": [],
+            "problems": [
+              "claim says the net evidence pushed towards STTC, but the total net share is -0.031"
+            ],
+            "warnings": []
+          }
+        },
+        {
+          "check_name": "attribution_crosscheck",
+          "status": "pass",
+          "message": "Claim names no lead or segment",
+          "details": {
+            "direction": "supports"
+          }
+        }
+      ]
+    },
+    {
+      "claim": {
+        "claim_text": "The contrast class CD has a low calibrated probability of 0.14, well below its decision threshold of 0.44 [P1].",
+        "tag_ids": [
+          "P1"
+        ],
+        "is_unsupported": false,
+        "position": [
+          2047,
+          2158
+        ]
+      },
+      "overall": "pass",
+      "checks": [
+        {
+          "check_name": "tag_completeness",
+          "status": "pass",
+          "message": "Claim has 1 evidence tag(s)",
+          "details": {
+            "tag_count": 1
+          }
+        },
+        {
+          "check_name": "tag_validity",
+          "status": "pass",
+          "message": "All cited tags exist",
+          "details": {
+            "tags": [
+              "P1"
+            ]
+          }
+        },
+        {
+          "check_name": "semantic_consistency",
+          "status": "pass",
+          "message": "Claim is consistent with its cited items",
+          "details": {
+            "leads": [],
+            "segments": [],
+            "direction": null,
+            "findings": [],
+            "problems": [],
+            "warnings": []
+          }
+        },
+        {
+          "check_name": "attribution_crosscheck",
+          "status": "pass",
+          "message": "No single-direction attribution claim",
+          "details": {
+            "direction": null
+          }
+        }
+      ]
+    }
+  ],
+  "untagged_sentences": [],
+  "aggregate": {
+    "total_claims": 18,
+    "passed": 16,
+    "failed": 2,
+    "warned": 0,
+    "pass_rate": 0.8888888888888888,
+    "check_failure_counts": {
+      "tag_completeness": 0,
+      "tag_validity": 0,
+      "semantic_consistency": 1,
+      "attribution_crosscheck": 1
+    },
+    "check_warning_counts": {
+      "tag_completeness": 0,
+      "tag_validity": 0,
+      "semantic_consistency": 0,
+      "attribution_crosscheck": 0
+    },
+    "untagged_sentence_count": 0,
+    "checks_run": [
+      "tag_completeness",
+      "tag_validity",
+      "semantic_consistency",
+      "attribution_crosscheck"
+    ]
+  }
+}

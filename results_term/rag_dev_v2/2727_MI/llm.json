@@ -1,0 +1,26 @@
+{
+  "text": "Summary\nThe model predicted Myocardial Infarction (MI) with a calibrated probability of 0.67, closely followed by Hypertrophy (HYP) at 0.64 [P1]. Early evaluation shows the total net attribution evidence is negative (-0.012), with only 2 cells supporting MI over HYP relative to a flat baseline [E0].\n\nAttribution evidence\nLead III, QRS complex pushed the model towards MI over HYP [E1].\nLead aVF, QRS complex pushed the model towards MI over HYP [E2].\nLead V5, QRS complex pushed the model towards HYP over MI [E3].\nThe total net attribution is negative (-0.012), indicating that relative to a flat baseline, overall attribution pushed the model towards HYP rather than MI [E0].\n\nMeasured findings\nThe QRS duration is normal at 90 ms [M1].\nNeither Sokolow-Lyon voltage (3.31 mV) nor Cornell voltage (2.03 mV) criteria for hypertrophy are met [M1].\nST-segment measurements in all leads are within normal thresholds, including lead V3 ST level at +0.19 mV against a threshold of 0.20 mV [M2-M13].\nT waves are inverted in lead aVR [M5] and lead aVL [M6].\nT waves are flat in lead I [M2] and lead V1 [M8].\nT waves are upright in lead II [M3], lead III [M4], lead aVF [M7], lead V2 [M9], lead V3 [M10], lead V4 [M11], lead V5 [M12], and lead V6 [M13].\n\nReference context\nTextbook references describe localization of coronary territories [T1], secondary ST-T changes in LBBB [T2], right ventricular infarction [T3], pathological Q wave definitions [T4], and the evolution of MI ST-T changes [T5].\nSimilar training cases present historical comparisons where the model evaluated MI against HYP [C1, C2, C3, C4, C5].\n\nLimitations and confidence\nThe calibrated probability for MI (0.67) is only slightly above the contrast class HYP (0.64) [P1].\nAttribution evidence for MI is weak, containing only two supporting cells with small positive shares [E0, E1, E2].\nBecause total net attribution is negative, relative to a flat baseline the overall signal pushed the model more towards HYP than MI [E0].",
+  "provider": "gemini",
+  "model": "gemini-3.6-flash",
+  "model_version": "3.6-flash-07-2026",
+  "stop_reason": "STOP",
+  "usage": {
+    "input_tokens": 3675,
+    "output_tokens": 561,
+    "thinking_tokens": 1985,
+    "total_tokens": 6221
+  },
+  "cost_usd": 0.0,
+  "request_id": "CiYya6XZFruR694PwaibuQI",
+  "cached": false,
+  "seconds": 21.648817292996682,
+  "request_hash": "50479640ad6359c2ef0a428b5b250b6c84bce7365d210be1bdbbd3748708b705",
+  "settings": {
+    "model": "gemini-3.6-flash",
+    "model_version": "3.6-flash-07-2026",
+    "temperature": 0.0,
+    "max_output_tokens": 16384,
+    "thinking_level": "medium",
+    "seed": 0
+  }
+}

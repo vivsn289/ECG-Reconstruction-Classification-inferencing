@@ -1,0 +1,219 @@
+[
+  {
+    "claim_text": "The model predicted Myocardial Infarction (MI) with a calibrated probability of 0.67, closely followed by Hypertrophy (HYP) at 0.64 [P1].",
+    "tag_ids": [
+      "P1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      8,
+      145
+    ]
+  },
+  {
+    "claim_text": "Early evaluation shows the total net attribution evidence is negative (-0.012), with only 2 cells supporting MI over HYP relative to a flat baseline [E0].",
+    "tag_ids": [
+      "E0"
+    ],
+    "is_unsupported": false,
+    "position": [
+      146,
+      300
+    ]
+  },
+  {
+    "claim_text": "Lead III, QRS complex pushed the model towards MI over HYP [E1].",
+    "tag_ids": [
+      "E1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      323,
+      387
+    ]
+  },
+  {
+    "claim_text": "Lead aVF, QRS complex pushed the model towards MI over HYP [E2].",
+    "tag_ids": [
+      "E2"
+    ],
+    "is_unsupported": false,
+    "position": [
+      388,
+      452
+    ]
+  },
+  {
+    "claim_text": "Lead V5, QRS complex pushed the model towards HYP over MI [E3].",
+    "tag_ids": [
+      "E3"
+    ],
+    "is_unsupported": false,
+    "position": [
+      453,
+      516
+    ]
+  },
+  {
+    "claim_text": "The total net attribution is negative (-0.012), indicating that relative to a flat baseline, overall attribution pushed the model towards HYP rather than MI [E0].",
+    "tag_ids": [
+      "E0"
+    ],
+    "is_unsupported": false,
+    "position": [
+      517,
+      679
+    ]
+  },
+  {
+    "claim_text": "The QRS duration is normal at 90 ms [M1].",
+    "tag_ids": [
+      "M1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      699,
+      740
+    ]
+  },
+  {
+    "claim_text": "Neither Sokolow-Lyon voltage (3.31 mV) nor Cornell voltage (2.03 mV) criteria for hypertrophy are met [M1].",
+    "tag_ids": [
+      "M1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      741,
+      848
+    ]
+  },
+  {
+    "claim_text": "ST-segment measurements in all leads are within normal thresholds, including lead V3 ST level at +0.19 mV against a threshold of 0.20 mV [M2-M13].",
+    "tag_ids": [
+      "M2",
+      "M3",
+      "M4",
+      "M5",
+      "M6",
+      "M7",
+      "M8",
+      "M9",
+      "M10",
+      "M11",
+      "M12",
+      "M13"
+    ],
+    "is_unsupported": false,
+    "position": [
+      849,
+      995
+    ]
+  },
+  {
+    "claim_text": "T waves are inverted in lead aVR [M5] and lead aVL [M6].",
+    "tag_ids": [
+      "M5",
+      "M6"
+    ],
+    "is_unsupported": false,
+    "position": [
+      996,
+      1052
+    ]
+  },
+  {
+    "claim_text": "T waves are flat in lead I [M2] and lead V1 [M8].",
+    "tag_ids": [
+      "M2",
+      "M8"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1053,
+      1102
+    ]
+  },
+  {
+    "claim_text": "T waves are upright in lead II [M3], lead III [M4], lead aVF [M7], lead V2 [M9], lead V3 [M10], lead V4 [M11], lead V5 [M12], and lead V6 [M13].",
+    "tag_ids": [
+      "M3",
+      "M4",
+      "M7",
+      "M9",
+      "M10",
+      "M11",
+      "M12",
+      "M13"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1103,
+      1247
+    ]
+  },
+  {
+    "claim_text": "Textbook references describe localization of coronary territories [T1], secondary ST-T changes in LBBB [T2], right ventricular infarction [T3], pathological Q wave definitions [T4], and the evolution of MI ST-T changes [T5].",
+    "tag_ids": [
+      "T1",
+      "T2",
+      "T3",
+      "T4",
+      "T5"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1267,
+      1491
+    ]
+  },
+  {
+    "claim_text": "Similar training cases present historical comparisons where the model evaluated MI against HYP [C1, C2, C3, C4, C5].",
+    "tag_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1492,
+      1608
+    ]
+  },
+  {
+    "claim_text": "The calibrated probability for MI (0.67) is only slightly above the contrast class HYP (0.64) [P1].",
+    "tag_ids": [
+      "P1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1637,
+      1736
+    ]
+  },
+  {
+    "claim_text": "Attribution evidence for MI is weak, containing only two supporting cells with small positive shares [E0, E1, E2].",
+    "tag_ids": [
+      "E0",
+      "E1",
+      "E2"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1737,
+      1851
+    ]
+  },
+  {
+    "claim_text": "Because total net attribution is negative, relative to a flat baseline the overall signal pushed the model more towards HYP than MI [E0].",
+    "tag_ids": [
+      "E0"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1852,
+      1989
+    ]
+  }
+]

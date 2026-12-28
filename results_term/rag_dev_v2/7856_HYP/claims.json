@@ -1,0 +1,236 @@
+[
+  {
+    "claim_text": "The model predicted Hypertrophy (HYP) with a calibrated probability of 0.86, compared to the contrast class ST/T Change (STTC) at 0.79 [P1].",
+    "tag_ids": [
+      "P1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      12,
+      152
+    ]
+  },
+  {
+    "claim_text": "Model attribution was driven by QRS complex segments across several leads pushing the model towards HYP over STTC [E0, E1, E2, E3, E4, E5].",
+    "tag_ids": [
+      "E0",
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5"
+    ],
+    "is_unsupported": false,
+    "position": [
+      153,
+      292
+    ]
+  },
+  {
+    "claim_text": "The total net attribution share supported HYP over STTC with a net share of +0.198 across 9 supporting cells [E0].",
+    "tag_ids": [
+      "E0"
+    ],
+    "is_unsupported": false,
+    "position": [
+      319,
+      433
+    ]
+  },
+  {
+    "claim_text": "Lead I, QRS complex pushed the model towards HYP over STTC [E1].",
+    "tag_ids": [
+      "E1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      438,
+      502
+    ]
+  },
+  {
+    "claim_text": "Lead III, QRS complex pushed the model towards HYP over STTC [E2].",
+    "tag_ids": [
+      "E2"
+    ],
+    "is_unsupported": false,
+    "position": [
+      505,
+      571
+    ]
+  },
+  {
+    "claim_text": "Lead V2, QRS complex pushed the model towards HYP over STTC [E3].",
+    "tag_ids": [
+      "E3"
+    ],
+    "is_unsupported": false,
+    "position": [
+      574,
+      639
+    ]
+  },
+  {
+    "claim_text": "Lead aVR, QRS complex pushed the model towards HYP over STTC [E4].",
+    "tag_ids": [
+      "E4"
+    ],
+    "is_unsupported": false,
+    "position": [
+      642,
+      708
+    ]
+  },
+  {
+    "claim_text": "Lead aVF, QRS complex pushed the model towards HYP over STTC [E5].",
+    "tag_ids": [
+      "E5"
+    ],
+    "is_unsupported": false,
+    "position": [
+      711,
+      777
+    ]
+  },
+  {
+    "claim_text": "No individual cells reached the threshold to push the model towards STTC over HYP [E0].",
+    "tag_ids": [
+      "E0"
+    ],
+    "is_unsupported": false,
+    "position": [
+      779,
+      866
+    ]
+  },
+  {
+    "claim_text": "Record-level measurements show a prolonged QRS duration of 120 ms [M1].",
+    "tag_ids": [
+      "M1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      890,
+      961
+    ]
+  },
+  {
+    "claim_text": "The female Cornell voltage criterion for hypertrophy is met at 2.87 mV, whereas the Sokolow-Lyon voltage criterion is not met at 3.01 mV [M1].",
+    "tag_ids": [
+      "M1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      962,
+      1104
+    ]
+  },
+  {
+    "claim_text": "ST-segment depression is present in Lead I (-0.09 mV), Lead II (-0.06 mV), Lead aVL (-0.06 mV), and Lead V5 (-0.06 mV) [M2, M3, M6, M12].",
+    "tag_ids": [
+      "M2",
+      "M3",
+      "M6",
+      "M12"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1107,
+      1244
+    ]
+  },
+  {
+    "claim_text": "T-wave polarity determinations are marked UNCERTAIN across all leads, including inverted in Lead I [M2], upright in Lead aVR [M5], and flat in Leads II, III, aVL, aVF, V1, V2, V3, V4, V5, and V6 [M3, M4, M6, M7, M8, M9, M10, M11, M12, M13].",
+    "tag_ids": [
+      "M2",
+      "M5",
+      "M3",
+      "M4",
+      "M6",
+      "M7",
+      "M8",
+      "M9",
+      "M10",
+      "M11",
+      "M12",
+      "M13"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1245,
+      1485
+    ]
+  },
+  {
+    "claim_text": "Reference text describes QRS widening beyond 120 ms as delayed conduction [T1, T4] and notes that repolarization changes from left ventricular hypertrophy strain can produce secondary ST-T changes [T1, T5].",
+    "tag_ids": [
+      "T1",
+      "T4",
+      "T5"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1509,
+      1715
+    ]
+  },
+  {
+    "claim_text": "Retrieved training cases with similar attributions were predicted as HYP over STTC primarily through QRS complex features [C1, C2, C3, C4, C5].",
+    "tag_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1716,
+      1859
+    ]
+  },
+  {
+    "claim_text": "The contrast class STTC has a high calibrated probability of 0.79, indicating a close decision relative to the predicted class HYP (0.86) [P1].",
+    "tag_ids": [
+      "P1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1892,
+      2035
+    ]
+  },
+  {
+    "claim_text": "The net attribution share supporting HYP over STTC is modest (+0.198) [E0].",
+    "tag_ids": [
+      "E0"
+    ],
+    "is_unsupported": false,
+    "position": [
+      2036,
+      2111
+    ]
+  },
+  {
+    "claim_text": "Additionally, all T-wave morphology measurements are marked UNCERTAIN due to signal delineation limitations [M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13].",
+    "tag_ids": [
+      "M2",
+      "M3",
+      "M4",
+      "M5",
+      "M6",
+      "M7",
+      "M8",
+      "M9",
+      "M10",
+      "M11",
+      "M12",
+      "M13"
+    ],
+    "is_unsupported": false,
+    "position": [
+      2112,
+      2273
+    ]
+  }
+]

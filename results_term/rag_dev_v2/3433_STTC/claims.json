@@ -1,0 +1,230 @@
+[
+  {
+    "claim_text": "The model predicted ST/T Change (STTC) with a calibrated probability of 0.96, while the contrast class Conduction Disturbance (CD) had a low calibrated probability of 0.14 [P1].",
+    "tag_ids": [
+      "P1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      8,
+      185
+    ]
+  },
+  {
+    "claim_text": "Relative to a flat baseline, the total net ΔIG share is -0.031, with only 3 cells supporting STTC; most attributed regions pushed the model towards CD rather than STTC [E0].",
+    "tag_ids": [
+      "E0"
+    ],
+    "is_unsupported": false,
+    "position": [
+      186,
+      359
+    ]
+  },
+  {
+    "claim_text": "The QRS complex in Lead V2 pushed the model towards STTC over CD [E1].",
+    "tag_ids": [
+      "E1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      382,
+      452
+    ]
+  },
+  {
+    "claim_text": "The QRS complex in Lead I pushed the model towards STTC over CD [E2].",
+    "tag_ids": [
+      "E2"
+    ],
+    "is_unsupported": false,
+    "position": [
+      453,
+      522
+    ]
+  },
+  {
+    "claim_text": "The QRS complex in Lead aVL pushed the model towards STTC over CD [E3].",
+    "tag_ids": [
+      "E3"
+    ],
+    "is_unsupported": false,
+    "position": [
+      523,
+      594
+    ]
+  },
+  {
+    "claim_text": "The QRS complex in Lead aVR pushed the model towards CD over STTC [E4].",
+    "tag_ids": [
+      "E4"
+    ],
+    "is_unsupported": false,
+    "position": [
+      595,
+      666
+    ]
+  },
+  {
+    "claim_text": "The QRS complex in Lead V1 pushed the model towards CD over STTC [E5].",
+    "tag_ids": [
+      "E5"
+    ],
+    "is_unsupported": false,
+    "position": [
+      667,
+      737
+    ]
+  },
+  {
+    "claim_text": "The QRS complex in Lead V4 pushed the model towards CD over STTC [E6].",
+    "tag_ids": [
+      "E6"
+    ],
+    "is_unsupported": false,
+    "position": [
+      738,
+      808
+    ]
+  },
+  {
+    "claim_text": "The QRS complex in Lead V3 pushed the model towards CD over STTC [E7].",
+    "tag_ids": [
+      "E7"
+    ],
+    "is_unsupported": false,
+    "position": [
+      809,
+      879
+    ]
+  },
+  {
+    "claim_text": "The QRS complex in Lead V5 pushed the model towards CD over STTC [E8].",
+    "tag_ids": [
+      "E8"
+    ],
+    "is_unsupported": false,
+    "position": [
+      880,
+      950
+    ]
+  },
+  {
+    "claim_text": "The record-level QRS duration was measured at 95 ms, which is within the normal range [M1].",
+    "tag_ids": [
+      "M1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      970,
+      1061
+    ]
+  },
+  {
+    "claim_text": "Voltage criteria for hypertrophy were not met, with Sokolow-Lyon at 2.28 mV and Cornell at 1.37 mV [M1].",
+    "tag_ids": [
+      "M1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1062,
+      1166
+    ]
+  },
+  {
+    "claim_text": "ST-segment levels at J+60 ms were within normal thresholds in all leads [M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13].",
+    "tag_ids": [
+      "M2",
+      "M3",
+      "M4",
+      "M5",
+      "M6",
+      "M7",
+      "M8",
+      "M9",
+      "M10",
+      "M11",
+      "M12",
+      "M13"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1167,
+      1292
+    ]
+  },
+  {
+    "claim_text": "T waves were measured as flat in Lead I [M2], Lead II [M3], Lead III [M4], Lead aVR [M5], Lead aVL [M6], Lead aVF [M7], Lead V1 [M8], Lead V2 [M9], Lead V3 [M10], Lead V4 [M11], Lead V5 [M12], and Lead V6 [M13].",
+    "tag_ids": [
+      "M2",
+      "M3",
+      "M4",
+      "M5",
+      "M6",
+      "M7",
+      "M8",
+      "M9",
+      "M10",
+      "M11",
+      "M12",
+      "M13"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1293,
+      1504
+    ]
+  },
+  {
+    "claim_text": "Retrieved textbook passages describe general definitions for normal QRS duration [T2] and conduction disturbances including LBBB [T1], IVCD [T3], first-degree AV block [T4], and RBBB [T5].",
+    "tag_ids": [
+      "T2",
+      "T1",
+      "T3",
+      "T4",
+      "T5"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1524,
+      1712
+    ]
+  },
+  {
+    "claim_text": "Similar training cases showed matching attribution patterns with negative net evidence in records where STTC was predicted over CD [C1, C2, C3, C4, C5].",
+    "tag_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1713,
+      1865
+    ]
+  },
+  {
+    "claim_text": "The model's attribution evidence towards STTC over CD is weak and mixed, given that the net ΔIG is negative (-0.031) and supported by only 3 cells [E0].",
+    "tag_ids": [
+      "E0"
+    ],
+    "is_unsupported": false,
+    "position": [
+      1894,
+      2046
+    ]
+  },
+  {
+    "claim_text": "The contrast class CD has a low calibrated probability of 0.14, well below its decision threshold of 0.44 [P1].",
+    "tag_ids": [
+      "P1"
+    ],
+    "is_unsupported": false,
+    "position": [
+      2047,
+      2158
+    ]
+  }
+]
