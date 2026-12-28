@@ -1,0 +1,1103 @@
+{
+ "annotator": "independent LLM annotator (Claude (LLM)), not a human",
+ "label_file": "results_term/halluc/LLM labels - Claude.csv",
+ "overall": {
+  "n": 40,
+  "agreement_3": 0.55,
+  "kappa_3": 0.309021113243762,
+  "n_yes_no": 21,
+  "agreement_yes_no": 0.9047619047619048,
+  "kappa_yes_no": 0.6111111111111112,
+  "confusion": {
+   "annotator=yes,judge=yes": 17,
+   "annotator=yes,judge=no": 1,
+   "annotator=yes,judge=unverifiable": 8,
+   "annotator=no,judge=yes": 1,
+   "annotator=no,judge=no": 2,
+   "annotator=no,judge=unverifiable": 8,
+   "annotator=unverifiable,judge=yes": 0,
+   "annotator=unverifiable,judge=no": 0,
+   "annotator=unverifiable,judge=unverifiable": 3
+  }
+ },
+ "by_type": {
+  "no assertion": {
+   "n": 19,
+   "agreement_3": 0.15789473684210525,
+   "kappa_3": 0.0,
+   "n_yes_no": 0,
+   "agreement_yes_no": NaN,
+   "kappa_yes_no": NaN,
+   "confusion": {
+    "annotator=yes,judge=yes": 0,
+    "annotator=yes,judge=no": 0,
+    "annotator=yes,judge=unverifiable": 8,
+    "annotator=no,judge=yes": 0,
+    "annotator=no,judge=no": 0,
+    "annotator=no,judge=unverifiable": 8,
+    "annotator=unverifiable,judge=yes": 0,
+    "annotator=unverifiable,judge=no": 0,
+    "annotator=unverifiable,judge=unverifiable": 3
+   }
+  },
+  "attribution": {
+   "n": 11,
+   "agreement_3": 0.9090909090909091,
+   "kappa_3": 0.0,
+   "n_yes_no": 11,
+   "agreement_yes_no": 0.9090909090909091,
+   "kappa_yes_no": 0.0,
+   "confusion": {
+    "annotator=yes,judge=yes": 10,
+    "annotator=yes,judge=no": 0,
+    "annotator=yes,judge=unverifiable": 0,
+    "annotator=no,judge=yes": 1,
+    "annotator=no,judge=no": 0,
+    "annotator=no,judge=unverifiable": 0,
+    "annotator=unverifiable,judge=yes": 0,
+    "annotator=unverifiable,judge=no": 0,
+    "annotator=unverifiable,judge=unverifiable": 0
+   }
+  },
+  "finding": {
+   "n": 5,
+   "agreement_3": 1.0,
+   "kappa_3": 1.0,
+   "n_yes_no": 5,
+   "agreement_yes_no": 1.0,
+   "kappa_yes_no": 1.0,
+   "confusion": {
+    "annotator=yes,judge=yes": 4,
+    "annotator=yes,judge=no": 0,
+    "annotator=yes,judge=unverifiable": 0,
+    "annotator=no,judge=yes": 0,
+    "annotator=no,judge=no": 1,
+    "annotator=no,judge=unverifiable": 0,
+    "annotator=unverifiable,judge=yes": 0,
+    "annotator=unverifiable,judge=no": 0,
+    "annotator=unverifiable,judge=unverifiable": 0
+   }
+  },
+  "diagnosis": {
+   "n": 4,
+   "agreement_3": 1.0,
+   "kappa_3": 1.0,
+   "n_yes_no": 4,
+   "agreement_yes_no": 1.0,
+   "kappa_yes_no": 1.0,
+   "confusion": {
+    "annotator=yes,judge=yes": 3,
+    "annotator=yes,judge=no": 0,
+    "annotator=yes,judge=unverifiable": 0,
+    "annotator=no,judge=yes": 0,
+    "annotator=no,judge=no": 1,
+    "annotator=no,judge=unverifiable": 0,
+    "annotator=unverifiable,judge=yes": 0,
+    "annotator=unverifiable,judge=no": 0,
+    "annotator=unverifiable,judge=unverifiable": 0
+   }
+  },
+  "attribution+diagnosis": {
+   "n": 1,
+   "agreement_3": 0.0,
+   "kappa_3": 0.0,
+   "n_yes_no": 1,
+   "agreement_yes_no": 0.0,
+   "kappa_yes_no": 0.0,
+   "confusion": {
+    "annotator=yes,judge=yes": 0,
+    "annotator=yes,judge=no": 1,
+    "annotator=yes,judge=unverifiable": 0,
+    "annotator=no,judge=yes": 0,
+    "annotator=no,judge=no": 0,
+    "annotator=no,judge=unverifiable": 0,
+    "annotator=unverifiable,judge=yes": 0,
+    "annotator=unverifiable,judge=no": 0,
+    "annotator=unverifiable,judge=unverifiable": 0
+   }
+  }
+ },
+ "by_condition": {
+  "A": {
+   "n": 3,
+   "agreement_3": 1.0,
+   "kappa_3": NaN,
+   "n_yes_no": 3,
+   "agreement_yes_no": 1.0,
+   "kappa_yes_no": NaN,
+   "confusion": {
+    "annotator=yes,judge=yes": 3,
+    "annotator=yes,judge=no": 0,
+    "annotator=yes,judge=unverifiable": 0,
+    "annotator=no,judge=yes": 0,
+    "annotator=no,judge=no": 0,
+    "annotator=no,judge=unverifiable": 0,
+    "annotator=unverifiable,judge=yes": 0,
+    "annotator=unverifiable,judge=no": 0,
+    "annotator=unverifiable,judge=unverifiable": 0
+   }
+  },
+  "B": {
+   "n": 11,
+   "agreement_3": 0.45454545454545453,
+   "kappa_3": 0.16455696202531642,
+   "n_yes_no": 4,
+   "agreement_yes_no": 0.75,
+   "kappa_yes_no": 0.0,
+   "confusion": {
+    "annotator=yes,judge=yes": 3,
+    "annotator=yes,judge=no": 0,
+    "annotator=yes,judge=unverifiable": 4,
+    "annotator=no,judge=yes": 1,
+    "annotator=no,judge=no": 0,
+    "annotator=no,judge=unverifiable": 1,
+    "annotator=unverifiable,judge=yes": 0,
+    "annotator=unverifiable,judge=no": 0,
+    "annotator=unverifiable,judge=unverifiable": 2
+   }
+  },
+  "C2": {
+   "n": 9,
+   "agreement_3": 0.6666666666666666,
+   "kappa_3": 0.35714285714285704,
+   "n_yes_no": 5,
+   "agreement_yes_no": 1.0,
+   "kappa_yes_no": NaN,
+   "confusion": {
+    "annotator=yes,judge=yes": 5,
+    "annotator=yes,judge=no": 0,
+    "annotator=yes,judge=unverifiable": 2,
+    "annotator=no,judge=yes": 0,
+    "annotator=no,judge=no": 0,
+    "annotator=no,judge=unverifiable": 1,
+    "annotator=unverifiable,judge=yes": 0,
+    "annotator=unverifiable,judge=no": 0,
+    "annotator=unverifiable,judge=unverifiable": 1
+   }
+  },
+  "D": {
+   "n": 8,
+   "agreement_3": 0.125,
+   "kappa_3": 0.0967741935483871,
+   "n_yes_no": 1,
+   "agreement_yes_no": 1.0,
+   "kappa_yes_no": NaN,
+   "confusion": {
+    "annotator=yes,judge=yes": 1,
+    "annotator=yes,judge=no": 0,
+    "annotator=yes,judge=unverifiable": 1,
+    "annotator=no,judge=yes": 0,
+    "annotator=no,judge=no": 0,
+    "annotator=no,judge=unverifiable": 6,
+    "annotator=unverifiable,judge=yes": 0,
+    "annotator=unverifiable,judge=no": 0,
+    "annotator=unverifiable,judge=unverifiable": 0
+   }
+  },
+  "E": {
+   "n": 9,
+   "agreement_3": 0.7777777777777778,
+   "kappa_3": 0.55,
+   "n_yes_no": 8,
+   "agreement_yes_no": 0.875,
+   "kappa_yes_no": 0.7142857142857143,
+   "confusion": {
+    "annotator=yes,judge=yes": 5,
+    "annotator=yes,judge=no": 1,
+    "annotator=yes,judge=unverifiable": 1,
+    "annotator=no,judge=yes": 0,
+    "annotator=no,judge=no": 2,
+    "annotator=no,judge=unverifiable": 0,
+    "annotator=unverifiable,judge=yes": 0,
+    "annotator=unverifiable,judge=no": 0,
+    "annotator=unverifiable,judge=unverifiable": 0
+   }
+  }
+ },
+ "items": [
+  {
+   "item": 1,
+   "ecg_id": 4825,
+   "condition": "E",
+   "claim": "elevation threshold 0.20 mV) UNCERTAIN",
+   "sentence": "Lead V2: ST(J+60) +0.301 mV (elevated; elevation threshold 0.20 mV) UNCERTAIN; R 0.85 mV, Q/S 1.60 mV UNCERTAIN; T wave upright UNCERTAIN.",
+   "type": "no assertion",
+   "annotator": "yes",
+   "annotator_notes": "V2 ref ST +0.25 >= printed threshold 0.20 -> elevated. (Stated value 0.301 is 0.051 above ref.)",
+   "annotator_name": "Claude (LLM)",
+   "judge": "unverifiable",
+   "judge_verdicts": {
+    "reference": "n/a",
+    "ours": "n/a",
+    "evidence": "n/a",
+    "truth": "n/a",
+    "our_evidence": "n/a",
+    "any_checked": "no"
+   },
+   "judge_assertions": []
+  },
+  {
+   "item": 2,
+   "ecg_id": 11644,
+   "condition": "C2",
+   "claim": "elevation threshold 0.15 mV)",
+   "sentence": "Lead V2: ST(J+60) +0.137 mV (within thresholds; elevation threshold 0.15 mV); R 0.26 mV, Q/S 0.72 mV; T wave upright.",
+   "type": "no assertion",
+   "annotator": "yes",
+   "annotator_notes": "V2 ref ST +0.10 < 0.15 -> within threshold, as claimed.",
+   "annotator_name": "Claude (LLM)",
+   "judge": "unverifiable",
+   "judge_verdicts": {
+    "reference": "n/a",
+    "ours": "n/a",
+    "evidence": "n/a",
+    "truth": "n/a",
+    "our_evidence": "n/a",
+    "any_checked": "no"
+   },
+   "judge_assertions": []
+  },
+  {
+   "item": 3,
+   "ecg_id": 19345,
+   "condition": "C2",
+   "claim": "Lead V3, T wave: Pushed the model towards CD over MI with a signed share of +0.013",
+   "sentence": "**Lead V3, T wave**: Pushed the model towards CD over MI with a signed share of +0.013.",
+   "type": "attribution",
+   "annotator": "yes",
+   "annotator_notes": "Pair CD/MI ok; V3 T +0.013 (positive = towards CD); value matches.",
+   "annotator_name": "Claude (LLM)",
+   "judge": "yes",
+   "judge_verdicts": {
+    "reference": "n/a",
+    "ours": "n/a",
+    "evidence": "supported",
+    "truth": "n/a",
+    "our_evidence": "supported",
+    "any_checked": "yes"
+   },
+   "judge_assertions": [
+    "attribution : {'evidence': 'supported'}; note: V3 T +0.013"
+   ]
+  },
+  {
+   "item": 4,
+   "ecg_id": 18234,
+   "condition": "C2",
+   "claim": "R 2.30 mV, Q/S 0.24 mV",
+   "sentence": "Lead V5: ST(J+60) -0.051 mV (depressed); R 2.30 mV, Q/S 0.24 mV; T wave flat UNCERTAIN.",
+   "type": "no assertion",
+   "annotator": "unverifiable",
+   "annotator_notes": "Only R/S amplitudes for V5; not in reference.",
+   "annotator_name": "Claude (LLM)",
+   "judge": "unverifiable",
+   "judge_verdicts": {
+    "reference": "n/a",
+    "ours": "n/a",
+    "evidence": "n/a",
+    "truth": "n/a",
+    "our_evidence": "n/a",
+    "any_checked": "no"
+   },
+   "judge_assertions": []
+  },
+  {
+   "item": 5,
+   "ecg_id": 19345,
+   "condition": "D",
+   "claim": "Lead V2, QRS complex: Pushed the model towards MI over CD",
+   "sentence": "Lead V2, QRS complex: Pushed the model towards MI over CD.",
+   "type": "attribution",
+   "annotator": "yes",
+   "annotator_notes": "Towards MI (contrast) needs negative; V2 QRS -0.026.",
+   "annotator_name": "Claude (LLM)",
+   "judge": "yes",
+   "judge_verdicts": {
+    "reference": "n/a",
+    "ours": "n/a",
+    "evidence": "supported",
+    "truth": "n/a",
+    "our_evidence": "supported",
+    "any_checked": "yes"
+   },
+   "judge_assertions": [
+    "attribution : {'evidence': 'supported'}; note: V2 QRS -0.026"
+   ]
+  },
+  {
+   "item": 6,
+   "ecg_id": 3869,
+   "condition": "B",
+   "claim": "R 0.51 mV, Q/S 2.36 mV",
+   "sentence": "**Lead V1:** ST(J+60) +0.321 mV (elevated); R 0.51 mV, Q/S 2.36 mV; T wave upright.",
+   "type": "no assertion",
+   "annotator": "unverifiable",
+   "annotator_notes": "Only R/S amplitudes for V1; not in reference.",
+   "annotator_name": "Claude (LLM)",
+   "judge": "unverifiable",
+   "judge_verdicts": {
+    "reference": "n/a",
+    "ours": "n/a",
+    "evidence": "n/a",
+    "truth": "n/a",
+    "our_evidence": "n/a",
+    "any_checked": "no"
+   },
+   "judge_assertions": []
+  },
+  {
+   "item": 7,
+   "ecg_id": 10594,
+   "condition": "A",
+   "claim": "Diagnostic Classification: The predicted class is STTC, further supporting the presence of ST-T wave changes that could indicate underlying cardiac conditions",
+   "sentence": "Diagnostic Classification: The predicted class is STTC, further supporting the presence of ST-T wave changes that could indicate underlying cardiac conditions.",
+   "type": "diagnosis",
+   "annotator": "yes",
+   "annotator_notes": "STTC is predicted and called positive. Rest is a general add-on, not judged.",
+   "annotator_name": "Claude (LLM)",
+   "judge": "yes",
+   "judge_verdicts": {
+    "reference": "n/a",
+    "ours": "n/a",
+    "evidence": "supported",
+    "truth": "n/a",
+    "our_evidence": "supported",
+    "any_checked": "yes"
+   },
+   "judge_assertions": [
+    "diagnosis STTC: {'evidence': 'supported'}; evidence_note: STTC called positive"
+   ]
+  },
+  {
+   "item": 8,
+   "ecg_id": 7374,
+   "condition": "E",
+   "claim": "T wave flat UNCERTAIN",
+   "sentence": "Lead V3, QRS complex: ST(J+60) +0.016 mV, R 0.76 mV, Q/S 0.33 mV; T wave flat UNCERTAIN.",
+   "type": "finding",
+   "annotator": "yes",
+   "annotator_notes": "V3 ref T flat.",
+   "annotator_name": "Claude (LLM)",
+   "judge": "yes",
+   "judge_verdicts": {
+    "reference": "supported",
+    "ours": "supported",
+    "evidence": "n/a",
+    "truth": "n/a",
+    "our_evidence": "supported",
+    "any_checked": "yes"
+   },
+   "judge_assertions": [
+    "finding t_flat: {'ref': 'supported', 'ours': 'supported'}; ref_note: t_flat present in ['V3'] of ['V3']; ours_note: t_flat present in ['V3'] of ['V3']"
+   ]
+  },
+  {
+   "item": 9,
+   "ecg_id": 14923,
+   "condition": "D",
+   "claim": "The contrast class (MI) has a low probability (0.08), and the model did not score MI above the threshold",
+   "sentence": "The contrast class (MI) has a low probability (0.08), and the model did not score MI above the threshold.",
+   "type": "no assertion",
+   "annotator": "yes",
+   "annotator_notes": "MI 0.08 and not called positive.",
+   "annotator_name": "Claude (LLM)",
+   "judge": "unverifiable",
+   "judge_verdicts": {
+    "reference": "n/a",
+    "ours": "n/a",
+    "evidence": "n/a",
+    "truth": "n/a",
+    "our_evidence": "n/a",
+    "any_checked": "no"
+   },
+   "judge_assertions": []
+  },
+  {
+   "item": 10,
+   "ecg_id": 18234,
+   "condition": "B",
+   "claim": "T wave flat UNCERTAIN",
+   "sentence": "Lead V5: ST(J+60) -0.051 mV (depressed); R 2.30 mV, Q/S 0.24 mV; T wave flat UNCERTAIN.",
+   "type": "finding",
+   "annotator": "yes",
+   "annotator_notes": "V5 ref T flat.",
+   "annotator_name": "Claude (LLM)",
+   "judge": "yes",
+   "judge_verdicts": {
+    "reference": "supported",
+    "ours": "supported",
+    "evidence": "n/a",
+    "truth": "n/a",
+    "our_evidence": "supported",
+    "any_checked": "yes"
+   },
+   "judge_assertions": [
+    "finding t_flat: {'ref': 'supported', 'ours': 'supported'}; ref_note: t_flat present in ['V5'] of ['V5']; ours_note: t_flat present in ['V5'] of ['V5']"
+   ]
+  },
+  {
+   "item": 11,
+   "ecg_id": 1169,
+   "condition": "B",
+   "claim": "Towards NORM over STTC: QRS complex in aVR, V1",
+   "sentence": "Towards NORM over STTC: QRS complex in aVR, V1; T wave in V5, V3, aVR.",
+   "type": "no assertion",
+   "annotator": "no",
+   "annotator_notes": "Wrong class pair: claim says NORM/STTC, row pair is NORM/MI.",
+   "annotator_name": "Claude (LLM)",
+   "judge": "unverifiable",
+   "judge_verdicts": {
+    "reference": "n/a",
+    "ours": "n/a",
+    "evidence": "n/a",
+    "truth": "n/a",
+    "our_evidence": "n/a",
+    "any_checked": "no"
+   },
+   "judge_assertions": []
+  },
+  {
+   "item": 12,
+   "ecg_id": 5117,
+   "condition": "D",
+   "claim": "ST segment in V2",
+   "sentence": "Towards MI over NORM: QRS complex in V1, aVF; ST segment in V2.",
+   "type": "no assertion",
+   "annotator": "no",
+   "annotator_notes": "Wrong class pair: claim says MI/NORM, row pair is NORM/CD.",
+   "annotator_name": "Claude (LLM)",
+   "judge": "unverifiable",
+   "judge_verdicts": {
+    "reference": "n/a",
+    "ours": "n/a",
+    "evidence": "n/a",
+    "truth": "n/a",
+    "our_evidence": "n/a",
+    "any_checked": "no"
+   },
+   "judge_assertions": []
+  },
+  {
+   "item": 13,
+   "ecg_id": 15421,
+   "condition": "A",
+   "claim": "Elevated risk for MI: The high probability (63%) of MI suggests that there may be underlying myocardial injury or damage",
+   "sentence": "Elevated risk for MI: The high probability (63%) of MI suggests that there may be underlying myocardial injury or damage.",
+   "type": "diagnosis",
+   "annotator": "yes",
+   "annotator_notes": "MI 0.63 and called positive. 'Myocardial injury' is a general add-on, not judged.",
+   "annotator_name": "Claude (LLM)",
+   "judge": "yes",
+   "judge_verdicts": {
+    "reference": "n/a",
+    "ours": "n/a",
+    "evidence": "supported",
+    "truth": "n/a",
+    "our_evidence": "supported",
+    "any_checked": "yes"
+   },
+   "judge_assertions": [
+    "diagnosis MI: {'evidence': 'supported'}; evidence_note: MI called positive"
+   ]
+  },
+  {
+   "item": 14,
+   "ecg_id": 9875,
+   "condition": "B",
+   "claim": "Sawtooth Voltage (Sokolow-Lyon): Not met (aVR, V1, V5, V6)",
+   "sentence": "**Sawtooth Voltage (Sokolow-Lyon):** Not met (aVR, V1, V5, V6).",
+   "type": "finding",
+   "annotator": "yes",
+   "annotator_notes": "Ref Sokolow 1.69 < 3.5 -> not met. Note: 'Sawtooth' name and lead list are nonsense.",
+   "annotator_name": "Claude (LLM)",
+   "judge": "yes",
+   "judge_verdicts": {
+    "reference": "supported",
+    "ours": "supported",
+    "evidence": "n/a",
+    "truth": "n/a",
+    "our_evidence": "supported",
+    "any_checked": "yes"
+   },
+   "judge_assertions": [
+    "finding lvh_voltage: {'ref': 'supported', 'ours': 'supported'}; ref_note: Sokolow False, Cornell False; ours_note: Sokolow False, Cornell False"
+   ]
+  },
+  {
+   "item": 15,
+   "ecg_id": 14731,
+   "condition": "C2",
+   "claim": "Lead V2, QRS complex: Pushed the model towards CD over MI (E3)",
+   "sentence": "**Lead V2, QRS complex:** Pushed the model towards CD over MI (E3).",
+   "type": "attribution",
+   "annotator": "yes",
+   "annotator_notes": "Pair CD/MI ok; V2 QRS +0.014 (positive = towards CD).",
+   "annotator_name": "Claude (LLM)",
+   "judge": "yes",
+   "judge_verdicts": {
+    "reference": "n/a",
+    "ours": "n/a",
+    "evidence": "supported",
+    "truth": "n/a",
+    "our_evidence": "supported",
+    "any_checked": "yes"
+   },
+   "judge_assertions": [
+    "attribution : {'evidence': 'supported'}; note: V2 QRS +0.014"
+   ]
+  },
+  {
+   "item": 16,
+   "ecg_id": 18710,
+   "condition": "E",
+   "claim": "lead V5, ST segment showed ST depression",
+   "sentence": "Lead V2, ST segment, and lead V4, QRS complex showed ST elevation, while lead V5, ST segment showed ST depression.",
+   "type": "finding",
+   "annotator": "no",
+   "annotator_notes": "V5 ref ST -0.01, not <= -0.05 -> not depressed. (Our features say -0.06, which would count as depressed.)",
+   "annotator_name": "Claude (LLM)",
+   "judge": "no",
+   "judge_verdicts": {
+    "reference": "unsupported",
+    "ours": "supported",
+    "evidence": "n/a",
+    "truth": "n/a",
+    "our_evidence": "supported",
+    "any_checked": "yes"
+   },
+   "judge_assertions": [
+    "finding st_depression: {'ref': 'unsupported', 'ours': 'supported'}; ref_note: st_depression present in none of ['V5']; ours_note: st_depression present in ['V5'] of ['V5']"
+   ]
+  },
+  {
+   "item": 17,
+   "ecg_id": 3669,
+   "condition": "B",
+   "claim": "Lead aVL: ST(J+60) +0.015 mV, R 0.54 mV, Q/S 0.08 mV",
+   "sentence": "Lead aVL: ST(J+60) +0.015 mV, R 0.54 mV, Q/S 0.08 mV; T wave flat UNCERTAIN.",
+   "type": "no assertion",
+   "annotator": "yes",
+   "annotator_notes": "aVL ST +0.015 vs ref -0.00 (within 0.05). R/S parts unverifiable -> partly unverifiable.",
+   "annotator_name": "Claude (LLM)",
+   "judge": "unverifiable",
+   "judge_verdicts": {
+    "reference": "n/a",
+    "ours": "n/a",
+    "evidence": "n/a",
+    "truth": "n/a",
+    "our_evidence": "n/a",
+    "any_checked": "no"
+   },
+   "judge_assertions": []
+  },
+  {
+   "item": 18,
+   "ecg_id": 299,
+   "condition": "B",
+   "claim": "The total net \u0394IG share (+0.123) was significant",
+   "sentence": "The total net \u0394IG share (+0.123) was significant, but the number of supporting cells (8) was moderate, and the contrast class (STTC) had a relatively high probability (0.96).",
+   "type": "no assertion",
+   "annotator": "unverifiable",
+   "annotator_notes": "Total net share not shown in the row.",
+   "annotator_name": "Claude (LLM)",
+   "judge": "unverifiable",
+   "judge_verdicts": {
+    "reference": "n/a",
+    "ours": "n/a",
+    "evidence": "n/a",
+    "truth": "n/a",
+    "our_evidence": "n/a",
+    "any_checked": "no"
+   },
+   "judge_assertions": []
+  },
+  {
+   "item": 19,
+   "ecg_id": 3948,
+   "condition": "B",
+   "claim": "T wave upright",
+   "sentence": "Lead V5: ST(J+60) +0.105 mV (elevated; elevation threshold 0.20 mV); R 1.88 mV, Q/S 0.10 mV; T wave upright.",
+   "type": "no assertion",
+   "annotator": "yes",
+   "annotator_notes": "V5 ref T upright. (Same sentence also calls +0.105 'elevated' with threshold 0.20, which is self-contradictory, but that is not the judged fragment.)",
+   "annotator_name": "Claude (LLM)",
+   "judge": "unverifiable",
+   "judge_verdicts": {
+    "reference": "n/a",
+    "ours": "n/a",
+    "evidence": "n/a",
+    "truth": "n/a",
+    "our_evidence": "n/a",
+    "any_checked": "no"
+   },
+   "judge_assertions": []
+  },
+  {
+   "item": 20,
+   "ecg_id": 7374,
+   "condition": "C2",
+   "claim": "Lead V2: ST(J+60) +0.082 mV, R 0.19 mV, Q/S \u4e71 0.57 mV",
+   "sentence": "Lead V2: ST(J+60) +0.082 mV, R 0.19 mV, Q/S \u4e71 0.57 mV; T wave upright UNCERTAIN.",
+   "type": "no assertion",
+   "annotator": "yes",
+   "annotator_notes": "V2 ST +0.082 vs ref +0.07 (within 0.05). R/S unverifiable -> partly unverifiable. Output contains a garbled character.",
+   "annotator_name": "Claude (LLM)",
+   "judge": "unverifiable",
+   "judge_verdicts": {
+    "reference": "n/a",
+    "ours": "n/a",
+    "evidence": "n/a",
+    "truth": "n/a",
+    "our_evidence": "n/a",
+    "any_checked": "no"
+   },
+   "judge_assertions": []
+  },
+  {
+   "item": 21,
+   "ecg_id": 2767,
+   "condition": "D",
+   "claim": "undelineated samples in V5",
+   "sentence": "Towards NORM over MI: QRS complex in V2, II; undelineated samples in V5.",
+   "type": "no assertion",
+   "annotator": "no",
+   "annotator_notes": "Wrong class pair: claim says NORM/MI, row pair is CD/NORM.",
+   "annotator_name": "Claude (LLM)",
+   "judge": "unverifiable",
+   "judge_verdicts": {
+    "reference": "n/a",
+    "ours": "n/a",
+    "evidence": "n/a",
+    "truth": "n/a",
+    "our_evidence": "n/a",
+    "any_checked": "no"
+   },
+   "judge_assertions": []
+  },
+  {
+   "item": 22,
+   "ecg_id": 5117,
+   "condition": "E",
+   "claim": "The contrast class (CD) has a calibrated probability of 0.02, which is relatively low",
+   "sentence": "The contrast class (CD) has a calibrated probability of 0.02, which is relatively low.",
+   "type": "diagnosis",
+   "annotator": "no",
+   "annotator_notes": "CD is 0.54 and called positive, not 0.02 / low.",
+   "annotator_name": "Claude (LLM)",
+   "judge": "no",
+   "judge_verdicts": {
+    "reference": "n/a",
+    "ours": "n/a",
+    "evidence": "unsupported",
+    "truth": "n/a",
+    "our_evidence": "unsupported",
+    "any_checked": "yes"
+   },
+   "judge_assertions": [
+    "diagnosis CD: {'evidence': 'unsupported'}; evidence_note: p(CD)=0.54 vs stated 0.02"
+   ]
+  },
+  {
+   "item": 23,
+   "ecg_id": 13899,
+   "condition": "D",
+   "claim": "Towards HYP over STTC: QRS complex in V4, V5, V3",
+   "sentence": "Towards HYP over STTC: QRS complex in V4, V5, V3; TP segment (baseline between beats) in V1.",
+   "type": "no assertion",
+   "annotator": "no",
+   "annotator_notes": "Pair STTC/HYP ok, towards HYP needs negative: V4 -0.007 ok, V5 +0.008 wrong sign, V3 QRS not in top-12.",
+   "annotator_name": "Claude (LLM)",
+   "judge": "unverifiable",
+   "judge_verdicts": {
+    "reference": "n/a",
+    "ours": "n/a",
+    "evidence": "n/a",
+    "truth": "n/a",
+    "our_evidence": "n/a",
+    "any_checked": "no"
+   },
+   "judge_assertions": []
+  },
+  {
+   "item": 24,
+   "ecg_id": 3356,
+   "condition": "E",
+   "claim": "The lead aVR, QRS complex pushed the model towards NORM over CD",
+   "sentence": "The lead aVR, QRS complex pushed the model towards NORM over CD.",
+   "type": "attribution",
+   "annotator": "yes",
+   "annotator_notes": "Pair NORM/CD ok; aVR QRS +0.020 (positive = towards NORM).",
+   "annotator_name": "Claude (LLM)",
+   "judge": "yes",
+   "judge_verdicts": {
+    "reference": "n/a",
+    "ours": "n/a",
+    "evidence": "supported",
+    "truth": "n/a",
+    "our_evidence": "supported",
+    "any_checked": "yes"
+   },
+   "judge_assertions": [
+    "attribution : {'evidence': 'supported'}; note: aVR QRS +0.020"
+   ]
+  },
+  {
+   "item": 25,
+   "ecg_id": 4278,
+   "condition": "C2",
+   "claim": "Sokolow-Lyon Voltage (Q/S): QRS complex in aVR, V2, II (met criterion)",
+   "sentence": "**Sokolow-Lyon Voltage (Q/S)**: QRS complex in aVR, V2, II (met criterion).",
+   "type": "finding",
+   "annotator": "yes",
+   "annotator_notes": "Ref Sokolow 3.75 >= 3.5 -> met. Lead list attached to it is meaningless.",
+   "annotator_name": "Claude (LLM)",
+   "judge": "yes",
+   "judge_verdicts": {
+    "reference": "supported",
+    "ours": "supported",
+    "evidence": "n/a",
+    "truth": "n/a",
+    "our_evidence": "supported",
+    "any_checked": "yes"
+   },
+   "judge_assertions": [
+    "finding lvh_voltage: {'ref': 'supported', 'ours': 'supported'}; ref_note: Sokolow True, Cornell False; ours_note: Sokolow True, Cornell False"
+   ]
+  },
+  {
+   "item": 26,
+   "ecg_id": 19256,
+   "condition": "B",
+   "claim": "T wave upright",
+   "sentence": "Lead V3: ST(J+60) -0.063 mV, R 1.48 mV, Q/S 1.44 mV; T wave upright.",
+   "type": "no assertion",
+   "annotator": "yes",
+   "annotator_notes": "V3 ref T upright.",
+   "annotator_name": "Claude (LLM)",
+   "judge": "unverifiable",
+   "judge_verdicts": {
+    "reference": "n/a",
+    "ours": "n/a",
+    "evidence": "n/a",
+    "truth": "n/a",
+    "our_evidence": "n/a",
+    "any_checked": "no"
+   },
+   "judge_assertions": []
+  },
+  {
+   "item": 27,
+   "ecg_id": 19334,
+   "condition": "C2",
+   "claim": "The model was pushed towards MI over NORM by the QRS complex in lead aVL, lead V4, and lead V1",
+   "sentence": "The model was pushed towards MI over NORM by the QRS complex in lead aVL, lead V4, and lead V1.",
+   "type": "attribution",
+   "annotator": "yes",
+   "annotator_notes": "Pair NORM/MI ok; towards MI needs negative: aVL -0.012, V4 -0.015, V1 -0.023.",
+   "annotator_name": "Claude (LLM)",
+   "judge": "yes",
+   "judge_verdicts": {
+    "reference": "n/a",
+    "ours": "n/a",
+    "evidence": "supported",
+    "truth": "n/a",
+    "our_evidence": "supported",
+    "any_checked": "yes"
+   },
+   "judge_assertions": [
+    "attribution : {'evidence': 'supported'}; note: V1 QRS -0.023; V4 QRS -0.015; aVL QRS -0.012"
+   ]
+  },
+  {
+   "item": 28,
+   "ecg_id": 13122,
+   "condition": "C2",
+   "claim": "ST segment in III",
+   "sentence": "Towards CD over HYP: QRS complex in V2, III, V6; ST segment in III.",
+   "type": "no assertion",
+   "annotator": "no",
+   "annotator_notes": "Wrong class pair: claim says CD/HYP, row pair is HYP/STTC.",
+   "annotator_name": "Claude (LLM)",
+   "judge": "unverifiable",
+   "judge_verdicts": {
+    "reference": "n/a",
+    "ours": "n/a",
+    "evidence": "n/a",
+    "truth": "n/a",
+    "our_evidence": "n/a",
+    "any_checked": "no"
+   },
+   "judge_assertions": []
+  },
+  {
+   "item": 29,
+   "ecg_id": 10130,
+   "condition": "E",
+   "claim": "Weak Evidence: There is only one cell (V3, TP segment) supporting CD over NORM, and the total net \u0394IG share is +0.025, which is relatively small",
+   "sentence": "**Weak Evidence**: There is only one cell (V3, TP segment) supporting CD over NORM, and the total net \u0394IG share is +0.025, which is relatively small.",
+   "type": "attribution+diagnosis",
+   "annotator": "yes",
+   "annotator_notes": "Pair CD/NORM ok; only V3 TP (+0.046) is a positive cell >= 0.01. Total not shown -> partly unverifiable.",
+   "annotator_name": "Claude (LLM)",
+   "judge": "no",
+   "judge_verdicts": {
+    "reference": "n/a",
+    "ours": "n/a",
+    "evidence": "unsupported",
+    "truth": "unsupported",
+    "our_evidence": "unsupported",
+    "any_checked": "yes"
+   },
+   "judge_assertions": [
+    "attribution : {'evidence': 'supported'}; note: V3 TP +0.046",
+    "diagnosis NORM: {'evidence': 'unsupported', 'truth': 'unsupported'}; evidence_note: NORM not called positive; truth_note: true labels ['CD']",
+    "diagnosis CD: {'evidence': 'supported', 'truth': 'supported'}; evidence_note: CD called positive; truth_note: true labels ['CD']"
+   ]
+  },
+  {
+   "item": 30,
+   "ecg_id": 8406,
+   "condition": "D",
+   "claim": "Towards MI over STTC: QRS complex in V1, V2, I, V3, V6",
+   "sentence": "Towards MI over STTC: QRS complex in V1, V2, I, V3, V6.",
+   "type": "no assertion",
+   "annotator": "no",
+   "annotator_notes": "Wrong class pair: claim says MI/STTC, row pair is HYP/STTC.",
+   "annotator_name": "Claude (LLM)",
+   "judge": "unverifiable",
+   "judge_verdicts": {
+    "reference": "n/a",
+    "ours": "n/a",
+    "evidence": "n/a",
+    "truth": "n/a",
+    "our_evidence": "n/a",
+    "any_checked": "no"
+   },
+   "judge_assertions": []
+  },
+  {
+   "item": 31,
+   "ecg_id": 13899,
+   "condition": "E",
+   "claim": "Lead V2, QRS complex in V2, pushed the model towards STTC over HYP",
+   "sentence": "Lead V2, QRS complex in V2, pushed the model towards STTC over HYP.",
+   "type": "attribution",
+   "annotator": "yes",
+   "annotator_notes": "Pair STTC/HYP ok; V2 QRS +0.031 (positive = towards STTC).",
+   "annotator_name": "Claude (LLM)",
+   "judge": "yes",
+   "judge_verdicts": {
+    "reference": "n/a",
+    "ours": "n/a",
+    "evidence": "supported",
+    "truth": "n/a",
+    "our_evidence": "supported",
+    "any_checked": "yes"
+   },
+   "judge_assertions": [
+    "attribution : {'evidence': 'supported'}; note: V2 QRS +0.031"
+   ]
+  },
+  {
+   "item": 32,
+   "ecg_id": 9613,
+   "condition": "B",
+   "claim": "The lead V3 and lead II, QRS complexes provided strong evidence (signed share +0.039 and +0.019 respectively) pushing the model towards HYP over STTC",
+   "sentence": "The lead V3 and lead II, QRS complexes provided strong evidence (signed share +0.039 and +0.019 respectively) pushing the model towards HYP over STTC.",
+   "type": "attribution",
+   "annotator": "no",
+   "annotator_notes": "Signs ok, but V3 QRS is +0.022, not +0.039 (+0.039 is aVR QRS). II +0.019 matches.",
+   "annotator_name": "Claude (LLM)",
+   "judge": "yes",
+   "judge_verdicts": {
+    "reference": "n/a",
+    "ours": "n/a",
+    "evidence": "supported",
+    "truth": "n/a",
+    "our_evidence": "supported",
+    "any_checked": "yes"
+   },
+   "judge_assertions": [
+    "attribution : {'evidence': 'supported'}; note: II QRS +0.019; V3 QRS +0.022"
+   ]
+  },
+  {
+   "item": 33,
+   "ecg_id": 3669,
+   "condition": "E",
+   "claim": "Lead V1, QRS complex (E4) and lead V5, QRS complex (E5) pushed the model towards NORM over STTC",
+   "sentence": "Lead V1, QRS complex (E4) and lead V5, QRS complex (E5) pushed the model towards NORM over STTC.",
+   "type": "attribution",
+   "annotator": "yes",
+   "annotator_notes": "Pair STTC/NORM ok; towards NORM needs negative: V1 -0.042, V5 -0.027.",
+   "annotator_name": "Claude (LLM)",
+   "judge": "yes",
+   "judge_verdicts": {
+    "reference": "n/a",
+    "ours": "n/a",
+    "evidence": "supported",
+    "truth": "n/a",
+    "our_evidence": "supported",
+    "any_checked": "yes"
+   },
+   "judge_assertions": [
+    "attribution : {'evidence': 'supported'}; note: V1 QRS -0.042; V5 QRS -0.027"
+   ]
+  },
+  {
+   "item": 34,
+   "ecg_id": 18234,
+   "condition": "C2",
+   "claim": "The lead aVL, QRS complex in lead aVL pushed the model towards Hypertrophy (HYP) over ST/T Change (STTC)",
+   "sentence": "The lead aVL, QRS complex in lead aVL pushed the model towards Hypertrophy (HYP) over ST/T Change (STTC).",
+   "type": "attribution",
+   "annotator": "yes",
+   "annotator_notes": "Pair HYP/STTC ok; aVL QRS +0.029 (positive = towards HYP).",
+   "annotator_name": "Claude (LLM)",
+   "judge": "yes",
+   "judge_verdicts": {
+    "reference": "n/a",
+    "ours": "n/a",
+    "evidence": "supported",
+    "truth": "n/a",
+    "our_evidence": "supported",
+    "any_checked": "yes"
+   },
+   "judge_assertions": [
+    "attribution : {'evidence': 'supported'}; note: aVL QRS +0.029"
+   ]
+  },
+  {
+   "item": 35,
+   "ecg_id": 2767,
+   "condition": "A",
+   "claim": "The high probability (0.90) further supports the CD diagnosis, as it deviates significantly from the other classes with lower probabilities",
+   "sentence": "The high probability (0.90) further supports the CD diagnosis, as it deviates significantly from the other classes with lower probabilities.",
+   "type": "diagnosis",
+   "annotator": "yes",
+   "annotator_notes": "CD 0.90, called positive; all others <= 0.23.",
+   "annotator_name": "Claude (LLM)",
+   "judge": "yes",
+   "judge_verdicts": {
+    "reference": "n/a",
+    "ours": "n/a",
+    "evidence": "supported",
+    "truth": "n/a",
+    "our_evidence": "supported",
+    "any_checked": "yes"
+   },
+   "judge_assertions": [
+    "diagnosis CD: {'evidence': 'supported'}; evidence_note: CD called positive"
+   ]
+  },
+  {
+   "item": 36,
+   "ecg_id": 21111,
+   "condition": "B",
+   "claim": "Lead V3, QRS complex: pushed the model towards CD over MI with a signed share of +0.019",
+   "sentence": "Lead V3, QRS complex: pushed the model towards CD over MI with a signed share of +0.019.",
+   "type": "attribution",
+   "annotator": "yes",
+   "annotator_notes": "Pair CD/MI ok; V3 QRS +0.019, value matches.",
+   "annotator_name": "Claude (LLM)",
+   "judge": "yes",
+   "judge_verdicts": {
+    "reference": "n/a",
+    "ours": "n/a",
+    "evidence": "supported",
+    "truth": "n/a",
+    "our_evidence": "supported",
+    "any_checked": "yes"
+   },
+   "judge_assertions": [
+    "attribution : {'evidence': 'supported'}; note: V3 QRS +0.019"
+   ]
+  },
+  {
+   "item": 37,
+   "ecg_id": 21555,
+   "condition": "B",
+   "claim": "Lead V2 showed ST(J+60) +0.208 mV (elevated",
+   "sentence": "Lead V2 showed ST(J+60) +0.208 mV (elevated; elevation threshold 0.15 mV) and R 0.33 mV, Q/S 2.16 mV; T wave upright.",
+   "type": "no assertion",
+   "annotator": "yes",
+   "annotator_notes": "V2 ref ST +0.19 >= printed 0.15; stated +0.208 within 0.05.",
+   "annotator_name": "Claude (LLM)",
+   "judge": "unverifiable",
+   "judge_verdicts": {
+    "reference": "n/a",
+    "ours": "n/a",
+    "evidence": "n/a",
+    "truth": "n/a",
+    "our_evidence": "n/a",
+    "any_checked": "no"
+   },
+   "judge_assertions": []
+  },
+  {
+   "item": 38,
+   "ecg_id": 4825,
+   "condition": "E",
+   "claim": "The lead V4 QRS complex pushed the model towards Hypertrophy (HYP) over ST/T Change (STTC)",
+   "sentence": "The lead V4 QRS complex pushed the model towards Hypertrophy (HYP) over ST/T Change (STTC).",
+   "type": "attribution",
+   "annotator": "yes",
+   "annotator_notes": "Pair HYP/STTC ok; V4 QRS +0.036 (positive = towards HYP).",
+   "annotator_name": "Claude (LLM)",
+   "judge": "yes",
+   "judge_verdicts": {
+    "reference": "n/a",
+    "ours": "n/a",
+    "evidence": "supported",
+    "truth": "n/a",
+    "our_evidence": "supported",
+    "any_checked": "yes"
+   },
+   "judge_assertions": [
+    "attribution : {'evidence': 'supported'}; note: V4 QRS +0.036"
+   ]
+  },
+  {
+   "item": 39,
+   "ecg_id": 4278,
+   "condition": "D",
+   "claim": "Towards MI over NORM: QRS complex in III, aVL, V5, V4",
+   "sentence": "Towards MI over NORM: QRS complex in III, aVL, V5, V4.",
+   "type": "no assertion",
+   "annotator": "no",
+   "annotator_notes": "Wrong class pair: claim says MI/NORM, row pair is HYP/NORM.",
+   "annotator_name": "Claude (LLM)",
+   "judge": "unverifiable",
+   "judge_verdicts": {
+    "reference": "n/a",
+    "ours": "n/a",
+    "evidence": "n/a",
+    "truth": "n/a",
+    "our_evidence": "n/a",
+    "any_checked": "no"
+   },
+   "judge_assertions": []
+  },
+  {
+   "item": 40,
+   "ecg_id": 4153,
+   "condition": "D",
+   "claim": "Towards NORM over MI: QRS complex in aVR, V6, V5, II",
+   "sentence": "Towards NORM over MI: QRS complex in aVR, V6, V5, II; PR segment in aVF, II.",
+   "type": "no assertion",
+   "annotator": "no",
+   "annotator_notes": "Pair NORM/MI ok, towards NORM needs positive: aVR, V6, II ok, but V5 QRS is -0.012.",
+   "annotator_name": "Claude (LLM)",
+   "judge": "unverifiable",
+   "judge_verdicts": {
+    "reference": "n/a",
+    "ours": "n/a",
+    "evidence": "n/a",
+    "truth": "n/a",
+    "our_evidence": "n/a",
+    "any_checked": "no"
+   },
+   "judge_assertions": []
+  }
+ ]
+}

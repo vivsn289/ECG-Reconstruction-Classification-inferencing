@@ -126,8 +126,9 @@ nothing; only the tag check fires.
   some sentences (e.g. "ST segment elevation or depression indicative of MI"
   is judged as an ST-elevation claim; a normal Q wave in III counts against
   "no Q waves"; "0 cell(s) support STTC" was read as a diagnosis). Two judge
-  bugs were fixed after generation (DEVIATIONS.md). The human check (40
-  claims, `scores/human_check.csv`) is there to measure its agreement.
+  bugs were fixed after generation (DEVIATIONS.md). Its agreement with an
+  independent LLM annotator on 40 claims is below; there is no human
+  validation of the judge.
 - **One greedy sample per record and condition**: no estimate of sampling
   variability; CIs cover record-to-record variation only.
 - **The reference is algorithmic** (PTB-XL+ 12SL / Uni-G), not cardiologist
@@ -137,12 +138,57 @@ nothing; only the tag check fires.
   reflect classifier errors the report repeats, not generation errors.
 - 60 records, 12 per predicted class; the class mix is not the fold-10 mix.
 
-## Human check (to do)
+## Agreement with an independent LLM annotator (40 claims)
 
-Fill the column `supported (yes/no/unverifiable)` in `scores/human_check.csv`
-(40 claims, condition hidden; judge the `claim` clause in the context of
-`full_sentence`), save it under a new name, then:
+The protocol planned a human check of 40 sampled claims. The labels were
+instead produced by a separate LLM (Claude), not by a human
+(`LLM labels - Claude.csv`, columns item, supported, notes; deviation 3 in
+DEVIATIONS.md). This is agreement with an independent LLM annotator, not human
+validation; neither side is ground truth. The annotator saw the rows of
+`scores/human_check.csv` (condition and judge verdicts hidden). Full report,
+per-type confusion matrices and every disagreement:
+`scores/llm_annotator_agreement.md` (data: `.json`).
 
-    python -m scripts.score_halluc --name halluc --kappa <filled.csv>
+| | n | agreement | Cohen's kappa |
+|---|---|---|---|
+| 3 categories (yes / no / unverifiable) | 40 | 55% (22/40) | 0.31 |
+| yes / no, items both labelled yes or no | 21 | 90% (19/21) | 0.61 |
 
-This writes `scores/kappa.json` (Cohen's kappa on 3 categories and on yes/no).
+| annotator \ judge | yes | no | unverifiable |
+|---|---|---|---|
+| yes | 17 | 1 | 8 |
+| no | 1 | 2 | 8 |
+| unverifiable | 0 | 0 | 3 |
+
+By the judge's claim type: waveform finding 5/5 agree (kappa 1.00),
+diagnosis 4/4 (1.00), attribution 10/11 (all judged yes; the annotator
+rejects one for a misquoted share value, which the judge does not check),
+attribution+diagnosis 0/1 (judge error: "supporting CD over NORM" read as
+a NORM diagnosis), claims with no extracted assertion 3/19.
+
+What the disagreements show (18 of 40):
+
+- **16 are claims the judge could not read** (judge "unverifiable"). 8 of
+  them the annotator calls supported (ST values copied as "ST(J+60) +0.082
+  mV" without "elevated", "T wave upright", a probability statement,
+  clause fragments of a split sentence) and **8 it calls unsupported**: list lines such as "Towards MI
+  over NORM: QRS complex in III, aVL, V5, V4" with a class pair that is not
+  this record's (6, mostly condition D) or a cell of the wrong sign (2). The
+  judge only reads attribution with a verb plus "model/cell/share", so this
+  line format escapes it. Some of these lines may be copied from a
+  retrieved case's attribution summary; the sentence does not say so.
+- **2 are judge errors on readable claims** (items 29 and 32).
+- When the judge does reach a yes/no verdict it agrees with the annotator in
+  19 of 21 claims.
+
+Consequence for the main table: the unsupported rates and counts for the
+grounded conditions (B, C2, D, E) are **lower bounds**. Judge-unverifiable
+claims (5.5–8 per grounded report) include unsupported attribution lines; in
+this sample 8 of 19 such claims were unsupported according to the annotator.
+The A vs B comparison of waveform claims is not affected by this (these lines
+are attribution, not waveform claims), but B, D and E's attribution errors
+are undercounted, D's most.
+
+Caveats: 40 claims, one annotator, no human; the annotator is an LLM of the
+same family as the assistant that wrote the judge, so shared blind spots
+are possible.

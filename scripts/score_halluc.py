@@ -1,7 +1,7 @@
 """Score the hallucination evaluation with the independent judge (src_ecg_1d/evaluation/hallucination.py).
 
-  python -m scripts.score_halluc --name halluc --seed 0                 # tables, examples, human-check CSV
-  python -m scripts.score_halluc --name halluc --seed 0 --kappa FILLED.csv   # after the human check
+  python -m scripts.score_halluc --name halluc --seed 0                 # tables, examples, claim-check CSV for an annotator
+  python -m scripts.score_halluc --name halluc --seed 0 --kappa LABELS.csv   # agreement with an annotator's labels
 
 Reads results_term/<name>/{contexts,A,B,C,D,E}/; writes results_term/<name>/scores/.
 Only records present in every condition being compared are used (paired).
@@ -56,7 +56,7 @@ def main(argv=None):
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--n-boot", type=int, default=5000)
     ap.add_argument("--n-human", type=int, default=40)
-    ap.add_argument("--kappa", default=None, help="filled human-check CSV")
+    ap.add_argument("--kappa", default=None, help="annotator labels (item, supported, notes); reported as agreement with that annotator")
     ap.add_argument("--conditions", nargs="*", default=None, help="subset of A B C C2 D E (default: all present)")
     args = ap.parse_args(argv)
     root, ctx, outs = load(args.name)
@@ -230,27 +230,118 @@ def human_check(args, scored, ctx, ids, sd):
             wk.writerow([n, c, i, _judge_label(cl), json.dumps(cl["verdict"])])
 
 
-def kappa(args, sd):
-    key = {r["item"]: r for r in csv.DictReader(open(os.path.join(sd, "human_check_key.csv")))}
-    hum = {r["item"]: r["supported (yes/no/unverifiable)"].strip().lower() for r in csv.DictReader(open(args.kappa))}
-    pairs = [(hum[i], key[i]["judge_label"]) for i in hum if hum[i] in ("yes", "no", "unverifiable")]
-    if not pairs:
-        sys.exit("no filled rows")
+def _claim_type(cl):
+    kinds = sorted({a["type"] for a in cl["assertions"]})
+    return "+".join(kinds) if kinds else "no assertion"
 
-    def ck(ps, cats):
-        n = len(ps)
-        po = sum(a == b for a, b in ps) / n
-        pe = sum((sum(a == c for a, _ in ps) / n) * (sum(b == c for _, b in ps) / n) for c in cats)
-        return po, (po - pe) / (1 - pe) if pe < 1 else float("nan")
-    po3, k3 = ck(pairs, ["yes", "no", "unverifiable"])
-    p2 = [(a, b) for a, b in pairs if a != "unverifiable" and b != "unverifiable"]
-    po2, k2 = ck(p2, ["yes", "no"]) if p2 else (float("nan"), float("nan"))
-    conf = {f"human={a},judge={b}": sum(1 for x, y in pairs if (x, y) == (a, b))
-            for a in ("yes", "no", "unverifiable") for b in ("yes", "no", "unverifiable")}
-    res = {"n": len(pairs), "agreement_3": po3, "kappa_3": k3, "n_2": len(p2), "agreement_2": po2, "kappa_2": k2,
-           "confusion": conf}
-    json.dump(res, open(os.path.join(sd, "kappa.json"), "w"), indent=1)
-    print(json.dumps(res, indent=1))
+
+def _ck(ps, cats):
+    """(observed agreement, Cohen's kappa) for (annotator, judge) pairs over categories cats."""
+    n = len(ps)
+    if n == 0:
+        return float("nan"), float("nan")
+    po = sum(a == b for a, b in ps) / n
+    pe = sum((sum(a == c for a, _ in ps) / n) * (sum(b == c for _, b in ps) / n) for c in cats)
+    return po, ((po - pe) / (1 - pe) if pe < 1 else float("nan"))
+
+
+def _confusion(ps, cats=("yes", "no", "unverifiable")):
+    L = ["| annotator \\ judge | " + " | ".join(cats) + " | total |", "|---|" + "---|" * (len(cats) + 1)]
+    for a in cats:
+        row = [sum(1 for x, y in ps if x == a and y == b) for b in cats]
+        L.append(f"| **{a}** | " + " | ".join(map(str, row)) + f" | {sum(row)} |")
+    L.append("| total | " + " | ".join(str(sum(1 for _, y in ps if y == b)) for b in cats) + f" | {len(ps)} |")
+    return L
+
+
+def kappa(args, sd):
+    """Agreement of the judge with an INDEPENDENT LLM ANNOTATOR (labels from a separate LLM, not a
+    human): merge by item, Cohen's kappa and confusion matrix overall and per claim type, every
+    disagreement listed. Label file columns: item, supported (or the human_check.csv column name),
+    notes."""
+    key = {r["item"]: r for r in csv.DictReader(open(os.path.join(sd, "human_check_key.csv")))}
+    items = {r["item"]: r for r in csv.DictReader(open(os.path.join(sd, "human_check.csv")))}
+    lab = {}
+    for r in csv.DictReader(open(args.kappa)):
+        v = (r.get("supported") or r.get("supported (yes/no/unverifiable)") or "").strip().lower()
+        lab[r["item"].strip()] = (v, (r.get("notes") or "").strip(), (r.get("annotator") or "").strip())
+    bad = {i: v for i, (v, _, _) in lab.items() if v not in ("yes", "no", "unverifiable")}
+    missing = sorted(set(key) - set(lab), key=int)
+    if bad or missing:
+        sys.exit(f"invalid labels {bad} / unlabelled items {missing}")
+    scored = json.load(open(os.path.join(sd, "scored_claims.json")))
+    rows = []
+    for it in sorted(lab, key=int):
+        k, x = key[it], items[it]
+        cands = [cl for cl in scored[k["condition"]][k["ecg_id"]]["claims"]
+                 if cl["record_specific"] and cl["text"] == x["claim"] and cl["sentence"] == x["full_sentence"]]
+        if len(cands) < 1:
+            sys.exit(f"item {it}: claim not found in scored_claims.json")
+        cl = cands[0]
+        rows.append({"item": int(it), "ecg_id": int(k["ecg_id"]), "condition": k["condition"], "claim": x["claim"],
+                     "sentence": x["full_sentence"], "type": _claim_type(cl), "annotator": lab[it][0],
+                     "annotator_notes": lab[it][1], "annotator_name": lab[it][2], "judge": k["judge_label"],
+                     "judge_verdicts": json.loads(k["judge_verdicts"]),
+                     "judge_assertions": [_summ(a) for a in cl["assertions"]]})
+    cats3 = ["yes", "no", "unverifiable"]
+
+    def stats(rs):
+        ps = [(r["annotator"], r["judge"]) for r in rs]
+        p2 = [(a, b) for a, b in ps if a != "unverifiable" and b != "unverifiable"]
+        po3, k3 = _ck(ps, cats3)
+        po2, k2 = _ck(p2, ["yes", "no"])
+        return {"n": len(ps), "agreement_3": po3, "kappa_3": k3, "n_yes_no": len(p2), "agreement_yes_no": po2,
+                "kappa_yes_no": k2, "confusion": {f"annotator={a},judge={b}": sum(1 for x, y in ps if (x, y) == (a, b))
+                                                   for a in cats3 for b in cats3}}
+    types = sorted({r["type"] for r in rows}, key=lambda t: (-sum(r["type"] == t for r in rows), t))
+    res = {"annotator": "independent LLM annotator (" + (rows[0]["annotator_name"] or "LLM") + "), not a human",
+           "label_file": args.kappa, "overall": stats(rows), "by_type": {t: stats([r for r in rows if r["type"] == t])
+                                                                        for t in types},
+           "by_condition": {c: stats([r for r in rows if r["condition"] == c]) for c in ORDER
+                            if any(r["condition"] == c for r in rows)},
+           "items": rows}
+    json.dump(res, open(os.path.join(sd, "llm_annotator_agreement.json"), "w"), indent=1)
+
+    f = lambda v: "n/a" if v != v else f"{v:.2f}"
+    o = res["overall"]
+    agree2 = "n/a" if o["n_yes_no"] == 0 else f"{o['agreement_yes_no']:.0%}"
+    L = ["# Judge vs an independent LLM annotator (40 sampled claims)", "",
+         f"Labels: `{os.path.basename(args.kappa)}`, produced by a separate LLM ({rows[0]['annotator_name'] or 'LLM'}), "
+         "**not by a human**. This measures agreement of the rule-based judge with an independent LLM annotator; "
+         "it is not human validation, and neither side is ground truth. The annotator saw the same rows as "
+         "`human_check.csv` (condition hidden), the judge's verdicts were not shown to it.", "",
+         "Judge label: no if any source (reference, our evidence, true labels) finds the claim unsupported; yes if "
+         "at least one source supports it and none rejects it; unverifiable otherwise.", "",
+         "## Overall", "",
+         f"- 3 categories (yes / no / unverifiable): agreement {o['agreement_3']:.0%} ({round(o['agreement_3'] * o['n'])}/{o['n']}), "
+         f"Cohen's kappa {f(o['kappa_3'])}",
+         f"- yes / no only (items both called yes or no): agreement "
+         f"{agree2} "
+         f"(n = {o['n_yes_no']}), Cohen's kappa {f(o['kappa_yes_no'])}", ""]
+    L += _confusion([(r["annotator"], r["judge"]) for r in rows]) + ["", "## By claim type (judge's assertion types)", "",
+         "| claim type | n | agreement (3 cat.) | kappa (3 cat.) | n yes/no | kappa (yes/no) | confusion (annotator→judge, non-zero) |",
+         "|---|---|---|---|---|---|---|"]
+    for t, st in res["by_type"].items():
+        nz = ", ".join(f"{k.split(',')[0].split('=')[1]}→{k.split(',')[1].split('=')[1]} {v}"
+                       for k, v in st["confusion"].items() if v)
+        L.append(f"| {t} | {st['n']} | {f(st['agreement_3'])} | {f(st['kappa_3'])} | {st['n_yes_no']} | "
+                 f"{f(st['kappa_yes_no'])} | {nz} |")
+    for t in res["by_type"]:
+        L += ["", f"### {t}", ""] + _confusion([(r["annotator"], r["judge"]) for r in rows if r["type"] == t])
+    L += ["", "## By condition", "", "| condition | n | agreement (3 cat.) | kappa (3 cat.) |", "|---|---|---|---|"]
+    for c, st in res["by_condition"].items():
+        L.append(f"| {c} | {st['n']} | {f(st['agreement_3'])} | {f(st['kappa_3'])} |")
+    dis = [r for r in rows if r["annotator"] != r["judge"]]
+    L += ["", f"## Every disagreement ({len(dis)} of {len(rows)})", ""]
+    for r in dis:
+        L += [f"- **item {r['item']}** (record {r['ecg_id']}, condition {r['condition']}, type {r['type']}): "
+              f"annotator **{r['annotator']}**, judge **{r['judge']}**",
+              f"  - claim: \"{r['claim']}\"", f"  - sentence: \"{r['sentence']}\"",
+              f"  - annotator note: {r['annotator_notes'] or '(none)'}",
+              f"  - judge: {r['judge_verdicts']}" + (f"; {' | '.join(r['judge_assertions'])}" if r['judge_assertions'] else
+                                                    " (no assertion extracted)")]
+    open(os.path.join(sd, "llm_annotator_agreement.md"), "w").write("\n".join(L) + "\n")
+    print("\n".join(L))
 
 
 if __name__ == "__main__":

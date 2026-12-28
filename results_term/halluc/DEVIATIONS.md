@@ -44,3 +44,14 @@ Same outputs, same bootstrap seed. Point estimates:
 | unverifiable_per_report | 0.33 → 0.33 | 8.15 → 7.97 | 0.40 → 0.38 | 7.73 → 7.57 | 6.27 → 6.10 |
 
 The primary comparison (A − B, unsupported rate vs the reference) is +53.7 pp [+27.9, +79.3] before and +49.5 pp [+23.5, +74.9] after; both fixes act mostly on the grounded conditions (B, C2, D), which copy case lines and lead-labelled measurements.
+
+
+## 3. The planned human check was done by an independent LLM annotator
+
+- The protocol specifies a human check of 40 sampled claims (Cohen's kappa
+  against the judge). The labels supplied (`LLM labels - Claude.csv`) were
+  produced by a separate LLM (Claude), not by a human.
+- They are reported as agreement with an independent LLM annotator
+  (`scores/llm_annotator_agreement.md`), never as human validation. The
+  sample, the rows shown and the kappa computation are as planned; only the
+  annotator differs. No judge rule was changed after seeing the labels.
