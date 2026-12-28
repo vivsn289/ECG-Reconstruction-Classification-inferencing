@@ -134,8 +134,10 @@ is `docs/TERM_PROJECT_PLAN.md`; read it before starting a task.
   summaries; used by `results_term/rag_dev_v2/`. `data/indices/case_v2`
   (default, `configs/config_1d.CASE_INDEX_NAME`): text v2 = evidence-only
   (`src_ecg_1d/retrieval/case_text.py`: cells, net share, measured features;
-  no class names, labels or prediction), ~40 min to build:
-  `python -m src_ecg_1d.retrieval.build_case_index --seed 0`. The case query
+  no class names, labels or prediction), 17,084 cases, built at `9157c48` in
+  2491 s (`python -m src_ecg_1d.retrieval.build_case_index --seed 0`;
+  provenance `results_term/rag_indices/case_v2/run_config.json`; before/after
+  retrieval: `results_term/rag_indices/retrieval_compare/`). The case query
   uses the same function; the textbook query keeps `record_evidence_query`.
   `results_term/rag_dev/` used the 50-record index `data/indices/case_limit50`;
   the July legacy index is `data/indices/case_STALE_2026-07-16_legacy`. The
@@ -151,7 +153,11 @@ is `docs/TERM_PROJECT_PLAN.md`; read it before starting a task.
   duration, flat T, biphasic T) are always shown UNCERTAIN.
 - LLM calls: every non-cached call is appended to
   `data/cache/llm/calls.jsonl` with its Pacific date (quota day);
-  `llm_client.calls_on(date)` counts them. The API does not report quota.
+  `llm_client.calls_on(date)` counts them. The API does not report quota,
+  but its 429 does: the free tier allows 20 requests per day for
+  `gemini-3.6-flash` (`GenerateRequestsPerDayPerProjectPerModel-FreeTier`),
+  reset at midnight Pacific. Plan runs in batches of at most 20 new calls.
 - The verifier was debugged on the 5 rag_dev outputs. rag_dev_v3 develops it on
   set A and measures it on set B (`results_term/rag_dev_v3/sets.json`, fixed
   before any LLM run): never change the verifier because of a set-B output.
+  Set-A development log: `results_term/rag_dev_v3/verifier_dev_setA.md`.
