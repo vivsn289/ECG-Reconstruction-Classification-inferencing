@@ -98,14 +98,16 @@ def main(argv=None) -> None:
     _save_progress(prog, len(recs) - 1, entries)
     secs = time.perf_counter() - t0
 
-    idx = CaseIndex(Embedder())
+    emb = Embedder()
+    idx = CaseIndex(emb)
     idx.build(entries)
     idx.save(args.out_dir)
     meta = {"n_entries": len(entries), "n_skipped": len(skipped), "skipped": skipped, "folds": sorted(TRAIN_FOLDS),
             "limit": args.limit, "seconds": secs, "seconds_per_record": secs / max(1, len(recs) - start),
             "checkpoint": args.checkpoint, "checkpoint_sha256": file_sha256(args.checkpoint),
             "calibration_sha256": file_sha256(calibration_path_for(args.checkpoint)),
-            "summary_function": "contrastive.evidence.record_evidence_query"}
+            "summary_function": "contrastive.evidence.record_evidence_query",
+            "embedder": emb.provenance()}
     json.dump(meta, open(os.path.join(args.out_dir, "build_meta.json"), "w"), indent=2)
     tag = "case" if not args.limit else f"case_limit{args.limit}"
     save_run_config(os.path.join("results_term", "rag_indices", tag), vars(args), meta)

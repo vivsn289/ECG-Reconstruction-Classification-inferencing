@@ -156,6 +156,10 @@ EXPLAIN_RECORD_INDICES = [1000, 5020, 8918]
 # ------------------------------------------------------------------
 
 EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
+# Hugging Face commit of EMBEDDING_MODEL, pinned so query embeddings always come
+# from the same weights as the built indices (data/indices/case was built
+# 2026-12-28 with this revision, the only snapshot in the local HF cache).
+EMBEDDING_MODEL_REVISION = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
 EMBEDDING_DIM = 384
 INDEX_DIR = "data/indices"                    # where built indices are saved
 TEXTBOOK_PASSAGES_PATH = "src_ecg_1d/retrieval/knowledge_base/ecg_passages.json"

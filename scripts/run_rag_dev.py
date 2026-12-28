@@ -101,6 +101,37 @@ def select_records(model, cal, loader, recs, device, seed, analyse):
     return [chosen[c] for c in CLASS_NAMES if c in chosen]
 
 
+def case_index_provenance(retriever) -> dict:
+    """What the case index is and where it came from: case count (checked
+    three ways), build metadata, the git commit it was built from (from the
+    builder's run_config under results_term/rag_indices/), and the embedding
+    model actually loaded for queries."""
+    case_dir = retriever.case_dir
+    meta_path = os.path.join(case_dir, "build_meta.json")
+    meta = json.load(open(meta_path)) if os.path.exists(meta_path) else None
+    build_cfg_path = os.path.join("results_term", "rag_indices", os.path.basename(os.path.normpath(case_dir)),
+                                  "run_config.json")
+    build_cfg = json.load(open(build_cfg_path)) if os.path.exists(build_cfg_path) else None
+    n_meta, n_faiss = len(retriever.case_index.entries), int(retriever.case_index.index.ntotal)
+    if meta is not None and not (meta["n_entries"] == n_meta == n_faiss):
+        sys.exit(f"case index inconsistent: build_meta {meta['n_entries']}, metadata {n_meta}, faiss {n_faiss}")
+    if meta is not None and set(meta["folds"]) - set(range(1, 9)):
+        sys.exit(f"case index contains non-training folds: {meta['folds']}")
+    return {
+        "case_dir": case_dir, "n_cases": n_meta, "n_cases_faiss": n_faiss,
+        "n_cases_build_meta": meta["n_entries"] if meta else None,
+        "folds": meta["folds"] if meta else None,
+        "built_from_commit": build_cfg["git"]["commit"] if build_cfg else None,
+        "built_from_dirty_tree": build_cfg["git"]["dirty"] if build_cfg else None,
+        "build_command": build_cfg["command"] if build_cfg else None,
+        "build_created": build_cfg["created"] if build_cfg else None,
+        "build_run_config": build_cfg_path if build_cfg else None,
+        "build_meta": meta,
+        "faiss_sha256": file_sha256(os.path.join(case_dir, "case_index.faiss")),
+        "embedder_at_query_time": retriever.embedder.provenance(),
+    }
+
+
 def report_md(rep, ev) -> str:
     m = rep.aggregate_metrics
     L = [f"# Verification report (ecg_id {ev.ecg_id}: {ev.pred_class} over {ev.contrast_class})", "",
@@ -170,6 +201,8 @@ def main(argv=None):
 
     out_root = os.path.join("results_term", args.name)
     os.makedirs(out_root, exist_ok=True)
+    case_prov = case_index_provenance(retriever)
+    dump(case_prov, os.path.join(out_root, "case_index_provenance.json"))
     save_run_config(out_root, vars(args), {
         "llm_provider": LLM_PROVIDER, "llm_model": LLM_MODEL, "llm_model_version": LLM_MODEL_VERSION,
         "llm_settings": llm.settings() if llm else None,
@@ -178,7 +211,8 @@ def main(argv=None):
         "checkpoint_sha256": file_sha256(args.checkpoint),
         "calibration_sha256": file_sha256(calibration_path_for(args.checkpoint)),
         "case_index_dir": retriever.case_dir, "case_index_size": len(retriever.case_index.entries),
-        "textbook_passages": len(retriever.textbook_index.passages), "git_at_start": git})
+        "textbook_passages": len(retriever.textbook_index.passages), "git_at_start": git,
+        "case_index": {k: v for k, v in case_prov.items() if k != "build_meta"}})
 
     from src_ecg_1d.generation.llm_client import DailyQuotaExceeded
     rows, stopped = [], None
@@ -248,7 +282,13 @@ def main(argv=None):
     if rows and "cost" in rows[0]:
         costs = [w["cost"] for w in rows]
         L += ["", f"Mean cost per record: ${np.mean(costs):.4f} (cached calls report their original cost)."]
-    L += ["", f"Case index: `{retriever.case_dir}` ({len(retriever.case_index.entries)} training cases)."]
+    e = case_prov["embedder_at_query_time"]
+    L += ["", f"Case index: `{retriever.case_dir}` ({case_prov['n_cases']} training cases, folds "
+              f"{case_prov['folds']}), built from commit `{case_prov['built_from_commit']}` "
+              f"(dirty tree: {case_prov['built_from_dirty_tree']}).",
+          f"Embedding model: `{e['model']}` revision `{e['revision_loaded']}` "
+          f"(sentence-transformers {e['sentence_transformers']}, transformers {e['transformers']}). "
+          "Details: `case_index_provenance.json`."]
     if llm is not None and llm.quota_events:
         L += ["", f"429 responses seen: {llm.quota_events}"]
     if stopped:

@@ -8,7 +8,7 @@ from typing import List, Union
 import numpy as np
 from sentence_transformers import SentenceTransformer
 
-from configs.config_1d import EMBEDDING_MODEL
+from configs.config_1d import EMBEDDING_MODEL, EMBEDDING_MODEL_REVISION
 
 
 class Embedder:
@@ -20,9 +20,20 @@ class Embedder:
       (IndexFlatIP) computes cosine similarity.
     """
 
-    def __init__(self, model_name: str = EMBEDDING_MODEL):
+    def __init__(self, model_name: str = EMBEDDING_MODEL, revision: str = EMBEDDING_MODEL_REVISION):
         self.model_name = model_name
-        self.model = SentenceTransformer(model_name)
+        self.revision = revision
+        self.model = SentenceTransformer(model_name, revision=revision)
+
+    def provenance(self) -> dict:
+        """Model name, the HF commit actually loaded, and library versions."""
+        import sentence_transformers
+        import transformers
+        loaded = getattr(self.model[0].auto_model.config, "_commit_hash", None)
+        return {"model": self.model_name, "revision_requested": self.revision, "revision_loaded": loaded,
+                "embedding_dim": int(self.model.get_sentence_embedding_dimension()),
+                "sentence_transformers": sentence_transformers.__version__,
+                "transformers": transformers.__version__}
 
     def encode(self, texts: Union[str, List[str]]) -> np.ndarray:
         """Encode text(s) into L2-normalized 384-d vectors.
