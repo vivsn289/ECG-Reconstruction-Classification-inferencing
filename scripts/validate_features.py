@@ -145,6 +145,8 @@ def main(argv=None):
     ap.add_argument("--n", type=int, default=300)
     ap.add_argument("--fold", type=int, default=9)
     ap.add_argument("--tag", required=True, help="results_term/features/<tag>/")
+    ap.add_argument("--exclude-from", default=None,
+                    help="run_config.json of another validation run: exclude its records (tune set)")
     ap.add_argument("--allow-dirty", action="store_true")
     args = ap.parse_args(argv)
     if args.fold != 9:
@@ -155,6 +157,9 @@ def main(argv=None):
     recs = [r for r in loader.get_records() if r["strat_fold"] == 9]
     refs_all = load_refs([int(r["ecg_id"]) for r in recs])
     recs = [r for r in recs if int(r["ecg_id"]) in refs_all]
+    if args.exclude_from:
+        excl = set(json.load(open(args.exclude_from))["ecg_ids"])
+        recs = [r for r in recs if int(r["ecg_id"]) not in excl]
     rng = np.random.default_rng(args.seed)
     sample = [recs[i] for i in sorted(rng.choice(len(recs), size=args.n, replace=False))]
 

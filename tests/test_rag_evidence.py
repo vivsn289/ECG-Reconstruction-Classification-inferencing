@@ -106,7 +106,6 @@ def test_measured_features_on_synthetic_beats():
         x[v5, t_on:t_off] = -0.3                      # inverted T in V5
         x[v2, t_on:t_off] = 0.4                       # upright T in V2
     f = measure_features(x, d, sex="male", age=60)
-    assert f.qrs_duration_ms == 80 and f.qrs_status.startswith("normal")
     lv2, lv5 = f.lead("V2"), f.lead("V5")
     assert lv2.st_j60_mv == pytest.approx(0.25) and lv2.st_status == "elevated"     # >= 0.20 (men >= 40, V2)
     assert lv5.st_status == "depressed" and lv5.t_polarity == "inverted" and lv2.t_polarity == "upright"
@@ -117,6 +116,55 @@ def test_measured_features_on_synthetic_beats():
     assert f2.lead("V2").st_elevation_threshold_mv == 0.15
     assert all(l.uncertain for l in measure_features(x, _synthetic_delineation("partial")).leads)
     assert measure_features(x, _synthetic_delineation("failed")) is None
+
+
+def _beats_500(qrs_ms=100, n=6, fs=500):
+    """12-lead 500 Hz record with triangular QRS complexes and its 100 Hz delineation."""
+    from src_ecg_1d.segments.delineation import Delineation
+    T = 10 * fs
+    rows = []
+    for k in range(n):
+        o = 50 + 150 * k                               # 100 Hz indices
+        half = qrs_ms // 20                            # 100 Hz samples on each side of R
+        rows.append([o, o + 8, o + 12, o + 12 + half, o + 12 + 2 * half, o + 30, o + 40, o + 50])
+    b = np.array(rows, float)
+    flags = {k: np.zeros(n, bool) for k in ("qrs_on_from_r", "qrs_off_from_r", "t_on_from_j80", "t_off_fallback")}
+    return Delineation(1, 100, "ok", [], np.zeros(1000, np.int8), {}, b, flags, {}), np.zeros((12, T))
+
+
+def _tri(x, lead, on, off, peak):
+    m = (on + off) // 2
+    x[lead, on:m] = np.linspace(0, peak, m - on)
+    x[lead, m:off] = np.linspace(peak, 0, off - m)
+
+
+def test_qs_complex_is_measured_as_s_depth_and_qrs_duration_from_all_leads():
+    """Record 2727 bug: a QS complex in V1 was read as S = 0 (S was searched only after
+    the R maximum). The deepest negative deflection counts (as in 12SL Max_S)."""
+    from src_ecg_1d.segments.features import measure_features
+    d, xh = _beats_500(qrs_ms=100)
+    for b in d.boundaries.astype(int) * 5:
+        on, off = b[2], b[4]
+        for l in range(12):
+            _tri(xh, l, on, off, 1.0)                  # upright QRS in every lead (100 ms)
+        _tri(xh, LEAD_NAMES.index("V1"), on, off, -0.6)   # V1: QS, 0.6 mV deep
+        xh[LEAD_NAMES.index("V1"), off - 3:off] += 0.02   # small positive notch at the end
+        _tri(xh, LEAD_NAMES.index("V5"), on, off, 3.0)
+    f = measure_features(np.zeros((12, 1000)), d, "male", 64, x_hr=xh)
+    assert f.signal_fs == 500
+    assert f.lead("V1").s_amp_mv == pytest.approx(0.6, abs=0.02)
+    assert f.sokolow_lyon_mv == pytest.approx(3.6, abs=0.05) and f.sokolow_lyon_met
+    # 20 ms smoothing widens a QRS with abrupt (non-tapering) edges by up to ~20 ms; on real
+    # fold-9 records the median bias is -4 to -6 ms (results_term/features/validation.md)
+    assert 90 <= f.qrs_duration_ms <= 120
+
+
+def test_cut_off_wave_is_not_measurable_not_zero():
+    from src_ecg_1d.segments.features import _extreme
+    sig = np.r_[np.zeros(10), -np.linspace(0, 1, 10), -np.ones(3) * 1.2]
+    assert _extreme(sig, 10, 20, "neg") is None            # still descending past the window end
+    assert _extreme(sig, 0, 23, "neg") == pytest.approx(1.2)
+    assert _extreme(np.zeros(20), 5, 15, "neg") == 0.0       # no negative deflection: a measured 0
 
 
 # ------------------------------------------------------------ prompt / parser / checks

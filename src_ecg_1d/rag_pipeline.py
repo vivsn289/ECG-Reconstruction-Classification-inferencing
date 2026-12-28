@@ -21,7 +21,7 @@ from src_ecg_1d.contrastive.evidence import (
     RecordEvidence, choose_contrast, extract_cell_evidence, record_evidence_query,
 )
 from src_ecg_1d.evaluation.faithfulness import cell_mask
-from src_ecg_1d.segments.delineation import record_delineation
+from src_ecg_1d.segments.delineation import hr_path, record_delineation
 from src_ecg_1d.segments.features import RecordFeatures, measure_features
 
 
@@ -50,7 +50,11 @@ def analyse_record(model, calibration, loader, record, device, steps: int = IG_S
     cm = None if delin.quality == "failed" else cell_mask(delin.mask, delin.boundaries)
     ev = extract_cell_evidence(dig, x, cm, delin.quality, rp["probs"], rp["pred_class"], rp["contrast_class"],
                                source, rp["runner_up_class"], rp["positive_labels"], ecg_id=int(record["ecg_id"]))
-    feats = measure_features(x, delin, record.get("sex"), record.get("age")) if with_features else None
+    feats = None
+    if with_features:
+        import wfdb
+        x_hr = wfdb.rdsamp(hr_path(record["record_path"]))[0].T.astype(np.float32)
+        feats = measure_features(x, delin, record.get("sex"), record.get("age"), x_hr=x_hr)
     return RecordAnalysis(int(record["ecg_id"]), sorted(record["labels"]), ev, feats,
                           record_evidence_query(ev), dig, rp)
 

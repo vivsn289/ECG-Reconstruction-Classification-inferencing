@@ -9,25 +9,48 @@ Input: the 100 Hz record x (12 x T, millivolts, as stored by PTB-XL; no
 filtering) and its Delineation (segments/delineation.py: per-beat boundaries
 AFTER validation and fallbacks, the same boundaries for all 12 leads).
 
-Per beat j and lead l (all indices in 100 Hz samples, 1 sample = 10 ms)
------------------------------------------------------------------------
-baseline   mean of x over the PR segment [P offset, QRS onset). If the beat
-           has no P offset or a PR segment shorter than 1 sample: mean of the
-           20 ms before QRS onset, and the beat's baseline is marked
-           uncertain ("pre-QRS baseline").
-ST_J60     x[J + 60 ms] − baseline, J = QRS offset (J point). Not measured if
-           J + 60 ms is at/after the T peak (fast rates) or outside the record.
-QRS_dur    (QRS offset − QRS onset) * 10 ms. The same for all leads (one set
-           of boundaries), so it is reported once per record.
-R_amp      max(0, max(x[QRS]) − baseline)
-S_amp      max(0, baseline − min(x[QRS] after the R maximum)); for a QS-type
-           complex (max <= baseline) the depth of the whole complex.
-T_pol      over [T onset, T offset): pos = max(x − baseline), neg = min(...):
-           upright   pos >= 0.1 mV and neg > −0.1 mV
-           inverted  neg <= −0.1 mV and pos < 0.1 mV
-           biphasic  both beyond ±0.1 mV
-           flat      both within ±0.1 mV
+FEATURES_VERSION 2 (2026-12-28). Version 1 measured everything on the 100 Hz
+signal inside the lead-II QRS window and defined S as the minimum AFTER the R
+maximum; validation against PTB-XL+ (results_term/features/validation.md)
+found (a) QS complexes read as S = 0 (record 2727: Sokolow-Lyon 3.31 mV "not
+met"; 12SL/Uni-G: QS 0.60 mV in V1, criterion met) and (b) a QRS duration
+from the lead-II NeuroKit boundaries that is close to noise (r = 0.25 with
+12SL; 35% of records called >= 120 ms vs 8%).
+
+Signal: the 500 Hz record when given (x_hr; amplitudes are 100 Hz samples
+of a low-passed signal and lose peak height), else the 100 Hz record. The
+lead-II delineation (100 Hz indices) is mapped to the signal's rate.
+
+Per beat j (indices at the signal's rate)
+-----------------------------------------
+global QRS  onset/offset from ALL 12 leads: spatial velocity
+            v = sqrt(sum_l (dx_l/dt)^2), 20 ms moving average; walking out
+            from the v peak within 25 ms of the delineated R, the complex ends
+            where v stays below 10% of its peak for 20 ms. Search window
+            R − 150 ms .. R + 200 ms. Parameters chosen on a fold-9 tune set
+            of 200 records DISJOINT from the 300 validation records
+            (frac 0.10, smoothing 20 ms, gap 20 ms).
+QRS_dur     median over beats of (global offset − onset); >= 2 beats needed.
+baseline    mean over the PR segment [P offset, QRS onset); without a PR
+            segment the 20 ms before QRS onset ("pre-QRS baseline").
+R_amp       max(0, max(x[QRS]) − baseline): the tallest positive deflection
+            (R or R').
+S_amp       max(0, baseline − min(x[QRS])): the DEEPEST NEGATIVE deflection,
+            Q, S or QS, as used by Sokolow-Lyon and Cornell (and 12SL Max_S).
+            QRS window = global onset..offset, else the lead-II delineation.
+            0 means "no deflection of that polarity", which is a measurement.
+            NOT MEASURABLE (None, never 0): the extremum lies on the window
+            edge and the signal keeps going beyond it (the wave is cut off),
+            in more than half of the beats, or fewer than 2 beats.
+ST_J60      x[J + 60 ms] − baseline, J = lead-II QRS offset. Not measured if
+            J + 60 ms is at/after the T peak or outside the record.
+T_pol       over [T onset, T offset): pos = max(x − baseline), neg = min(...):
+            upright   pos >= 0.1 mV and neg > −0.1 mV
+            inverted  neg <= −0.1 mV and pos < 0.1 mV
+            biphasic  both beyond ±0.1 mV
+            flat      both within ±0.1 mV
 Per lead: median over beats (T polarity: the most frequent category).
+A feature is only reported (and only shown in the prompt) if it was measured.
 
 Thresholds and sources
 ----------------------
@@ -89,6 +112,7 @@ from dataclasses import asdict, dataclass, field
 from typing import List, Optional
 
 import numpy as np
+from scipy.ndimage import uniform_filter1d
 
 from configs.config_1d import LEAD_NAMES
 from src_ecg_1d.segments.delineation import FIDUCIALS, Delineation
@@ -101,6 +125,17 @@ QRS_PROLONGED_MS, QRS_BORDERLINE_MS = 120, 110
 SOKOLOW_MV = 3.5
 CORNELL_MV = {"male": 2.8, "female": 2.0}
 UNCERTAIN_FRAC = 0.30
+FEATURES_VERSION = 2
+# global QRS (spatial velocity); tuned on a fold-9 set disjoint from the validation records
+QRS_V_FRAC, QRS_V_SMOOTH_MS, QRS_V_GAP_MS = 0.10, 20, 20
+QRS_SEARCH_PRE_MS, QRS_SEARCH_POST_MS, QRS_PEAK_TOL_MS = 150, 200, 50
+# Reliability rule (fixed before the validation run): a threshold decision whose %
+# agreement with EITHER PTB-XL+ reference (12SL, Uni-G; same measurement point,
+# i.e. ST J+60 against Uni-G's interpolated J+60) on the 300 fold-9 validation
+# records is below 90% is listed here and always shown as UNCERTAIN
+# (results_term/features/validation.md). Keys: "qrs_duration", "qrs_borderline",
+# "amplitude", "voltage", "st", "t_polarity", "t_flat".
+UNRELIABLE: set = set()
 
 _I = {k: m for m, k in enumerate(FIDUCIALS)}
 
@@ -152,6 +187,8 @@ class RecordFeatures:
     voltage_uncertain: bool
     leads: List[LeadFeatures]
     notes: List[str] = field(default_factory=list)
+    signal_fs: int = 100
+    version: int = 1
 
     def lead(self, name: str) -> Optional[LeadFeatures]:
         return next((l for l in self.leads if l.lead == name), None)
@@ -175,13 +212,54 @@ def _beat_points(b):
     return {k: (None if np.isnan(g(k)) else int(g(k))) for k in FIDUCIALS}
 
 
+def global_qrs(x: np.ndarray, fs: int, r_idx: int):
+    """(onset, offset) of the QRS around R from the 12-lead spatial velocity, or None."""
+    ms = lambda v: int(round(v * fs / 1000))
+    v = np.sqrt((np.diff(x, axis=1) ** 2).sum(0))
+    v = uniform_filter1d(v, max(1, ms(QRS_V_SMOOTH_MS)))
+    a, b = r_idx - ms(QRS_SEARCH_PRE_MS), r_idx + ms(QRS_SEARCH_POST_MS)
+    g, tol = max(1, ms(QRS_V_GAP_MS)), ms(QRS_PEAK_TOL_MS)
+    if a < 0 or b >= len(v):
+        return None
+    w = v[a:b]
+    c = r_idx - a
+    lo, hi = max(0, c - tol), min(len(w), c + tol + 1)
+    pk = lo + int(np.argmax(w[lo:hi]))
+    thr = QRS_V_FRAC * w[pk]
+    i = pk
+    while i > g and not (w[i - g:i] < thr).all():
+        i -= 1
+    j = pk
+    while j < len(w) - g and not (w[j:j + g] < thr).all():
+        j += 1
+    if i <= g or j >= len(w) - g:
+        return None
+    return a + i, a + j + 1                       # [onset, offset), offset exclusive
+
+
+def _extreme(sig, on, off, kind):
+    """Deflection of `kind` ("pos"/"neg") in sig[on:off] relative to 0 (baseline removed);
+    None if the extremum is cut off at the window edge."""
+    w = sig[on:off]
+    i = int(np.argmax(w)) if kind == "pos" else int(np.argmin(w))
+    beyond = (lambda a, b: a > b) if kind == "pos" else (lambda a, b: a < b)
+    if (i == 0 and on > 0 and beyond(sig[on - 1], w[0])) or \
+            (i == len(w) - 1 and off < len(sig) and beyond(sig[off], w[-1])):
+        return None
+    return max(0.0, float(w[i])) if kind == "pos" else max(0.0, -float(w[i]))
+
+
 def measure_features(x: np.ndarray, d: Delineation, sex: Optional[str] = None, age: Optional[float] = None,
-                     lead_names=LEAD_NAMES) -> Optional[RecordFeatures]:
-    """Per-lead measured features; None if delineation failed."""
+                     lead_names=LEAD_NAMES, x_hr: Optional[np.ndarray] = None) -> Optional[RecordFeatures]:
+    """Per-lead measured features; None if delineation failed. x: 100 Hz record (12 x T);
+    x_hr: the 500 Hz record, used for all measurements when given."""
     if d.quality == "failed" or len(d.boundaries) == 0:
         return None
-    x = np.asarray(x, dtype=np.float64)
-    T = x.shape[1]
+    sig_all = np.asarray(x_hr if x_hr is not None else x, dtype=np.float64)
+    fs = 500 if x_hr is not None else 100
+    k = fs // 100                                  # delineation (100 Hz) -> signal index
+    T = sig_all.shape[1]
+    ms = lambda v: int(round(v * fs / 1000))
     flags = d.flags
     n_beats = len(d.boundaries)
     qrs_fb = np.asarray(flags.get("qrs_on_from_r", np.zeros(n_beats, bool))) | \
@@ -189,35 +267,40 @@ def measure_features(x: np.ndarray, d: Delineation, sex: Optional[str] = None, a
     t_fb = np.asarray(flags.get("t_on_from_j80", np.zeros(n_beats, bool))) | \
         np.asarray(flags.get("t_off_fallback", np.zeros(n_beats, bool)))
 
-    beats = [_beat_points(b) for b in d.boundaries]
+    beats = []
+    for b in d.boundaries:
+        p = _beat_points(b)
+        beats.append({key: (None if v is None else min(v * k, T - 1)) for key, v in p.items()})
     starts_next = []
     for j in range(n_beats):
         nxt = beats[j + 1] if j + 1 < n_beats else None
-        starts_next.append(T if nxt is None else min(v for v in (nxt["p_on"], nxt["qrs_on"]) if v is not None))
+        starts_next.append(T if nxt is None else min(v for v in (nxt["p_on"], nxt["qrs_on"], nxt["r"])
+                                                     if v is not None))
 
-    per_lead = {l: {"st": [], "st_beats": [], "r": [], "s": [], "t": [], "t_beats": [], "pre": [], "qrs_beats": []}
-                for l in range(x.shape[0])}
+    per_lead = {l: {"st": [], "st_beats": [], "r": [], "s": [], "t": [], "t_beats": [], "pre": [],
+                    "qrs_beats": []} for l in range(sig_all.shape[0])}
     qrs_d = []
     for j, b in enumerate(beats):
         on, off = b["qrs_on"], b["qrs_off"]
         if on is None or off is None or off <= on:
             continue
-        qrs_d.append((off - on) * MS_PER_SAMPLE)
-        pre_qrs = not (b["p_off"] is not None and on - b["p_off"] >= 1)
-        for l in range(x.shape[0]):
-            if pre_qrs and on < 1:
+        g = global_qrs(sig_all, fs, b["r"]) if b["r"] is not None else None
+        if g is not None:
+            qrs_d.append((g[1] - g[0]) * 1000 / fs)
+        w_on, w_off = g if g is not None else (on, off + k)        # amplitude window [w_on, w_off)
+        base_end = min(on, w_on)
+        pre_qrs = not (b["p_off"] is not None and base_end - b["p_off"] >= k)
+        for l in range(sig_all.shape[0]):
+            if pre_qrs and base_end < ms(20):
                 continue                    # QRS at the very start of the record: no baseline
-            sig = x[l]
-            base = float(sig[max(on - 2, 0):on].mean()) if pre_qrs else float(sig[b["p_off"]:on].mean())
+            sig = sig_all[l]
+            base = float(sig[base_end - ms(20):base_end].mean()) if pre_qrs else float(sig[b["p_off"]:base_end].mean())
             P = per_lead[l]
             P["pre"].append(pre_qrs)
             P["qrs_beats"].append(j)
-            w = sig[on:off + 1]
-            im = int(np.argmax(w))
-            P["r"].append(max(0.0, float(w[im]) - base))
-            tail = w[im:] if w[im] > base else w
-            P["s"].append(max(0.0, base - float(tail.min())))
-            jx = off + J_OFFSET_SAMPLES
+            P["r"].append(_extreme(sig - base, w_on, w_off, "pos"))
+            P["s"].append(_extreme(sig - base, w_on, w_off, "neg"))
+            jx = off + ms(60)
             if jx < min(T, starts_next[j]) and (b["t_peak"] is None or jx < b["t_peak"]):
                 P["st"].append(float(sig[jx]) - base)
                 P["st_beats"].append(j)
@@ -227,11 +310,17 @@ def measure_features(x: np.ndarray, d: Delineation, sex: Optional[str] = None, a
                     P["t"].append(_t_category(float(seg.max()), float(seg.min())))
                     P["t_beats"].append(j)
 
+    def amp(vals):
+        """Median over beats where the wave was measurable; None if it was cut off in
+        more than half of the beats or fewer than 2 beats remain (never 0 for missing)."""
+        ok = [v for v in vals if v is not None]
+        return float(np.median(ok)) if len(ok) >= 2 and len(ok) * 2 > len(vals) else None
+
     partial = d.quality == "partial"
     leads = []
     for l, name in enumerate(lead_names):
         P = per_lead[l]
-        common, reasons = [], []
+        common = []
         if partial:
             common.append("delineation quality partial")
         if len(P["qrs_beats"]) < 2:
@@ -247,7 +336,7 @@ def measure_features(x: np.ndarray, d: Delineation, sex: Optional[str] = None, a
             reasons.append("T-wave boundaries estimated in > 30% of beats: T polarity uncertain")
         if len(P["st"]) < 2:
             reasons.append("ST at J+60 ms measurable in fewer than 2 beats")
-        st = float(np.median(P["st"])) if P["st"] else None
+        st = float(np.median(P["st"])) if len(P["st"]) >= 1 else None
         thr = st_elevation_threshold(name, sex, age)
         st_status = None if st is None else ("elevated" if st >= thr else "depressed" if st <= ST_DEPR_MV
                                              else "within thresholds")
@@ -256,21 +345,24 @@ def measure_features(x: np.ndarray, d: Delineation, sex: Optional[str] = None, a
             t_pol = str(vals[int(np.argmax(cnt))])
         else:
             t_pol = None
+        r_amp, s_amp = amp(P["r"]), amp(P["s"])
+        for wave, v in (("R", r_amp), ("Q/S", s_amp)):
+            if v is None and P["qrs_beats"]:
+                reasons.append(f"{wave} not measurable (cut off at the QRS window edge in most beats)")
         leads.append(LeadFeatures(
             lead=name, st_j60_mv=st, st_status=st_status, st_elevation_threshold_mv=thr,
-            r_amp_mv=float(np.median(P["r"])) if P["r"] else None,
-            s_amp_mv=float(np.median(P["s"])) if P["s"] else None,
+            r_amp_mv=r_amp, s_amp_mv=s_amp,
             t_polarity=t_pol, n_beats=len(P["qrs_beats"]),
-            st_uncertain=bool(common) or qrs_bad or len(P["st"]) < 2,
-            amp_uncertain=bool(common) or qrs_bad,
-            t_uncertain=bool(common) or t_bad or len(P["t"]) < 2,
+            st_uncertain=bool(common) or qrs_bad or len(P["st"]) < 2 or "st" in UNRELIABLE,
+            amp_uncertain=bool(common) or qrs_bad or "amplitude" in UNRELIABLE,
+            t_uncertain=bool(common) or t_bad or len(P["t"]) < 2 or "t_polarity" in UNRELIABLE,
             uncertain_reasons=reasons))
 
-    qrs = float(np.median(qrs_d)) if qrs_d else None
+    qrs = float(np.median(qrs_d)) if len(qrs_d) >= 2 else None
     qrs_status = None if qrs is None else ("prolonged (>= 120 ms)" if qrs >= QRS_PROLONGED_MS else
                                            "borderline (110-119 ms)" if qrs >= QRS_BORDERLINE_MS else
                                            "normal (< 110 ms)")
-    qrs_unc = partial or (qrs_fb.mean() > UNCERTAIN_FRAC if n_beats else True)
+    qrs_unc = partial or len(qrs_d) < max(2, n_beats // 2) or "qrs_duration" in UNRELIABLE
 
     by = {lf.lead: lf for lf in leads}
 
@@ -286,16 +378,15 @@ def measure_features(x: np.ndarray, d: Delineation, sex: Optional[str] = None, a
     if None not in (val("aVL", "r_amp_mv"), val("V3", "s_amp_mv")):
         cor = val("aVL", "r_amp_mv") + val("V3", "s_amp_mv")
         cor_met = None if cor_thr is None else cor > cor_thr
-    volt_unc = any(by[l].amp_uncertain for l in ("V1", "V3", "V5", "V6", "aVL") if l in by)
+    volt_unc = any(by[l].amp_uncertain for l in ("V1", "V3", "V5", "V6", "aVL") if l in by) or \
+        "voltage" in UNRELIABLE
 
-    notes = ["QRS duration and boundaries come from lead II and are the same for all leads; at 100 Hz "
-             "they are resolved to 10 ms.",
-             "In genuinely wide QRS the delineated QRS is often shorter than the true QRS (boundaries capped "
-             "at R +/- 120 ms), so a wide QRS can be underestimated and terminal S waves cut.",
+    notes = [f"QRS duration is measured from all 12 leads (onset to offset of the combined QRS, {fs} Hz).",
+             "S amplitudes are the deepest negative QRS deflection (Q, S or QS), as used by the voltage criteria.",
              "ST is measured at J + 60 ms in single leads; the published criteria use the J point and two "
              "contiguous leads."]
     return RecordFeatures(
         delineation_quality=d.quality, sex=sex, age=age, qrs_duration_ms=qrs, qrs_status=qrs_status,
         qrs_uncertain=bool(qrs_unc), sokolow_lyon_mv=sok, sokolow_lyon_met=sok_met, cornell_mv=cor,
         cornell_threshold_mv=cor_thr, cornell_met=cor_met, voltage_uncertain=bool(volt_unc), leads=leads,
-        notes=notes)
+        notes=notes, signal_fs=fs, version=FEATURES_VERSION)
