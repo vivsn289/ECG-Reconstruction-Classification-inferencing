@@ -1,0 +1,16 @@
+{
+ "ecg_id": 19334,
+ "condition": "A",
+ "text": "ECG Findings Supporting Diagnosis:\n- The predicted class is NORM, indicating a normal ECG.\n- There are no significant ST-T changes (STTC with probability 0.00), suggesting no ST segment or T wave abnormalities.\n- No signs of conduction disturbances (CD with probability 0.04), implying normal heart conduction.\n- No evidence of hypertrophy (HYP with probability 0.00), as the model did not predict this condition.\n- The high probability (0.72) for NORM and low probabilities for other conditions suggest that the ECG does not show signs of myocardial infarction or other serious arrhythmias.",
+ "seconds": 6.859971129000769,
+ "cached": false,
+ "stop_reason": "eos",
+ "usage": {
+  "input_tokens": 217,
+  "output_tokens": 140
+ },
+ "request_hash": "b32b997946d1ab4b6ee395aa38e8757a1e2b3524d7563331f8e45dbf6d68770c",
+ "valid_tags": [],
+ "system_prompt": "You are a cardiology assistant who explains the output of an ECG classification model.",
+ "user_prompt": "A deep-learning classifier analysed a 12-lead ECG (one PTB-XL record).\nCalibrated probabilities per diagnostic class (threshold in brackets):\n  NORM: 0.72 (threshold 0.44)  -> called positive\n  MI: 0.22 (threshold 0.33)\n  STTC: 0.00 (threshold 0.34)\n  CD: 0.04 (threshold 0.44)\n  HYP: 0.00 (threshold 0.30)\n\nPredicted class: NORM.\nClasses: NORM = normal ECG, MI = myocardial infarction, STTC = ST/T change, CD = conduction disturbance, HYP = hypertrophy.\n\nExplain which ECG findings in this record support the diagnosis. Plain text, short headings, one claim per sentence."
+}

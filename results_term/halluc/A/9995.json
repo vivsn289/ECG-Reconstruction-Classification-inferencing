@@ -1,0 +1,16 @@
+{
+ "ecg_id": 9995,
+ "condition": "A",
+ "text": "ECG Findings Supporting Diagnosis:\n- ST-T Changes: The predicted class is STTC, indicating ST-T wave changes that are characteristic of ST-T changes (STTC). These changes can be seen in conditions like ischemia or injury to the heart muscle, which might explain the classification.\n- Normal Rhythm: Given the high probability of normal rhythm (NORM), it suggests that the ECG does not show signs of abnormal heart rhythms that could confuse the classification. This supports the specificity of the ST-T changes as the primary finding.",
+ "seconds": 5.155014441013918,
+ "cached": false,
+ "stop_reason": "eos",
+ "usage": {
+  "input_tokens": 222,
+  "output_tokens": 109
+ },
+ "request_hash": "70880a5fdb4bcd6b5e9bf1d35d6e04e70265629cce55cf2b24d6b7957e9024c2",
+ "valid_tags": [],
+ "system_prompt": "You are a cardiology assistant who explains the output of an ECG classification model.",
+ "user_prompt": "A deep-learning classifier analysed a 12-lead ECG (one PTB-XL record).\nCalibrated probabilities per diagnostic class (threshold in brackets):\n  NORM: 0.46 (threshold 0.44)  -> called positive\n  MI: 0.00 (threshold 0.33)\n  STTC: 0.54 (threshold 0.34)  -> called positive\n  CD: 0.01 (threshold 0.44)\n  HYP: 0.04 (threshold 0.30)\n\nPredicted class: STTC.\nClasses: NORM = normal ECG, MI = myocardial infarction, STTC = ST/T change, CD = conduction disturbance, HYP = hypertrophy.\n\nExplain which ECG findings in this record support the diagnosis. Plain text, short headings, one claim per sentence."
+}

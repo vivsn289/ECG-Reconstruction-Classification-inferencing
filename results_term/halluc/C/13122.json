@@ -1,0 +1,334 @@
+{
+ "ecg_id": 13122,
+ "condition": "C",
+ "text": "### Summary\n\n\n \n\n### Attribution evidence\nThe attribution evidence (\u0394IG) pushed the model towards HYP over STTC in the following lead segments:\n- Lead I, QRS complex: [E1]\n- Lead V4, QRS complex: [E2]\n- Lead V1, QRS complex: [E3]\n- Lead V2, ST segment: [E4]\n- Lead aVL, QRS complex: [E5]\n\nThe attribution evidence (\u0394IG) pushed the model towards STTC over HYP in the following lead segments:\n- None (no opposing cells)\n\n### Measured Findings\n\n\n\n\n### Reference Context\n  Total net evidence positive.\n\n  Total net evidence positive.\n\n   Total net evidence positive.\n\n   Total net evidence positive.\n\n ",
+ "seconds": 29.267983062003623,
+ "cached": false,
+ "stop_reason": "max_new_tokens",
+ "usage": {
+  "input_tokens": 3354,
+  "output_tokens": 600
+ },
+ "request_hash": "0096fc2208e4a94251efb5ba50baafa5399012c8111821837e0d577276683a40",
+ "valid_tags": [
+  "C1",
+  "C2",
+  "C3",
+  "C4",
+  "C5",
+  "E0",
+  "E1",
+  "E2",
+  "E3",
+  "E4",
+  "E5",
+  "M1",
+  "M10",
+  "M11",
+  "M12",
+  "M13",
+  "M2",
+  "M3",
+  "M4",
+  "M5",
+  "M6",
+  "M7",
+  "M8",
+  "M9",
+  "P1"
+ ],
+ "system_prompt": "You explain the decision of an ECG classification model to a clinician-reader. You are not diagnosing a patient: you explain what moved the model and what was measured, and nothing else.\n\nYou receive:\n1. The model's calibrated class probabilities, its predicted class and a contrast class.\n2. Attribution evidence from contrastive Integrated Gradients (\u0394IG): lead x waveform-segment cells that pushed the model towards the predicted class over the contrast class, or the other way. These are computed relative to a flat baseline. They describe the model, not the heart.\n3. Optionally, waveform features measured directly from the signal (ST level, QRS duration, R/S amplitudes, T-wave polarity).\n4. Retrieved textbook passages and similar training cases, as context.\n\nPrinciples:\n- Every claim cites the tag of the item it rests on. No tag, no claim; write [UNSUPPORTED] if you must mention something that has no tag.\n- Attribution is phrased as a contrast (\"pushed the model towards X over Y\"), never as a finding.\n- Waveform findings come only from measured features.\n- Weak, mixed or negative evidence is reported as such. Do not fill gaps.\n- The model is multi-label: every class at or above its threshold is called positive. The contrast explains why one class scored above another; it never means a positive class was rejected.\n- Reference material is used only where it bears directly on this record, with the link stated; otherwise it is left out.\n- Write \"the model\" for the classifier, and plain clinical language for measurements. Be concise.",
+ "user_prompt": "## BLOCK 1: PREDICTION [P1]\n\nCalibrated probabilities (fitted on validation data; multi-label, they do not sum to 1), each with its own validation-tuned decision threshold:\n  Normal ECG (NORM): 0.00 (threshold 0.44) -> not called\n  Myocardial Infarction (MI): 0.71 (threshold 0.33) -> called POSITIVE\n  ST/T Change (STTC): 0.81 (threshold 0.34) -> called POSITIVE\n  Conduction Disturbance (CD): 0.53 (threshold 0.44) -> called POSITIVE\n  Hypertrophy (HYP): 0.82 (threshold 0.30) -> called POSITIVE\n\nCalled POSITIVE at the validation-tuned thresholds (multi-label: several classes can be positive at once): HYP (0.82), STTC (0.81), MI (0.71), CD (0.53).\nPredicted class (highest calibrated probability): Hypertrophy (HYP), 0.82.\nContrast class: ST/T Change (STTC), 0.81 (the runner-up).\nNOTE: both HYP and STTC are called positive; the evidence describes what made HYP score higher than STTC, not why STTC was rejected.\n\nAll attribution evidence below is evidence for HYP over STTC, or for STTC over HYP: it explains why HYP scored above STTC. It says what moved the model, not what the ECG shows.\n\n## BLOCK 2: ATTRIBUTION EVIDENCE (contrastive Integrated Gradients, \u0394IG)\n\n\u0394IG = IG(HYP) \u2212 IG(STTC), computed against a flat baseline (each lead's mean value). A cell is one lead x one waveform segment. Signed share = the cell's net \u0394IG / the record's total |\u0394IG|: positive = pushed the model towards HYP over STTC; negative = towards STTC over HYP. This is model attribution, not a measurement of the ECG.\n\n[E0] Evidence status\n     Delineation quality: ok. Granularity: lead x segment cells.\n     Total net \u0394IG share: +0.125 (positive).\n     Cells supporting HYP over STTC (share >= 0.01): 5, summed share +0.103.\n     Cells supporting STTC over HYP (share <= -0.01): 0, summed share +0.000.\n\nSupporting cells (top 5, towards HYP over STTC):\n  [E1] Lead I, QRS complex: signed share +0.027 (pushed the model towards HYP over STTC)\n  [E2] Lead V4, QRS complex: signed share +0.022 (pushed the model towards HYP over STTC)\n  [E3] Lead V1, QRS complex: signed share +0.020 (pushed the model towards HYP over STTC)\n  [E4] Lead V2, ST segment: signed share +0.020 (pushed the model towards HYP over STTC)\n  [E5] Lead aVL, QRS complex: signed share +0.015 (pushed the model towards HYP over STTC)\n\nOpposing cells (top 5, towards STTC over HYP):\n  (none: no cell reaches -0.01)\n\n## BLOCK 3: MEASURED WAVEFORM FEATURES (from the signal, independent of the model)\n\nMeasured on every delineated beat, median over beats. Baseline = PR segment. ST at J point + 60 ms. Thresholds: ST elevation >= 0.10 mV (V2-V3: 0.15 mV women, 0.20 mV men >= 40 y, 0.25 mV men < 40 y); ST depression <= -0.05 mV; T inverted / upright = beyond -/+0.10 mV, flat = within +/-0.10 mV; QRS >= 120 ms prolonged, 110-119 ms borderline. R = tallest positive QRS deflection; Q/S = deepest negative QRS deflection (Q, S or QS). Values marked UNCERTAIN come from less reliable delineation or from a measurement that agrees poorly with reference ECG algorithms. Anything not listed was not measurable in this record.\n\n[M1] Record level: QRS duration 96 ms: normal (< 110 ms) UNCERTAIN; Sokolow-Lyon voltage Q/S(V1) + max R(V5, V6) = 2.77 mV (criterion >= 3.5 mV: not met); Cornell voltage R(aVL) + Q/S(V3) = 4.11 mV (criterion > 2.0 mV for female: MET). Notes: QRS duration is measured from all 12 leads (onset to offset of the combined QRS, 500 Hz). S amplitudes are the deepest negative QRS deflection (Q, S or QS), as used by the voltage criteria. ST is measured at J + 60 ms in single leads; the published criteria use the J point and two contiguous leads.\n[M2] Lead I: ST(J+60) -0.162 mV (depressed); R 1.46 mV, Q/S 0.12 mV; T wave inverted\n[M3] Lead II: ST(J+60) -0.044 mV (within thresholds); R 0.33 mV, Q/S 0.44 mV; T wave upright\n[M4] Lead III: ST(J+60) +0.121 mV (elevated); R 0.12 mV, Q/S 1.69 mV; T wave upright\n[M5] Lead aVR: ST(J+60) +0.099 mV (within thresholds); R 0.09 mV, Q/S 0.73 mV; T wave upright\n[M6] Lead aVL: ST(J+60) -0.142 mV (depressed); R 1.57 mV; T wave inverted\n[M7] Lead aVF: ST(J+60) +0.041 mV (within thresholds); R 0.17 mV, Q/S 0.97 mV; T wave upright\n[M8] Lead V1: ST(J+60) +0.228 mV (elevated); Q/S 1.68 mV; T wave upright\n[M9] Lead V2: ST(J+60) +0.276 mV (elevated; elevation threshold 0.15 mV); R 0.24 mV, Q/S 2.69 mV; T wave upright\n[M10] Lead V3: ST(J+60) +0.145 mV (within thresholds; elevation threshold 0.15 mV); R 0.41 mV, Q/S 2.54 mV; T wave upright\n[M11] Lead V4: ST(J+60) +0.000 mV (within thresholds); R 0.48 mV, Q/S 2.20 mV; T wave upright\n[M12] Lead V5: ST(J+60) -0.116 mV (depressed); R 1.08 mV, Q/S 1.40 mV; T wave upright\n[M13] Lead V6: ST(J+60) -0.142 mV (depressed); R 0.87 mV, Q/S 0.67 mV; T wave inverted\n\n## BLOCK 4: RETRIEVED REFERENCE MATERIAL\n\nTextbook passages describe general criteria; they are NOT findings of this record.\n\n(No textbook passages retrieved.)\nSimilar training-set cases (retrieved by similarity of their attribution summaries; their labels are cardiologist labels of THOSE records, not of this one):\n\n[C1] (similarity 0.99) training record 5359; true labels: HYP, STTC; model predicted HYP (0.97) contrasted with STTC; attribution summary: \"HYP (hypertrophy) versus STTC (ST/T change). Towards HYP over STTC: QRS complex in V1, V6, I, V5, aVR. Total net evidence positive.\"\n\n[C2] (similarity 0.99) training record 20382; true labels: CD, HYP, STTC; model predicted CD (0.91) contrasted with STTC; attribution summary: \"CD (conduction disturbance) versus STTC (ST/T change). Towards CD over STTC: QRS complex in V1, aVF, aVL, V2, II. Total net evidence positive.\"\n\n[C3] (similarity 0.98) training record 12889; true labels: CD; model predicted CD (0.95) contrasted with MI; attribution summary: \"CD (conduction disturbance) versus MI (myocardial infarction). Towards CD over MI: QRS complex in V1; ST segment in V3, III. Towards MI over CD: QRS complex in V4, V2. Total net evidence positive.\"\n\n[C4] (similarity 0.98) training record 11830; true labels: CD; model predicted CD (0.99) contrasted with HYP; attribution summary: \"CD (conduction disturbance) versus HYP (hypertrophy). Towards CD over HYP: QRS complex in V2, III, V6; ST segment in III. Towards HYP over CD: QRS complex in I. Total net evidence positive.\"\n\n[C5] (similarity 0.98) training record 4323; true labels: HYP; model predicted HYP (0.91) contrasted with CD; attribution summary: \"HYP (hypertrophy) versus CD (conduction disturbance). Towards HYP over CD: QRS complex in V5, V6, V2, I; ST segment in V2. Towards CD over HYP: QRS complex in V1. Total net evidence positive.\"\n\n## YOUR TASK\n\nWrite a short explanation of why the model scored Hypertrophy (HYP) above ST/T Change (STTC) (both are called positive). Rules:\n\n1. Begin the Summary with exactly these sentences, tagged [P1], before anything else: \"Called positive at the validation-tuned thresholds: HYP (0.82), STTC (0.81), MI (0.71), CD (0.53).\" \"The attribution evidence (\u0394IG) explains why HYP scored above STTC.\" \"Both HYP and STTC are called positive; the evidence describes what made HYP score higher than STTC, not why STTC was rejected.\"\n2. Several classes can be called positive at once. Never write that a class called positive was rejected, ruled out, excluded or not predicted, and never describe the gap between two classes called positive as a \"decision margin\". Here HYP, STTC, MI, CD are all called positive.\n3. Tag every sentence that makes a claim with the id(s) it rests on, e.g. [E2], [M5], [T1], [E1, M3]. Use only ids that appear above. If something cannot be supported by a tag, write [UNSUPPORTED] instead of inventing support.\n4. Describe attribution evidence (E tags) only as \"pushed the model towards HYP over STTC\" (supporting cells) or \"pushed the model towards STTC over HYP\" (opposing cells), using exactly this wording. It is never proof of a clinical finding.\n5. Name a lead and segment only as written in the E tag you cite. Cells labelled \"undelineated samples\" or \"whole lead\" must not be called a P wave, QRS, ST segment or T wave.\n6. Never attribute the decision for HYP to a lead or segment that is not among the supporting cells (E tags listed under \"Supporting cells\").\n7. State a waveform finding (e.g. ST elevation, ST depression, T-wave inversion, prolonged QRS, voltage criteria for hypertrophy) only if a measured value in an M tag shows it, and cite that M tag. If the value is marked UNCERTAIN, say so. Do not mention findings that were not measured (e.g. Q waves, axis, rhythm).\n8. Textbook passages and similar cases give context only. Never conclude that this record shows a finding because a passage or a similar case mentions it.\n9. Use a retrieved passage (T) or similar case (C) only if it bears directly on THIS record's attribution evidence or measured values, and say how in the same sentence (e.g. which of this record's leads, segments or values it concerns). If none does, omit the Reference context section entirely. Do not write sentences that only describe what the references contain, and no sentences about this report itself.\n10. Say explicitly when the evidence is weak (few supporting cells, small shares) or when the contrast class has a low probability.\n\nStructure (plain text, short headings, one claim per sentence):\n  Summary (the required opening sentences, then 1-2 sentences)\n  Attribution evidence: what pushed the model towards HYP over STTC, and what pushed it towards STTC\n  Measured findings\n  Reference context (only if a passage or case bears directly on this record; otherwise omit)\n  Limitations and confidence\n\nBegin.",
+ "source": "B filtered by the verifier (all 4 checks)",
+ "removed": [
+  {
+   "text": "Called positive at the validation-tuned thresholds: HYP (0.82), STTC (0.81), MI (0.71), CD (0.53).",
+   "position": [
+    12,
+    110
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "The attribution evidence (\u0394IG) explains why HYP scored above STTC.",
+   "position": [
+    112,
+    178
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Both HYP and STTC are called positive; the evidence describes what made HYP score higher than STTC, not why STTC was rejected.",
+   "position": [
+    179,
+    305
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Lead I: ST(J+60) -0.162 mV, R 1.46 mV, Q/S 0.12 mV; T wave inverted",
+   "position": [
+    731,
+    798
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Lead V4: ST(J+60) +0.276 mV, R 0.24 mV, Q/S 2.69 mV; T wave upright",
+   "position": [
+    799,
+    866
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Lead V2: ST(J+60) +0.276 mV, R 0.24 mV, Q/S 2.69 mV; T wave upright",
+   "position": [
+    867,
+    934
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Training record 5359: HYP (hypertrophy) versus STTC (ST/T change).",
+   "position": [
+    958,
+    1024
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Towards HYP over STTC: QRS complex in V1, V6, I, V5, aVR.",
+   "position": [
+    1025,
+    1082
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Training record 20382: CD (conduction disturbance) versus STTC (ST/T change).",
+   "position": [
+    1113,
+    1190
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Towards CD over STTC: QRS complex in V1, aVF, aVL, V2, II.",
+   "position": [
+    1191,
+    1249
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Training record 12889: CD (conduction disturbance) versus MI (myocardial infarction).",
+   "position": [
+    1280,
+    1365
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Towards CD over MI: QRS complex in V1; ST segment in V3, III.",
+   "position": [
+    1366,
+    1427
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Towards MI over CD: QRS complex in V4, V2.",
+   "position": [
+    1428,
+    1470
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Training record 11830: CD (conduction disturbance) versus HYP (hypertrophy).",
+   "position": [
+    1501,
+    1577
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Towards CD over HYP: QRS complex in V2, III, V6; ST segment in III.",
+   "position": [
+    1578,
+    1645
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Towards HYP over CD: QRS complex in I.",
+   "position": [
+    1646,
+    1684
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Training record 4323: HYP (hypertrophy) versus CD (conduction disturbance).",
+   "position": [
+    1715,
+    1790
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Towards HYP over",
+   "position": [
+    1791,
+    1807
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  }
+ ],
+ "n_verifier_claims": 27
+}

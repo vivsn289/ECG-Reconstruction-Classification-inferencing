@@ -1,0 +1,16 @@
+{
+ "ecg_id": 8406,
+ "condition": "A",
+ "text": "ECG Findings Supporting Diagnosis:\n- ST-T wave changes indicated by STTC probability (0.85) and STTC diagnosis (positive).\n- High likelihood of hypertrophy as indicated by HYP probability (0.92) and HYP diagnosis (positive).",
+ "seconds": 2.6802795750118094,
+ "cached": false,
+ "stop_reason": "eos",
+ "usage": {
+  "input_tokens": 227,
+  "output_tokens": 56
+ },
+ "request_hash": "136546d3f1545ea1fd00ea11edd5c2cc765cf5dfd91f4b73b4207b2e6230e5e8",
+ "valid_tags": [],
+ "system_prompt": "You are a cardiology assistant who explains the output of an ECG classification model.",
+ "user_prompt": "A deep-learning classifier analysed a 12-lead ECG (one PTB-XL record).\nCalibrated probabilities per diagnostic class (threshold in brackets):\n  NORM: 0.00 (threshold 0.44)\n  MI: 0.70 (threshold 0.33)  -> called positive\n  STTC: 0.85 (threshold 0.34)  -> called positive\n  CD: 0.43 (threshold 0.44)\n  HYP: 0.92 (threshold 0.30)  -> called positive\n\nPredicted class: HYP.\nClasses: NORM = normal ECG, MI = myocardial infarction, STTC = ST/T change, CD = conduction disturbance, HYP = hypertrophy.\n\nExplain which ECG findings in this record support the diagnosis. Plain text, short headings, one claim per sentence."
+}

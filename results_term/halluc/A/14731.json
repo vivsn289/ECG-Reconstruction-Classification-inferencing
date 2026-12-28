@@ -1,0 +1,16 @@
+{
+ "ecg_id": 14731,
+ "condition": "A",
+ "text": "ECG Findings Supporting Diagnosis:\n- The predicted class is CD, indicating a conduction disturbance.\n- The highest calibrated probability (0.81) for class CD suggests it is the most likely diagnosis.\n- No other class has a significantly higher probability, further supporting the CD diagnosis.\n- Conduction disturbances can be associated with various conditions including ischemic heart disease, which might explain the high probability of MI.",
+ "seconds": 4.253875750000589,
+ "cached": false,
+ "stop_reason": "eos",
+ "usage": {
+  "input_tokens": 221,
+  "output_tokens": 84
+ },
+ "request_hash": "dd7788f3123841bb35e09c2d38b80df25f4aac06293e4562918727f51a82e5b0",
+ "valid_tags": [],
+ "system_prompt": "You are a cardiology assistant who explains the output of an ECG classification model.",
+ "user_prompt": "A deep-learning classifier analysed a 12-lead ECG (one PTB-XL record).\nCalibrated probabilities per diagnostic class (threshold in brackets):\n  NORM: 0.07 (threshold 0.44)\n  MI: 0.61 (threshold 0.33)  -> called positive\n  STTC: 0.02 (threshold 0.34)\n  CD: 0.81 (threshold 0.44)  -> called positive\n  HYP: 0.01 (threshold 0.30)\n\nPredicted class: CD.\nClasses: NORM = normal ECG, MI = myocardial infarction, STTC = ST/T change, CD = conduction disturbance, HYP = hypertrophy.\n\nExplain which ECG findings in this record support the diagnosis. Plain text, short headings, one claim per sentence."
+}

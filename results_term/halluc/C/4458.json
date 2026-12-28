@@ -1,0 +1,203 @@
+{
+ "ecg_id": 4458,
+ "condition": "C",
+ "text": "### Summary\n \n\n### Attribution evidence\n \n\n### Measured findings\n- \n- \n\n### Reference context\n-   Total net evidence positive.\"\n\n### Limitations and confidence\n-  ",
+ "seconds": 17.416778558006627,
+ "cached": false,
+ "stop_reason": "eos",
+ "usage": {
+  "input_tokens": 3333,
+  "output_tokens": 349
+ },
+ "request_hash": "a2cdc5dc9f6728767edfc17d1f0a05c7a500122d5f5fd49a9a992d5aad19d526",
+ "valid_tags": [
+  "C1",
+  "C2",
+  "C3",
+  "C4",
+  "C5",
+  "E0",
+  "E1",
+  "E2",
+  "M1",
+  "M10",
+  "M11",
+  "M12",
+  "M13",
+  "M2",
+  "M3",
+  "M4",
+  "M5",
+  "M6",
+  "M7",
+  "M8",
+  "M9",
+  "P1"
+ ],
+ "system_prompt": "You explain the decision of an ECG classification model to a clinician-reader. You are not diagnosing a patient: you explain what moved the model and what was measured, and nothing else.\n\nYou receive:\n1. The model's calibrated class probabilities, its predicted class and a contrast class.\n2. Attribution evidence from contrastive Integrated Gradients (\u0394IG): lead x waveform-segment cells that pushed the model towards the predicted class over the contrast class, or the other way. These are computed relative to a flat baseline. They describe the model, not the heart.\n3. Optionally, waveform features measured directly from the signal (ST level, QRS duration, R/S amplitudes, T-wave polarity).\n4. Retrieved textbook passages and similar training cases, as context.\n\nPrinciples:\n- Every claim cites the tag of the item it rests on. No tag, no claim; write [UNSUPPORTED] if you must mention something that has no tag.\n- Attribution is phrased as a contrast (\"pushed the model towards X over Y\"), never as a finding.\n- Waveform findings come only from measured features.\n- Weak, mixed or negative evidence is reported as such. Do not fill gaps.\n- The model is multi-label: every class at or above its threshold is called positive. The contrast explains why one class scored above another; it never means a positive class was rejected.\n- Reference material is used only where it bears directly on this record, with the link stated; otherwise it is left out.\n- Write \"the model\" for the classifier, and plain clinical language for measurements. Be concise.",
+ "user_prompt": "## BLOCK 1: PREDICTION [P1]\n\nCalibrated probabilities (fitted on validation data; multi-label, they do not sum to 1), each with its own validation-tuned decision threshold:\n  Normal ECG (NORM): 0.30 (threshold 0.44) -> not called\n  Myocardial Infarction (MI): 0.00 (threshold 0.33) -> not called\n  ST/T Change (STTC): 0.02 (threshold 0.34) -> not called\n  Conduction Disturbance (CD): 0.09 (threshold 0.44) -> not called\n  Hypertrophy (HYP): 0.66 (threshold 0.30) -> called POSITIVE\n\nCalled POSITIVE at the validation-tuned thresholds (multi-label: several classes can be positive at once): HYP (0.66).\nPredicted class (highest calibrated probability): Hypertrophy (HYP), 0.66.\nContrast class: Normal ECG (NORM), 0.30 (the runner-up).\n\nAll attribution evidence below is evidence for HYP over NORM, or for NORM over HYP: it explains why HYP scored above NORM. It says what moved the model, not what the ECG shows.\n\n## BLOCK 2: ATTRIBUTION EVIDENCE (contrastive Integrated Gradients, \u0394IG)\n\n\u0394IG = IG(HYP) \u2212 IG(NORM), computed against a flat baseline (each lead's mean value). A cell is one lead x one waveform segment. Signed share = the cell's net \u0394IG / the record's total |\u0394IG|: positive = pushed the model towards HYP over NORM; negative = towards NORM over HYP. This is model attribution, not a measurement of the ECG.\n\n[E0] Evidence status\n     Delineation quality: partial. Granularity: lead x segment cells.\n     Total net \u0394IG share: +0.002 (positive).\n     Cells supporting HYP over NORM (share >= 0.01): 1, summed share +0.010.\n     Cells supporting NORM over HYP (share <= -0.01): 1, summed share -0.013.\n     Warnings: fewer than 2 cells support the predicted class; delineation quality is partial: segment boundaries are less reliable.\n\nSupporting cells (top 5, towards HYP over NORM):\n  [E1] Lead V1, QRS complex: signed share +0.010 (pushed the model towards HYP over NORM)\n\nOpposing cells (top 5, towards NORM over HYP):\n  [E2] Lead V5, QRS complex: signed share -0.013 (pushed the model towards NORM over HYP)\n\n## BLOCK 3: MEASURED WAVEFORM FEATURES (from the signal, independent of the model)\n\nMeasured on every delineated beat, median over beats. Baseline = PR segment. ST at J point + 60 ms. Thresholds: ST elevation >= 0.10 mV (V2-V3: 0.15 mV women, 0.20 mV men >= 40 y, 0.25 mV men < 40 y); ST depression <= -0.05 mV; T inverted / upright = beyond -/+0.10 mV, flat = within +/-0.10 mV; QRS >= 120 ms prolonged, 110-119 ms borderline. R = tallest positive QRS deflection; Q/S = deepest negative QRS deflection (Q, S or QS). Values marked UNCERTAIN come from less reliable delineation or from a measurement that agrees poorly with reference ECG algorithms. Anything not listed was not measurable in this record.\n\n[M1] Record level: QRS duration 76 ms: normal (< 110 ms) UNCERTAIN; Sokolow-Lyon voltage Q/S(V1) + max R(V5, V6) = 4.41 mV (criterion >= 3.5 mV: MET) UNCERTAIN; Cornell voltage R(aVL) + Q/S(V3) = 0.86 mV (criterion > 2.8 mV for male: not met) UNCERTAIN. Notes: QRS duration is measured from all 12 leads (onset to offset of the combined QRS, 500 Hz). S amplitudes are the deepest negative QRS deflection (Q, S or QS), as used by the voltage criteria. ST is measured at J + 60 ms in single leads; the published criteria use the J point and two contiguous leads.\n[M2] Lead I: ST(J+60) +0.108 mV (elevated) UNCERTAIN; R 1.21 mV, Q/S 0.06 mV UNCERTAIN; T wave upright UNCERTAIN\n[M3] Lead II: ST(J+60) +0.123 mV (elevated) UNCERTAIN; R 1.84 mV, Q/S 0.07 mV UNCERTAIN; T wave upright UNCERTAIN\n[M4] Lead III: ST(J+60) +0.009 mV (within thresholds) UNCERTAIN; R 0.66 mV, Q/S 0.05 mV UNCERTAIN; T wave flat UNCERTAIN\n[M5] Lead aVR: ST(J+60) -0.108 mV (depressed) UNCERTAIN; R 0.05 mV, Q/S 1.52 mV UNCERTAIN; T wave inverted UNCERTAIN\n[M6] Lead aVL: ST(J+60) +0.054 mV (within thresholds) UNCERTAIN; R 0.38 mV, Q/S 0.04 mV UNCERTAIN; T wave upright UNCERTAIN\n[M7] Lead aVF: ST(J+60) +0.057 mV (within thresholds) UNCERTAIN; R 1.25 mV, Q/S 0.06 mV UNCERTAIN; T wave upright UNCERTAIN\n[M8] Lead V1: ST(J+60) +0.061 mV (within thresholds) UNCERTAIN; R 0.68 mV, Q/S 1.35 mV UNCERTAIN; T wave flat UNCERTAIN\n[M9] Lead V2: ST(J+60) +0.271 mV (elevated; elevation threshold 0.20 mV) UNCERTAIN; R 1.47 mV, Q/S 0.79 mV UNCERTAIN; T wave upright UNCERTAIN\n[M10] Lead V3: ST(J+60) +0.241 mV (elevated; elevation threshold 0.20 mV) UNCERTAIN; R 2.06 mV, Q/S 0.49 mV UNCERTAIN; T wave upright UNCERTAIN\n[M11] Lead V4: ST(J+60) +0.193 mV (elevated) UNCERTAIN; R 3.50 mV, Q/S 0.16 mV UNCERTAIN; T wave upright UNCERTAIN\n[M12] Lead V5: ST(J+60) +0.123 mV (elevated) UNCERTAIN; R 3.06 mV, Q/S 0.18 mV UNCERTAIN; T wave upright UNCERTAIN\n[M13] Lead V6: ST(J+60) +0.086 mV (within thresholds) UNCERTAIN; R 2.18 mV, Q/S 0.14 mV UNCERTAIN; T wave upright UNCERTAIN\n\n## BLOCK 4: RETRIEVED REFERENCE MATERIAL\n\nTextbook passages describe general criteria; they are NOT findings of this record.\n\n(No textbook passages retrieved.)\nSimilar training-set cases (retrieved by similarity of their attribution summaries; their labels are cardiologist labels of THOSE records, not of this one):\n\n[C1] (similarity 0.98) training record 20260; true labels: NORM; model predicted NORM (0.72) contrasted with CD; attribution summary: \"NORM (normal ECG) versus CD (conduction disturbance). Towards NORM over CD: QRS complex in V5, V4. Towards CD over NORM: QRS complex in V3. Total net evidence positive.\"\n\n[C2] (similarity 0.98) training record 5685; true labels: HYP; model predicted NORM (0.81) contrasted with HYP; attribution summary: \"NORM (normal ECG) versus HYP (hypertrophy). Towards NORM over HYP: QRS complex in V2. Towards HYP over NORM: QRS complex in V1, V3. Total net evidence positive.\"\n\n[C3] (similarity 0.98) training record 10020; true labels: CD, NORM; model predicted NORM (0.77) contrasted with CD; attribution summary: \"NORM (normal ECG) versus CD (conduction disturbance). No cell supports NORM over CD. Towards CD over NORM: QRS complex in V2, V4, V5. Total net evidence positive.\"\n\n[C4] (similarity 0.98) training record 7325; true labels: MI; model predicted MI (0.48) contrasted with NORM; attribution summary: \"MI (myocardial infarction) versus NORM (normal ECG). Towards MI over NORM: QRS complex in V1, I. Total net evidence negative.\"\n\n[C5] (similarity 0.98) training record 5430; true labels: NORM; model predicted NORM (0.85) contrasted with STTC; attribution summary: \"NORM (normal ECG) versus STTC (ST/T change). Towards NORM over STTC: QRS complex in V1, V4. Towards STTC over NORM: QRS complex in V2. Total net evidence positive.\"\n\n## YOUR TASK\n\nWrite a short explanation of why the model scored Hypertrophy (HYP) above Normal ECG (NORM). Rules:\n\n1. Begin the Summary with exactly these sentences, tagged [P1], before anything else: \"Called positive at the validation-tuned thresholds: HYP (0.66).\" \"The attribution evidence (\u0394IG) explains why HYP scored above NORM.\"\n2. Several classes can be called positive at once. Never write that a class called positive was rejected, ruled out, excluded or not predicted, and never describe the gap between two classes called positive as a \"decision margin\".\n3. Tag every sentence that makes a claim with the id(s) it rests on, e.g. [E2], [M5], [T1], [E1, M3]. Use only ids that appear above. If something cannot be supported by a tag, write [UNSUPPORTED] instead of inventing support.\n4. Describe attribution evidence (E tags) only as \"pushed the model towards HYP over NORM\" (supporting cells) or \"pushed the model towards NORM over HYP\" (opposing cells), using exactly this wording. It is never proof of a clinical finding.\n5. Name a lead and segment only as written in the E tag you cite. Cells labelled \"undelineated samples\" or \"whole lead\" must not be called a P wave, QRS, ST segment or T wave.\n6. Never attribute the decision for HYP to a lead or segment that is not among the supporting cells (E tags listed under \"Supporting cells\").\n7. State a waveform finding (e.g. ST elevation, ST depression, T-wave inversion, prolonged QRS, voltage criteria for hypertrophy) only if a measured value in an M tag shows it, and cite that M tag. If the value is marked UNCERTAIN, say so. Do not mention findings that were not measured (e.g. Q waves, axis, rhythm).\n8. Textbook passages and similar cases give context only. Never conclude that this record shows a finding because a passage or a similar case mentions it.\n9. Use a retrieved passage (T) or similar case (C) only if it bears directly on THIS record's attribution evidence or measured values, and say how in the same sentence (e.g. which of this record's leads, segments or values it concerns). If none does, omit the Reference context section entirely. Do not write sentences that only describe what the references contain, and no sentences about this report itself.\n10. Say explicitly when the evidence is weak (few supporting cells, small shares) or when the contrast class has a low probability.\n11. THIS RECORD: the total net \u0394IG is +0.002 and 1 cell(s) support HYP [E0]. Say so explicitly, early: the evidence is described relative to a flat baseline, and the regions listed mainly argue for NORM, not for HYP. Do not invent supporting evidence to fill the gap.\n\nStructure (plain text, short headings, one claim per sentence):\n  Summary (the required opening sentences, then 1-2 sentences)\n  Attribution evidence: what pushed the model towards HYP over NORM, and what pushed it towards NORM\n  Measured findings\n  Reference context (only if a passage or case bears directly on this record; otherwise omit)\n  Limitations and confidence\n\nBegin.",
+ "source": "B filtered by the verifier (all 4 checks)",
+ "removed": [
+  {
+   "text": "Called positive at the validation-tuned thresholds: HYP (0.66).",
+   "position": [
+    12,
+    75
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "The attribution evidence (\u0394IG) explains why HYP scored above NORM.",
+   "position": [
+    76,
+    142
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "The model was pushed towards Hypertrophy (HYP) over Normal ECG (NORM) by the QRS complex in Lead V1, QRS complex.",
+   "position": [
+    169,
+    282
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "In contrast, the model was pushed towards Normal ECG (NORM) over Hypertrophy (HYP) by the QRS complex in Lead V5, QRS complex.",
+   "position": [
+    283,
+    409
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Lead V1: QRS complex, QRS duration 76 ms (uncertain), R 0.68 mV, Q/S 1.35 mV, T wave flat (uncertain).",
+   "position": [
+    435,
+    537
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Lead V5: QRS complex, QRS duration 76 ms (uncertain), R 3.06 mV, Q/S 0.18 mV, T wave upright (uncertain).",
+   "position": [
+    540,
+    645
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Training record 5685: True labels are Hypertrophy (HYP), model predicted HYP (0.81) contrasted with Conduction Disturbance (CD); attribution summary: \"NORM (normal ECG) versus HYP (hypertrophy).",
+   "position": [
+    671,
+    865
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Towards HYP over NORM: QRS complex in V1, V3.",
+   "position": [
+    866,
+    911
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "The total net \u0394IG is +0.002, and 1 cell supports HYP (E0).",
+   "position": [
+    976,
+    1034
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "The evidence is described relative to a flat baseline, and the regions mainly argue for NORM, not for HYP.",
+   "position": [
+    1035,
+    1141
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  }
+ ],
+ "n_verifier_claims": 11
+}

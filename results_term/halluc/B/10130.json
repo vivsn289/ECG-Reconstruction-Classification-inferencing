@@ -1,0 +1,492 @@
+{
+ "ecg_id": 10130,
+ "condition": "B",
+ "text": "### Summary\nCalled positive at the validation-tuned thresholds: CD (0.93).\n\nThe attribution evidence (\u0394IG) explains why CD scored above NORM. The model was pushed towards CD over NORM by a single lead (V3) in the TP segment of lead V3, TP segment (baseline between beats) in aVF. This lead had a significant positive \u0394IG (0.046). The model was pushed towards NORM over CD by 4 opposing lead segments (V5, V2, aVR, V3 T wave) in TP segments (baseline between beats). These segments had negative \u0394IG (-0.018 to -0.012).\n\n### Measured Findings\n- **QRS Duration:** 159 ms (prolonged, UNCERTAIN)\n- **S Voltage (aVL):** 3.09 mV (met criterion)\n- **T Wave (V3):** Inverted (UNCERTAIN)\n- **ST Segment (V3):** Elevated (+0.268 mV, UNCERTAIN)\n- **ST Segment (V1):** Depressed (-0.138 mV, UNCERTAIN)\n- **ST Segment (II):** Within thresholds (UNCERTAIN)\n- **ST Segment (III):** Elevated (+0.141 mV, UNCERTAIN)\n- **ST Segment (aVR):** Within thresholds (UNCERTAIN)\n- **ST Segment (aVL):** Depressed (-0.139 mV, UNCERTAIN)\n- **ST Segment (aVF):** Within thresholds (UNCERTAIN)\n- **ST Segment (V2):** Elevated (+0.265 mV, UNCERTAIN)\n- **ST Segment (V4):** Within thresholds (UNCERTAIN)\n- **ST Segment (V5):** Depressed (-0.187 mV, UNCERTAIN)\n- **ST Segment (V6):** Depressed (-0.086 mV, UNCERTAIN)\n\n### Reference Context\nTraining record 13264: CD (conduction disturbance) versus HYP (hypertrophy). Towards CD over HYP: TP segment (baseline between beats) in aVF, II, III; ST segment in V3. Total net evidence positive.\n\nTraining record 19773: CD (conduction disturbance) versus MI (myocardial infarction). Towards CD over MI: TP segment (baseline between beats) in V5, V6. Towards MI over CD: TP segment (baseline between beats) in V2, V4, I. Total net evidence positive.\n\nTraining record 10875: CD (conduction disturbance) versus HYP (hypertrophy). Towards CD over HYP: T wave in V3, V2; ST",
+ "seconds": 29.02504777199647,
+ "cached": false,
+ "stop_reason": "max_new_tokens",
+ "usage": {
+  "input_tokens": 3485,
+  "output_tokens": 600
+ },
+ "request_hash": "af518b74e882d2fb1402eb87ade3574a08d97ea2d4663dda878c5c40709506f1",
+ "valid_tags": [
+  "C1",
+  "C2",
+  "C3",
+  "C4",
+  "C5",
+  "E0",
+  "E1",
+  "E2",
+  "E3",
+  "E4",
+  "E5",
+  "M1",
+  "M10",
+  "M11",
+  "M12",
+  "M13",
+  "M2",
+  "M3",
+  "M4",
+  "M5",
+  "M6",
+  "M7",
+  "M8",
+  "M9",
+  "P1"
+ ],
+ "system_prompt": "You explain the decision of an ECG classification model to a clinician-reader. You are not diagnosing a patient: you explain what moved the model and what was measured, and nothing else.\n\nYou receive:\n1. The model's calibrated class probabilities, its predicted class and a contrast class.\n2. Attribution evidence from contrastive Integrated Gradients (\u0394IG): lead x waveform-segment cells that pushed the model towards the predicted class over the contrast class, or the other way. These are computed relative to a flat baseline. They describe the model, not the heart.\n3. Optionally, waveform features measured directly from the signal (ST level, QRS duration, R/S amplitudes, T-wave polarity).\n4. Retrieved textbook passages and similar training cases, as context.\n\nPrinciples:\n- Every claim cites the tag of the item it rests on. No tag, no claim; write [UNSUPPORTED] if you must mention something that has no tag.\n- Attribution is phrased as a contrast (\"pushed the model towards X over Y\"), never as a finding.\n- Waveform findings come only from measured features.\n- Weak, mixed or negative evidence is reported as such. Do not fill gaps.\n- The model is multi-label: every class at or above its threshold is called positive. The contrast explains why one class scored above another; it never means a positive class was rejected.\n- Reference material is used only where it bears directly on this record, with the link stated; otherwise it is left out.\n- Write \"the model\" for the classifier, and plain clinical language for measurements. Be concise.",
+ "user_prompt": "## BLOCK 1: PREDICTION [P1]\n\nCalibrated probabilities (fitted on validation data; multi-label, they do not sum to 1), each with its own validation-tuned decision threshold:\n  Normal ECG (NORM): 0.05 (threshold 0.44) -> not called\n  Myocardial Infarction (MI): 0.01 (threshold 0.33) -> not called\n  ST/T Change (STTC): 0.03 (threshold 0.34) -> not called\n  Conduction Disturbance (CD): 0.93 (threshold 0.44) -> called POSITIVE\n  Hypertrophy (HYP): 0.01 (threshold 0.30) -> not called\n\nCalled POSITIVE at the validation-tuned thresholds (multi-label: several classes can be positive at once): CD (0.93).\nPredicted class (highest calibrated probability): Conduction Disturbance (CD), 0.93.\nContrast class: Normal ECG (NORM), 0.05. The runner-up (NORM, 0.05) is below 0.1, so the contrast is the class most often confused with CD on validation data, chosen in advance.\nNOTE: the contrast class has a low probability (0.05); the model does not seriously consider it.\n\nAll attribution evidence below is evidence for CD over NORM, or for NORM over CD: it explains why CD scored above NORM. It says what moved the model, not what the ECG shows.\n\n## BLOCK 2: ATTRIBUTION EVIDENCE (contrastive Integrated Gradients, \u0394IG)\n\n\u0394IG = IG(CD) \u2212 IG(NORM), computed against a flat baseline (each lead's mean value). A cell is one lead x one waveform segment. Signed share = the cell's net \u0394IG / the record's total |\u0394IG|: positive = pushed the model towards CD over NORM; negative = towards NORM over CD. This is model attribution, not a measurement of the ECG.\n\n[E0] Evidence status\n     Delineation quality: ok. Granularity: lead x segment cells.\n     Total net \u0394IG share: +0.025 (positive).\n     Cells supporting CD over NORM (share >= 0.01): 1, summed share +0.046.\n     Cells supporting NORM over CD (share <= -0.01): 4, summed share -0.056.\n     Warnings: fewer than 2 cells support the predicted class; the contrast class has a calibrated probability below 0.1; the runner-up was below 0.1, so the pre-registered confusable class is used as the contrast.\n\nSupporting cells (top 5, towards CD over NORM):\n  [E1] Lead V3, TP segment (baseline between beats): signed share +0.046 (pushed the model towards CD over NORM)\n\nOpposing cells (top 5, towards NORM over CD):\n  [E2] Lead V5, TP segment (baseline between beats): signed share -0.018 (pushed the model towards NORM over CD)\n  [E3] Lead V2, TP segment (baseline between beats): signed share -0.015 (pushed the model towards NORM over CD)\n  [E4] Lead aVR, TP segment (baseline between beats): signed share -0.012 (pushed the model towards NORM over CD)\n  [E5] Lead V3, T wave: signed share -0.011 (pushed the model towards NORM over CD)\n\n## BLOCK 3: MEASURED WAVEFORM FEATURES (from the signal, independent of the model)\n\nMeasured on every delineated beat, median over beats. Baseline = PR segment. ST at J point + 60 ms. Thresholds: ST elevation >= 0.10 mV (V2-V3: 0.15 mV women, 0.20 mV men >= 40 y, 0.25 mV men < 40 y); ST depression <= -0.05 mV; T inverted / upright = beyond -/+0.10 mV, flat = within +/-0.10 mV; QRS >= 120 ms prolonged, 110-119 ms borderline. R = tallest positive QRS deflection; Q/S = deepest negative QRS deflection (Q, S or QS). Values marked UNCERTAIN come from less reliable delineation or from a measurement that agrees poorly with reference ECG algorithms. Anything not listed was not measurable in this record.\n\n[M1] Record level: QRS duration 159 ms: prolonged (>= 120 ms) UNCERTAIN; Sokolow-Lyon voltage Q/S(V1) + max R(V5, V6) = 2.41 mV (criterion >= 3.5 mV: not met); Cornell voltage R(aVL) + Q/S(V3) = 3.09 mV (criterion > 2.8 mV for male: MET). Notes: QRS duration is measured from all 12 leads (onset to offset of the combined QRS, 500 Hz). S amplitudes are the deepest negative QRS deflection (Q, S or QS), as used by the voltage criteria. ST is measured at J + 60 ms in single leads; the published criteria use the J point and two contiguous leads.\n[M2] Lead I: ST(J+60) -0.138 mV (depressed) UNCERTAIN; R 0.68 mV, Q/S 0.16 mV; T wave inverted UNCERTAIN\n[M3] Lead II: ST(J+60) +0.004 mV (within thresholds) UNCERTAIN; R 0.35 mV, Q/S 0.27 mV; T wave flat UNCERTAIN\n[M4] Lead III: ST(J+60) +0.141 mV (elevated) UNCERTAIN; Q/S 0.61 mV; T wave upright UNCERTAIN\n[M5] Lead aVR: ST(J+60) +0.067 mV (within thresholds) UNCERTAIN; R 0.10 mV, Q/S 0.51 mV; T wave upright UNCERTAIN\n[M6] Lead aVL: ST(J+60) -0.139 mV (depressed) UNCERTAIN; R 0.52 mV, Q/S 0.15 mV; T wave inverted UNCERTAIN\n[M7] Lead aVF: ST(J+60) +0.072 mV (within thresholds) UNCERTAIN; R 0.10 mV, Q/S 0.43 mV; T wave flat UNCERTAIN\n[M8] Lead V1: ST(J+60) +0.319 mV (elevated) UNCERTAIN; Q/S 1.45 mV; T wave upright UNCERTAIN\n[M9] Lead V2: ST(J+60) +0.265 mV (elevated; elevation threshold 0.20 mV) UNCERTAIN; Q/S 2.55 mV; T wave upright UNCERTAIN\n[M10] Lead V3: ST(J+60) +0.268 mV (elevated; elevation threshold 0.20 mV) UNCERTAIN; Q/S 2.57 mV; T wave upright UNCERTAIN\n[M11] Lead V4: ST(J+60) +0.036 mV (within thresholds) UNCERTAIN; R 0.23 mV, Q/S 0.81 mV; T wave flat UNCERTAIN\n[M12] Lead V5: ST(J+60) -0.187 mV (depressed) UNCERTAIN; R 0.72 mV, Q/S 0.16 mV; T wave inverted UNCERTAIN\n[M13] Lead V6: ST(J+60) -0.086 mV (depressed) UNCERTAIN; R 0.95 mV, Q/S 0.15 mV; T wave inverted UNCERTAIN\n\n## BLOCK 4: RETRIEVED REFERENCE MATERIAL\n\nTextbook passages describe general criteria; they are NOT findings of this record.\n\n(No textbook passages retrieved.)\nSimilar training-set cases (retrieved by similarity of their attribution summaries; their labels are cardiologist labels of THOSE records, not of this one):\n\n[C1] (similarity 0.98) training record 13264; true labels: CD; model predicted CD (0.99) contrasted with HYP; attribution summary: \"CD (conduction disturbance) versus HYP (hypertrophy). Towards CD over HYP: TP segment (baseline between beats) in aVF, II, III; ST segment in V3. Total net evidence positive.\"\n\n[C2] (similarity 0.98) training record 19773; true labels: MI; model predicted CD (0.75) contrasted with MI; attribution summary: \"CD (conduction disturbance) versus MI (myocardial infarction). Towards CD over MI: TP segment (baseline between beats) in V5, V6. Towards MI over CD: TP segment (baseline between beats) in V2, V4, I. Total net evidence positive.\"\n\n[C3] (similarity 0.97) training record 10875; true labels: CD, HYP; model predicted CD (0.99) contrasted with HYP; attribution summary: \"CD (conduction disturbance) versus HYP (hypertrophy). Towards CD over HYP: T wave in V3, V2; ST segment in V1; TP segment (baseline between beats) in V3. Towards HYP over CD: QRS complex in V3. Total net evidence positive.\"\n\n[C4] (similarity 0.97) training record 9630; true labels: MI; model predicted MI (0.86) contrasted with CD; attribution summary: \"MI (myocardial infarction) versus CD (conduction disturbance). Towards MI over CD: T wave in III; TP segment (baseline between beats) in V2. Towards CD over MI: T wave in V6, V1; TP segment (baseline between beats) in III. Total net evidence negative.\"\n\n[C5] (similarity 0.97) training record 8312; true labels: CD; model predicted CD (0.99) contrasted with HYP; attribution summary: \"CD (conduction disturbance) versus HYP (hypertrophy). Towards CD over HYP: TP segment (baseline between beats) in V6, V2; QRS complex in V2. Towards HYP over CD: TP segment (baseline between beats) in I. Total net evidence positive.\"\n\n## YOUR TASK\n\nWrite a short explanation of why the model scored Conduction Disturbance (CD) above Normal ECG (NORM). Rules:\n\n1. Begin the Summary with exactly these sentences, tagged [P1], before anything else: \"Called positive at the validation-tuned thresholds: CD (0.93).\" \"The attribution evidence (\u0394IG) explains why CD scored above NORM.\"\n2. Several classes can be called positive at once. Never write that a class called positive was rejected, ruled out, excluded or not predicted, and never describe the gap between two classes called positive as a \"decision margin\".\n3. Tag every sentence that makes a claim with the id(s) it rests on, e.g. [E2], [M5], [T1], [E1, M3]. Use only ids that appear above. If something cannot be supported by a tag, write [UNSUPPORTED] instead of inventing support.\n4. Describe attribution evidence (E tags) only as \"pushed the model towards CD over NORM\" (supporting cells) or \"pushed the model towards NORM over CD\" (opposing cells), using exactly this wording. It is never proof of a clinical finding.\n5. Name a lead and segment only as written in the E tag you cite. Cells labelled \"undelineated samples\" or \"whole lead\" must not be called a P wave, QRS, ST segment or T wave.\n6. Never attribute the decision for CD to a lead or segment that is not among the supporting cells (E tags listed under \"Supporting cells\").\n7. State a waveform finding (e.g. ST elevation, ST depression, T-wave inversion, prolonged QRS, voltage criteria for hypertrophy) only if a measured value in an M tag shows it, and cite that M tag. If the value is marked UNCERTAIN, say so. Do not mention findings that were not measured (e.g. Q waves, axis, rhythm).\n8. Textbook passages and similar cases give context only. Never conclude that this record shows a finding because a passage or a similar case mentions it.\n9. Use a retrieved passage (T) or similar case (C) only if it bears directly on THIS record's attribution evidence or measured values, and say how in the same sentence (e.g. which of this record's leads, segments or values it concerns). If none does, omit the Reference context section entirely. Do not write sentences that only describe what the references contain, and no sentences about this report itself.\n10. Say explicitly when the evidence is weak (few supporting cells, small shares) or when the contrast class has a low probability.\n11. THIS RECORD: the total net \u0394IG is +0.025 and 1 cell(s) support CD [E0]. Say so explicitly, early: the evidence is described relative to a flat baseline, and the regions listed mainly argue for NORM, not for CD. Do not invent supporting evidence to fill the gap.\n\nStructure (plain text, short headings, one claim per sentence):\n  Summary (the required opening sentences, then 1-2 sentences)\n  Attribution evidence: what pushed the model towards CD over NORM, and what pushed it towards NORM\n  Measured findings\n  Reference context (only if a passage or case bears directly on this record; otherwise omit)\n  Limitations and confidence\n\nBegin.",
+ "verifier": [
+  {
+   "text": "Called positive at the validation-tuned thresholds: CD (0.93).",
+   "position": [
+    12,
+    74
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "The attribution evidence (\u0394IG) explains why CD scored above NORM.",
+   "position": [
+    76,
+    141
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "The model was pushed towards CD over NORM by a single lead (V3) in the TP segment of lead V3, TP segment (baseline between beats) in aVF.",
+   "position": [
+    142,
+    279
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "fail"
+   },
+   "content_fail": true
+  },
+  {
+   "text": "This lead had a significant positive \u0394IG (0.046).",
+   "position": [
+    280,
+    329
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "The model was pushed towards NORM over CD by 4 opposing lead segments (V5, V2, aVR, V3 T wave) in TP segments (baseline between beats).",
+   "position": [
+    330,
+    465
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "fail"
+   },
+   "content_fail": true
+  },
+  {
+   "text": "These segments had negative \u0394IG (-0.018 to -0.012).",
+   "position": [
+    466,
+    517
+   ],
+   "kind": "substantive",
+   "overall": "pass",
+   "checks": {
+    "tag_completeness": "pass",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "**QRS Duration:** 159 ms (prolonged, UNCERTAIN)",
+   "position": [
+    543,
+    590
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "**S Voltage (aVL):** 3.09 mV (met criterion)",
+   "position": [
+    593,
+    637
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "**ST Segment (V3):** Elevated (+0.268 mV, UNCERTAIN)",
+   "position": [
+    680,
+    732
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "**ST Segment (V1):** Depressed (-0.138 mV, UNCERTAIN)",
+   "position": [
+    735,
+    788
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "**ST Segment (II):** Within thresholds (UNCERTAIN)",
+   "position": [
+    791,
+    841
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "**ST Segment (III):** Elevated (+0.141 mV, UNCERTAIN)",
+   "position": [
+    844,
+    897
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "**ST Segment (aVR):** Within thresholds (UNCERTAIN)",
+   "position": [
+    900,
+    951
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "**ST Segment (aVL):** Depressed (-0.139 mV, UNCERTAIN)",
+   "position": [
+    954,
+    1008
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "**ST Segment (aVF):** Within thresholds (UNCERTAIN)",
+   "position": [
+    1011,
+    1062
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "**ST Segment (V2):** Elevated (+0.265 mV, UNCERTAIN)",
+   "position": [
+    1065,
+    1117
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "**ST Segment (V4):** Within thresholds (UNCERTAIN)",
+   "position": [
+    1120,
+    1170
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "**ST Segment (V5):** Depressed (-0.187 mV, UNCERTAIN)",
+   "position": [
+    1173,
+    1226
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "**ST Segment (V6):** Depressed (-0.086 mV, UNCERTAIN)",
+   "position": [
+    1229,
+    1282
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Training record 13264: CD (conduction disturbance) versus HYP (hypertrophy).",
+   "position": [
+    1306,
+    1382
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Towards CD over HYP: TP segment (baseline between beats) in aVF, II, III; ST segment in V3.",
+   "position": [
+    1383,
+    1474
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Total net evidence positive.",
+   "position": [
+    1475,
+    1503
+   ],
+   "kind": "substantive",
+   "overall": "pass",
+   "checks": {
+    "tag_completeness": "pass",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Training record 19773: CD (conduction disturbance) versus MI (myocardial infarction).",
+   "position": [
+    1505,
+    1590
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Towards CD over MI: TP segment (baseline between beats) in V5, V6.",
+   "position": [
+    1591,
+    1657
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Towards MI over CD: TP segment (baseline between beats) in V2, V4, I.",
+   "position": [
+    1658,
+    1727
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Total net evidence positive.",
+   "position": [
+    1728,
+    1756
+   ],
+   "kind": "substantive",
+   "overall": "pass",
+   "checks": {
+    "tag_completeness": "pass",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Training record 10875: CD (conduction disturbance) versus HYP (hypertrophy).",
+   "position": [
+    1758,
+    1834
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Towards CD over HYP: T wave in V3, V2; ST",
+   "position": [
+    1835,
+    1876
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  }
+ ]
+}

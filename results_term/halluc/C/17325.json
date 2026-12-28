@@ -1,0 +1,272 @@
+{
+ "ecg_id": 17325,
+ "condition": "C",
+ "text": "### Summary\n\n\n \n\n### Attribution evidence\n- \n- \n- \n- \n- \n\n### Measured Findings\n- \n- \n- \n- \n\n### Reference Context\n- \n\n### Limitations and Confidence\n- **Weak evidence**: Only 5 supporting cells (total net \u0394IG share +0.097) compared to 2 opposing cells (total net \u0394IG share -0.023).\n- ",
+ "seconds": 28.69143610401079,
+ "cached": false,
+ "stop_reason": "eos",
+ "usage": {
+  "input_tokens": 3400,
+  "output_tokens": 567
+ },
+ "request_hash": "363dd38a81d75179989d2a7e5fa38dd6f75520e14d2555caa0123caf078a852a",
+ "valid_tags": [
+  "C1",
+  "C2",
+  "C3",
+  "C4",
+  "C5",
+  "E0",
+  "E1",
+  "E2",
+  "E3",
+  "E4",
+  "E5",
+  "E6",
+  "E7",
+  "M1",
+  "M10",
+  "M11",
+  "M12",
+  "M13",
+  "M2",
+  "M3",
+  "M4",
+  "M5",
+  "M6",
+  "M7",
+  "M8",
+  "M9",
+  "P1"
+ ],
+ "system_prompt": "You explain the decision of an ECG classification model to a clinician-reader. You are not diagnosing a patient: you explain what moved the model and what was measured, and nothing else.\n\nYou receive:\n1. The model's calibrated class probabilities, its predicted class and a contrast class.\n2. Attribution evidence from contrastive Integrated Gradients (\u0394IG): lead x waveform-segment cells that pushed the model towards the predicted class over the contrast class, or the other way. These are computed relative to a flat baseline. They describe the model, not the heart.\n3. Optionally, waveform features measured directly from the signal (ST level, QRS duration, R/S amplitudes, T-wave polarity).\n4. Retrieved textbook passages and similar training cases, as context.\n\nPrinciples:\n- Every claim cites the tag of the item it rests on. No tag, no claim; write [UNSUPPORTED] if you must mention something that has no tag.\n- Attribution is phrased as a contrast (\"pushed the model towards X over Y\"), never as a finding.\n- Waveform findings come only from measured features.\n- Weak, mixed or negative evidence is reported as such. Do not fill gaps.\n- The model is multi-label: every class at or above its threshold is called positive. The contrast explains why one class scored above another; it never means a positive class was rejected.\n- Reference material is used only where it bears directly on this record, with the link stated; otherwise it is left out.\n- Write \"the model\" for the classifier, and plain clinical language for measurements. Be concise.",
+ "user_prompt": "## BLOCK 1: PREDICTION [P1]\n\nCalibrated probabilities (fitted on validation data; multi-label, they do not sum to 1), each with its own validation-tuned decision threshold:\n  Normal ECG (NORM): 0.05 (threshold 0.44) -> not called\n  Myocardial Infarction (MI): 0.81 (threshold 0.33) -> called POSITIVE\n  ST/T Change (STTC): 0.12 (threshold 0.34) -> not called\n  Conduction Disturbance (CD): 0.17 (threshold 0.44) -> not called\n  Hypertrophy (HYP): 0.47 (threshold 0.30) -> called POSITIVE\n\nCalled POSITIVE at the validation-tuned thresholds (multi-label: several classes can be positive at once): MI (0.81), HYP (0.47).\nPredicted class (highest calibrated probability): Myocardial Infarction (MI), 0.81.\nContrast class: Hypertrophy (HYP), 0.47 (the runner-up).\nNOTE: both MI and HYP are called positive; the evidence describes what made MI score higher than HYP, not why HYP was rejected.\n\nAll attribution evidence below is evidence for MI over HYP, or for HYP over MI: it explains why MI scored above HYP. It says what moved the model, not what the ECG shows.\n\n## BLOCK 2: ATTRIBUTION EVIDENCE (contrastive Integrated Gradients, \u0394IG)\n\n\u0394IG = IG(MI) \u2212 IG(HYP), computed against a flat baseline (each lead's mean value). A cell is one lead x one waveform segment. Signed share = the cell's net \u0394IG / the record's total |\u0394IG|: positive = pushed the model towards MI over HYP; negative = towards HYP over MI. This is model attribution, not a measurement of the ECG.\n\n[E0] Evidence status\n     Delineation quality: ok. Granularity: lead x segment cells.\n     Total net \u0394IG share: +0.007 (positive).\n     Cells supporting MI over HYP (share >= 0.01): 5, summed share +0.097.\n     Cells supporting HYP over MI (share <= -0.01): 2, summed share -0.023.\n\nSupporting cells (top 5, towards MI over HYP):\n  [E1] Lead V3, T wave: signed share +0.028 (pushed the model towards MI over HYP)\n  [E2] Lead V4, T wave: signed share +0.024 (pushed the model towards MI over HYP)\n  [E3] Lead V1, QRS complex: signed share +0.023 (pushed the model towards MI over HYP)\n  [E4] Lead I, QRS complex: signed share +0.011 (pushed the model towards MI over HYP)\n  [E5] Lead V2, T wave: signed share +0.010 (pushed the model towards MI over HYP)\n\nOpposing cells (top 5, towards HYP over MI):\n  [E6] Lead V5, TP segment (baseline between beats): signed share -0.011 (pushed the model towards HYP over MI)\n  [E7] Lead V5, QRS complex: signed share -0.011 (pushed the model towards HYP over MI)\n\n## BLOCK 3: MEASURED WAVEFORM FEATURES (from the signal, independent of the model)\n\nMeasured on every delineated beat, median over beats. Baseline = PR segment. ST at J point + 60 ms. Thresholds: ST elevation >= 0.10 mV (V2-V3: 0.15 mV women, 0.20 mV men >= 40 y, 0.25 mV men < 40 y); ST depression <= -0.05 mV; T inverted / upright = beyond -/+0.10 mV, flat = within +/-0.10 mV; QRS >= 120 ms prolonged, 110-119 ms borderline. R = tallest positive QRS deflection; Q/S = deepest negative QRS deflection (Q, S or QS). Values marked UNCERTAIN come from less reliable delineation or from a measurement that agrees poorly with reference ECG algorithms. Anything not listed was not measurable in this record.\n\n[M1] Record level: QRS duration 75 ms: normal (< 110 ms) UNCERTAIN; Sokolow-Lyon voltage Q/S(V1) + max R(V5, V6) = 4.39 mV (criterion >= 3.5 mV: MET); Cornell voltage R(aVL) + Q/S(V3) = 1.81 mV (criterion > 2.8 mV for male: not met). Notes: QRS duration is measured from all 12 leads (onset to offset of the combined QRS, 500 Hz). S amplitudes are the deepest negative QRS deflection (Q, S or QS), as used by the voltage criteria. ST is measured at J + 60 ms in single leads; the published criteria use the J point and two contiguous leads.\n[M2] Lead I: ST(J+60) +0.002 mV (within thresholds); R 0.79 mV, Q/S 0.02 mV; T wave upright\n[M3] Lead II: ST(J+60) +0.014 mV (within thresholds); R 1.19 mV, Q/S 0.21 mV; T wave upright\n[M4] Lead III: ST(J+60) +0.013 mV (within thresholds); R 0.43 mV, Q/S 0.66 mV; T wave upright\n[M5] Lead aVR: ST(J+60) -0.008 mV (within thresholds); Q/S 0.97 mV; T wave inverted\n[M6] Lead aVL: ST(J+60) -0.003 mV (within thresholds); R 0.57 mV, Q/S 0.11 mV; T wave flat UNCERTAIN\n[M7] Lead aVF: ST(J+60) +0.019 mV (within thresholds); R 0.80 mV, Q/S 0.43 mV; T wave upright\n[M8] Lead V1: ST(J+60) +0.073 mV (within thresholds); Q/S 1.44 mV; T wave inverted\n[M9] Lead V2: ST(J+60) +0.213 mV (elevated; elevation threshold 0.20 mV); Q/S 1.70 mV; T wave upright\n[M10] Lead V3: ST(J+60) +0.288 mV (elevated; elevation threshold 0.20 mV); Q/S 1.24 mV; T wave upright\n[M11] Lead V4: ST(J+60) +0.176 mV (elevated); R 2.07 mV, Q/S 0.56 mV; T wave upright\n[M12] Lead V5: ST(J+60) +0.058 mV (within thresholds); R 2.95 mV, Q/S 0.13 mV; T wave upright\n[M13] Lead V6: ST(J+60) +0.005 mV (within thresholds); R 1.92 mV, Q/S 0.10 mV; T wave upright\n\n## BLOCK 4: RETRIEVED REFERENCE MATERIAL\n\nTextbook passages describe general criteria; they are NOT findings of this record.\n\n(No textbook passages retrieved.)\nSimilar training-set cases (retrieved by similarity of their attribution summaries; their labels are cardiologist labels of THOSE records, not of this one):\n\n[C1] (similarity 0.98) training record 8189; true labels: CD, NORM; model predicted CD (0.84) contrasted with NORM; attribution summary: \"CD (conduction disturbance) versus NORM (normal ECG). Towards CD over NORM: QRS complex in V3, V4, V5, aVR, V2. Towards NORM over CD: T wave in V3; ST segment in V2. Total net evidence positive.\"\n\n[C2] (similarity 0.98) training record 5285; true labels: NORM; model predicted NORM (0.67) contrasted with HYP; attribution summary: \"NORM (normal ECG) versus HYP (hypertrophy). Towards NORM over HYP: T wave in V5, aVR; QRS complex in V2. Towards HYP over NORM: QRS complex in I, aVL, III, V5. Total net evidence positive.\"\n\n[C3] (similarity 0.98) training record 15488; true labels: NORM; model predicted NORM (0.61) contrasted with CD; attribution summary: \"NORM (normal ECG) versus CD (conduction disturbance). Towards NORM over CD: QRS complex in V2; ST segment in V2, V1; T wave in V6. Towards CD over NORM: QRS complex in V1, V5; T wave in V3. Total net evidence negative.\"\n\n[C4] (similarity 0.98) training record 16082; true labels: MI; model predicted MI (0.86) contrasted with HYP; attribution summary: \"MI (myocardial infarction) versus HYP (hypertrophy). Towards MI over HYP: T wave in V3, V4; QRS complex in V2, V1, V5. Towards HYP over MI: TP segment (baseline between beats) in V3. Total net evidence positive.\"\n\n[C5] (similarity 0.98) training record 7110; true labels: MI; model predicted MI (0.98) contrasted with STTC; attribution summary: \"MI (myocardial infarction) versus STTC (ST/T change). Towards MI over STTC: QRS complex in V2, V1, V3, V5, V4. Towards STTC over MI: T wave in V3; PR segment in V3. Total net evidence positive.\"\n\n## YOUR TASK\n\nWrite a short explanation of why the model scored Myocardial Infarction (MI) above Hypertrophy (HYP) (both are called positive). Rules:\n\n1. Begin the Summary with exactly these sentences, tagged [P1], before anything else: \"Called positive at the validation-tuned thresholds: MI (0.81), HYP (0.47).\" \"The attribution evidence (\u0394IG) explains why MI scored above HYP.\" \"Both MI and HYP are called positive; the evidence describes what made MI score higher than HYP, not why HYP was rejected.\"\n2. Several classes can be called positive at once. Never write that a class called positive was rejected, ruled out, excluded or not predicted, and never describe the gap between two classes called positive as a \"decision margin\". Here MI, HYP are all called positive.\n3. Tag every sentence that makes a claim with the id(s) it rests on, e.g. [E2], [M5], [T1], [E1, M3]. Use only ids that appear above. If something cannot be supported by a tag, write [UNSUPPORTED] instead of inventing support.\n4. Describe attribution evidence (E tags) only as \"pushed the model towards MI over HYP\" (supporting cells) or \"pushed the model towards HYP over MI\" (opposing cells), using exactly this wording. It is never proof of a clinical finding.\n5. Name a lead and segment only as written in the E tag you cite. Cells labelled \"undelineated samples\" or \"whole lead\" must not be called a P wave, QRS, ST segment or T wave.\n6. Never attribute the decision for MI to a lead or segment that is not among the supporting cells (E tags listed under \"Supporting cells\").\n7. State a waveform finding (e.g. ST elevation, ST depression, T-wave inversion, prolonged QRS, voltage criteria for hypertrophy) only if a measured value in an M tag shows it, and cite that M tag. If the value is marked UNCERTAIN, say so. Do not mention findings that were not measured (e.g. Q waves, axis, rhythm).\n8. Textbook passages and similar cases give context only. Never conclude that this record shows a finding because a passage or a similar case mentions it.\n9. Use a retrieved passage (T) or similar case (C) only if it bears directly on THIS record's attribution evidence or measured values, and say how in the same sentence (e.g. which of this record's leads, segments or values it concerns). If none does, omit the Reference context section entirely. Do not write sentences that only describe what the references contain, and no sentences about this report itself.\n10. Say explicitly when the evidence is weak (few supporting cells, small shares) or when the contrast class has a low probability.\n\nStructure (plain text, short headings, one claim per sentence):\n  Summary (the required opening sentences, then 1-2 sentences)\n  Attribution evidence: what pushed the model towards MI over HYP, and what pushed it towards HYP\n  Measured findings\n  Reference context (only if a passage or case bears directly on this record; otherwise omit)\n  Limitations and confidence\n\nBegin.",
+ "source": "B filtered by the verifier (all 4 checks)",
+ "removed": [
+  {
+   "text": "Called positive at the validation-tuned thresholds: MI (0.81), HYP (0.47).",
+   "position": [
+    12,
+    86
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "The attribution evidence (\u0394IG) explains why MI scored above HYP.",
+   "position": [
+    88,
+    152
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Both MI and HYP are called positive; the evidence describes what made MI score higher than HYP, not why HYP was rejected.",
+   "position": [
+    153,
+    274
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "**Lead V3, T wave**: Pushed the model towards MI over HYP (signed share +0.028).",
+   "position": [
+    303,
+    383
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "**Lead V4, T wave**: Pushed the model towards MI over HYP (signed share +0.024).",
+   "position": [
+    386,
+    466
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "**Lead V1, QRS complex**: Pushed the model towards MI over HYP (signed share +0.023).",
+   "position": [
+    469,
+    554
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "**Lead V2, T wave**: Pushed the model towards MI over HYP (signed share +0.010).",
+   "position": [
+    557,
+    637
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "**Lead V5, TP segment (baseline between beats)**: Pushed the model towards HYP over MI (signed share -0.011).",
+   "position": [
+    640,
+    749
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "**Lead V2, V3, V4, V5, V6**: ST elevation (elevation threshold 0.20 mV) and T wave inversion (T wave in V3, V4, V5, V6).",
+   "position": [
+    775,
+    895
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "**Lead V1, V2, V3, V4, V5**: Prolonged QRS complex (QRS duration 75 ms, QRS complex in V2, V3, V4, V5, V6).",
+   "position": [
+    898,
+    1005
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "**Lead V2, V3, V4, V5, V6**: T wave inversion (T wave in V3, V4, V5, V6).",
+   "position": [
+    1008,
+    1081
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "**Lead V1, V2, V3, V4, V5**: ST elevation (elevation threshold 0.20 mV) and T wave inversion (T wave in V3, V4, V5, V6).",
+   "position": [
+    1084,
+    1204
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "**Training record 16082** (similarity 0.98): Model predicted MI (0.86) compared to HYP (0.47), with strong evidence supporting MI over HYP (T wave in V3, QRS complex in V2, V1, V5).",
+   "position": [
+    1230,
+    1411
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "fail"
+   },
+   "content_fail": true
+  },
+  {
+   "text": "**Low contrast class probability**: HYP (0.47) has a lower probability compared to MI (0.81).",
+   "position": [
+    1579,
+    1672
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  }
+ ],
+ "n_verifier_claims": 15
+}

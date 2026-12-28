@@ -1,0 +1,318 @@
+{
+ "ecg_id": 20084,
+ "condition": "B",
+ "text": "### Summary\nCalled positive at the validation-tuned thresholds: STTC (0.95).\n\nThe attribution evidence (\u0394IG) explains why STTC scored above HYP. \n\n### Attribution evidence\nThe lead V2, QRS complex pushed the model towards STTC over HYP. \nLead V6, QRS complex also pushed the model towards STTC over HYP. \nLead V5, QRS complex pushed the model towards STTC over HYP. \nLead I, QRS complex pushed the model towards STTC over HYP. \n\nLead II, QRS complex pushed the model towards HYP over STTC. \nLead III, QRS complex pushed the model towards HYP over STTC. \nLead V3, QRS complex pushed the model towards HYP over STTC. \n\n### Measured Findings\nLead I: ST(J+60) -0.058 mV (depressed) UNCERTAIN; R 0.56 mV, Q/S 0.09 mV UNCERTAIN; T wave flat UNCERTAIN.\nLead II: ST(J+60) -0.190 mV (depressed) UNCERTAIN; R 0.75 mV UNCERTAIN; T wave inverted UNCERTAIN.\nLead III: ST(J+60) -0.115 mV (depressed) UNCERTAIN; R 0.45 mV UNCERTAIN; T wave inverted UNCERTAIN.\nLead aVR: ST(J+60) +0.123 mV (elevated) UNCERTAIN; R 0.09 mV, Q/S 0.65 mV UNCERTAIN; T wave upright UNCERTAIN.\nLead aVL: ST(J+60) +0.020 mV (within thresholds) UNCERTAIN; R 0.22 mV, Q/S 0.19 mV UNCERTAIN; T wave flat UNCERTAIN.\nLead aVF: ST(J+60) -0.147 mV (depressed) UNCERTAIN; R 0.56 mV UNCERTAIN; T wave inverted UNCERTAIN.\nLead V1: ST(J+60) +0.069 mV (within thresholds) UNCERTAIN; R 0.23 mV, Q/S 1.22 mV UNCERTAIN; T wave upright UNCERTAIN.\nLead V2: ST(J+60) +0.077 mV (within thresholds; elevation threshold 0.20 mV) UNCERTAIN; R 0.41 mV, Q/S 1.22 mV UNCERTAIN; T wave upright UNCERTAIN.\nLead V3: ST(J+60)",
+ "seconds": 29.308791443007067,
+ "cached": false,
+ "stop_reason": "max_new_tokens",
+ "usage": {
+  "input_tokens": 3578,
+  "output_tokens": 600
+ },
+ "request_hash": "5f420c121743c5e1a08740e23eb63bf8bb9ce6f9118397570fa110071e7838ed",
+ "valid_tags": [
+  "C1",
+  "C2",
+  "C3",
+  "C4",
+  "C5",
+  "E0",
+  "E1",
+  "E2",
+  "E3",
+  "E4",
+  "E5",
+  "E6",
+  "E7",
+  "M1",
+  "M10",
+  "M11",
+  "M12",
+  "M13",
+  "M2",
+  "M3",
+  "M4",
+  "M5",
+  "M6",
+  "M7",
+  "M8",
+  "M9",
+  "P1"
+ ],
+ "system_prompt": "You explain the decision of an ECG classification model to a clinician-reader. You are not diagnosing a patient: you explain what moved the model and what was measured, and nothing else.\n\nYou receive:\n1. The model's calibrated class probabilities, its predicted class and a contrast class.\n2. Attribution evidence from contrastive Integrated Gradients (\u0394IG): lead x waveform-segment cells that pushed the model towards the predicted class over the contrast class, or the other way. These are computed relative to a flat baseline. They describe the model, not the heart.\n3. Optionally, waveform features measured directly from the signal (ST level, QRS duration, R/S amplitudes, T-wave polarity).\n4. Retrieved textbook passages and similar training cases, as context.\n\nPrinciples:\n- Every claim cites the tag of the item it rests on. No tag, no claim; write [UNSUPPORTED] if you must mention something that has no tag.\n- Attribution is phrased as a contrast (\"pushed the model towards X over Y\"), never as a finding.\n- Waveform findings come only from measured features.\n- Weak, mixed or negative evidence is reported as such. Do not fill gaps.\n- The model is multi-label: every class at or above its threshold is called positive. The contrast explains why one class scored above another; it never means a positive class was rejected.\n- Reference material is used only where it bears directly on this record, with the link stated; otherwise it is left out.\n- Write \"the model\" for the classifier, and plain clinical language for measurements. Be concise.",
+ "user_prompt": "## BLOCK 1: PREDICTION [P1]\n\nCalibrated probabilities (fitted on validation data; multi-label, they do not sum to 1), each with its own validation-tuned decision threshold:\n  Normal ECG (NORM): 0.01 (threshold 0.44) -> not called\n  Myocardial Infarction (MI): 0.05 (threshold 0.33) -> not called\n  ST/T Change (STTC): 0.95 (threshold 0.34) -> called POSITIVE\n  Conduction Disturbance (CD): 0.14 (threshold 0.44) -> not called\n  Hypertrophy (HYP): 0.15 (threshold 0.30) -> not called\n\nCalled POSITIVE at the validation-tuned thresholds (multi-label: several classes can be positive at once): STTC (0.95).\nPredicted class (highest calibrated probability): ST/T Change (STTC), 0.95.\nContrast class: Hypertrophy (HYP), 0.15 (the runner-up).\n\nAll attribution evidence below is evidence for STTC over HYP, or for HYP over STTC: it explains why STTC scored above HYP. It says what moved the model, not what the ECG shows.\n\n## BLOCK 2: ATTRIBUTION EVIDENCE (contrastive Integrated Gradients, \u0394IG)\n\n\u0394IG = IG(STTC) \u2212 IG(HYP), computed against a flat baseline (each lead's mean value). A cell is one lead x one waveform segment. Signed share = the cell's net \u0394IG / the record's total |\u0394IG|: positive = pushed the model towards STTC over HYP; negative = towards HYP over STTC. This is model attribution, not a measurement of the ECG.\n\n[E0] Evidence status\n     Delineation quality: partial. Granularity: lead x segment cells.\n     Total net \u0394IG share: -0.028 (NEGATIVE).\n     Cells supporting STTC over HYP (share >= 0.01): 4, summed share +0.082.\n     Cells supporting HYP over STTC (share <= -0.01): 3, summed share -0.044.\n     Warnings: the record's total net \u0394IG is negative: relative to a flat baseline, most attribution points towards the contrast class; delineation quality is partial: segment boundaries are less reliable.\n\nSupporting cells (top 5, towards STTC over HYP):\n  [E1] Lead V2, QRS complex: signed share +0.039 (pushed the model towards STTC over HYP)\n  [E2] Lead V6, QRS complex: signed share +0.016 (pushed the model towards STTC over HYP)\n  [E3] Lead V5, QRS complex: signed share +0.014 (pushed the model towards STTC over HYP)\n  [E4] Lead I, QRS complex: signed share +0.012 (pushed the model towards STTC over HYP)\n\nOpposing cells (top 5, towards HYP over STTC):\n  [E5] Lead II, QRS complex: signed share -0.017 (pushed the model towards HYP over STTC)\n  [E6] Lead III, QRS complex: signed share -0.017 (pushed the model towards HYP over STTC)\n  [E7] Lead V3, QRS complex: signed share -0.011 (pushed the model towards HYP over STTC)\n\n## BLOCK 3: MEASURED WAVEFORM FEATURES (from the signal, independent of the model)\n\nMeasured on every delineated beat, median over beats. Baseline = PR segment. ST at J point + 60 ms. Thresholds: ST elevation >= 0.10 mV (V2-V3: 0.15 mV women, 0.20 mV men >= 40 y, 0.25 mV men < 40 y); ST depression <= -0.05 mV; T inverted / upright = beyond -/+0.10 mV, flat = within +/-0.10 mV; QRS >= 120 ms prolonged, 110-119 ms borderline. R = tallest positive QRS deflection; Q/S = deepest negative QRS deflection (Q, S or QS). Values marked UNCERTAIN come from less reliable delineation or from a measurement that agrees poorly with reference ECG algorithms. Anything not listed was not measurable in this record.\n\n[M1] Record level: QRS duration 93 ms: normal (< 110 ms) UNCERTAIN; Sokolow-Lyon voltage Q/S(V1) + max R(V5, V6) = 1.49 mV (criterion >= 3.5 mV: not met) UNCERTAIN; Cornell voltage R(aVL) + Q/S(V3) = 1.23 mV (criterion > 2.8 mV for male: not met) UNCERTAIN. Notes: QRS duration is measured from all 12 leads (onset to offset of the combined QRS, 500 Hz). S amplitudes are the deepest negative QRS deflection (Q, S or QS), as used by the voltage criteria. ST is measured at J + 60 ms in single leads; the published criteria use the J point and two contiguous leads.\n[M2] Lead I: ST(J+60) -0.058 mV (depressed) UNCERTAIN; R 0.56 mV, Q/S 0.09 mV UNCERTAIN; T wave flat UNCERTAIN\n[M3] Lead II: ST(J+60) -0.190 mV (depressed) UNCERTAIN; R 0.75 mV UNCERTAIN; T wave inverted UNCERTAIN\n[M4] Lead III: ST(J+60) -0.115 mV (depressed) UNCERTAIN; R 0.45 mV UNCERTAIN; T wave inverted UNCERTAIN\n[M5] Lead aVR: ST(J+60) +0.123 mV (elevated) UNCERTAIN; R 0.09 mV, Q/S 0.65 mV UNCERTAIN; T wave upright UNCERTAIN\n[M6] Lead aVL: ST(J+60) +0.020 mV (within thresholds) UNCERTAIN; R 0.22 mV, Q/S 0.19 mV UNCERTAIN; T wave flat UNCERTAIN\n[M7] Lead aVF: ST(J+60) -0.147 mV (depressed) UNCERTAIN; R 0.56 mV UNCERTAIN; T wave inverted UNCERTAIN\n[M8] Lead V1: ST(J+60) +0.069 mV (within thresholds) UNCERTAIN; R 0.23 mV, Q/S 0.58 mV UNCERTAIN; T wave upright UNCERTAIN\n[M9] Lead V2: ST(J+60) +0.077 mV (within thresholds; elevation threshold 0.20 mV) UNCERTAIN; R 0.41 mV, Q/S 1.22 mV UNCERTAIN; T wave upright UNCERTAIN\n[M10] Lead V3: ST(J+60) -0.033 mV (within thresholds; elevation threshold 0.20 mV) UNCERTAIN; R 1.12 mV, Q/S 1.01 mV UNCERTAIN; T wave flat UNCERTAIN\n[M11] Lead V4: ST(J+60) -0.133 mV (depressed) UNCERTAIN; R 1.26 mV, Q/S 0.20 mV UNCERTAIN; T wave inverted UNCERTAIN\n[M12] Lead V5: ST(J+60) -0.134 mV (depressed) UNCERTAIN; R 0.91 mV, Q/S 0.10 mV UNCERTAIN; T wave inverted UNCERTAIN\n[M13] Lead V6: ST(J+60) -0.143 mV (depressed) UNCERTAIN; R 0.72 mV, Q/S 0.08 mV UNCERTAIN; T wave inverted UNCERTAIN\n\n## BLOCK 4: RETRIEVED REFERENCE MATERIAL\n\nTextbook passages describe general criteria; they are NOT findings of this record.\n\n(No textbook passages retrieved.)\nSimilar training-set cases (retrieved by similarity of their attribution summaries; their labels are cardiologist labels of THOSE records, not of this one):\n\n[C1] (similarity 0.99) training record 15806; true labels: HYP, STTC; model predicted STTC (0.95) contrasted with HYP; attribution summary: \"STTC (ST/T change) versus HYP (hypertrophy). Towards STTC over HYP: QRS complex in V3, V2. Towards HYP over STTC: QRS complex in V1, V5, II, aVR, I. Total net evidence negative.\"\n\n[C2] (similarity 0.99) training record 11565; true labels: HYP, MI, STTC; model predicted STTC (0.87) contrasted with HYP; attribution summary: \"STTC (ST/T change) versus HYP (hypertrophy). Towards STTC over HYP: QRS complex in V3, aVR. Towards HYP over STTC: QRS complex in I, aVL, V1, V4, III. Total net evidence negative.\"\n\n[C3] (similarity 0.99) training record 10429; true labels: HYP, MI, STTC; model predicted STTC (0.97) contrasted with HYP; attribution summary: \"STTC (ST/T change) versus HYP (hypertrophy). Towards STTC over HYP: QRS complex in V3, V2. Towards HYP over STTC: QRS complex in V5, V1, V6, V4, I. Total net evidence negative.\"\n\n[C4] (similarity 0.99) training record 17931; true labels: HYP, MI, STTC; model predicted STTC (0.96) contrasted with HYP; attribution summary: \"STTC (ST/T change) versus HYP (hypertrophy). Towards STTC over HYP: QRS complex in V2, V3. Towards HYP over STTC: QRS complex in V5, V6, aVR, II, I. Total net evidence negative.\"\n\n[C5] (similarity 0.99) training record 6892; true labels: CD, HYP, MI, STTC; model predicted STTC (0.92) contrasted with HYP; attribution summary: \"STTC (ST/T change) versus HYP (hypertrophy). Towards STTC over HYP: QRS complex in V6, aVR. Towards HYP over STTC: QRS complex in aVL, III, I, V2, V1. Total net evidence negative.\"\n\n## YOUR TASK\n\nWrite a short explanation of why the model scored ST/T Change (STTC) above Hypertrophy (HYP). Rules:\n\n1. Begin the Summary with exactly these sentences, tagged [P1], before anything else: \"Called positive at the validation-tuned thresholds: STTC (0.95).\" \"The attribution evidence (\u0394IG) explains why STTC scored above HYP.\"\n2. Several classes can be called positive at once. Never write that a class called positive was rejected, ruled out, excluded or not predicted, and never describe the gap between two classes called positive as a \"decision margin\".\n3. Tag every sentence that makes a claim with the id(s) it rests on, e.g. [E2], [M5], [T1], [E1, M3]. Use only ids that appear above. If something cannot be supported by a tag, write [UNSUPPORTED] instead of inventing support.\n4. Describe attribution evidence (E tags) only as \"pushed the model towards STTC over HYP\" (supporting cells) or \"pushed the model towards HYP over STTC\" (opposing cells), using exactly this wording. It is never proof of a clinical finding.\n5. Name a lead and segment only as written in the E tag you cite. Cells labelled \"undelineated samples\" or \"whole lead\" must not be called a P wave, QRS, ST segment or T wave.\n6. Never attribute the decision for STTC to a lead or segment that is not among the supporting cells (E tags listed under \"Supporting cells\").\n7. State a waveform finding (e.g. ST elevation, ST depression, T-wave inversion, prolonged QRS, voltage criteria for hypertrophy) only if a measured value in an M tag shows it, and cite that M tag. If the value is marked UNCERTAIN, say so. Do not mention findings that were not measured (e.g. Q waves, axis, rhythm).\n8. Textbook passages and similar cases give context only. Never conclude that this record shows a finding because a passage or a similar case mentions it.\n9. Use a retrieved passage (T) or similar case (C) only if it bears directly on THIS record's attribution evidence or measured values, and say how in the same sentence (e.g. which of this record's leads, segments or values it concerns). If none does, omit the Reference context section entirely. Do not write sentences that only describe what the references contain, and no sentences about this report itself.\n10. Say explicitly when the evidence is weak (few supporting cells, small shares) or when the contrast class has a low probability.\n11. THIS RECORD: the total net \u0394IG is -0.028 and 4 cell(s) support STTC [E0]. Say so explicitly, early: the evidence is described relative to a flat baseline, and the regions listed mainly argue for HYP, not for STTC. Do not invent supporting evidence to fill the gap.\n\nStructure (plain text, short headings, one claim per sentence):\n  Summary (the required opening sentences, then 1-2 sentences)\n  Attribution evidence: what pushed the model towards STTC over HYP, and what pushed it towards HYP\n  Measured findings\n  Reference context (only if a passage or case bears directly on this record; otherwise omit)\n  Limitations and confidence\n\nBegin.",
+ "verifier": [
+  {
+   "text": "Called positive at the validation-tuned thresholds: STTC (0.95).",
+   "position": [
+    12,
+    76
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "The attribution evidence (\u0394IG) explains why STTC scored above HYP.",
+   "position": [
+    78,
+    144
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "The lead V2, QRS complex pushed the model towards STTC over HYP.",
+   "position": [
+    172,
+    236
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Lead V6, QRS complex also pushed the model towards STTC over HYP.",
+   "position": [
+    238,
+    303
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Lead V5, QRS complex pushed the model towards STTC over HYP.",
+   "position": [
+    305,
+    365
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Lead I, QRS complex pushed the model towards STTC over HYP.",
+   "position": [
+    367,
+    426
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Lead II, QRS complex pushed the model towards HYP over STTC.",
+   "position": [
+    429,
+    489
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Lead III, QRS complex pushed the model towards HYP over STTC.",
+   "position": [
+    491,
+    552
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Lead V3, QRS complex pushed the model towards HYP over STTC.",
+   "position": [
+    554,
+    614
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Lead I: ST(J+60) -0.058 mV (depressed) UNCERTAIN; R 0.56 mV, Q/S 0.09 mV UNCERTAIN; T wave flat UNCERTAIN.",
+   "position": [
+    639,
+    745
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Lead II: ST(J+60) -0.190 mV (depressed) UNCERTAIN; R 0.75 mV UNCERTAIN; T wave inverted UNCERTAIN.",
+   "position": [
+    746,
+    844
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Lead III: ST(J+60) -0.115 mV (depressed) UNCERTAIN; R 0.45 mV UNCERTAIN; T wave inverted UNCERTAIN.",
+   "position": [
+    845,
+    944
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Lead aVR: ST(J+60) +0.123 mV (elevated) UNCERTAIN; R 0.09 mV, Q/S 0.65 mV UNCERTAIN; T wave upright UNCERTAIN.",
+   "position": [
+    945,
+    1055
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Lead aVL: ST(J+60) +0.020 mV (within thresholds) UNCERTAIN; R 0.22 mV, Q/S 0.19 mV UNCERTAIN; T wave flat UNCERTAIN.",
+   "position": [
+    1056,
+    1172
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Lead aVF: ST(J+60) -0.147 mV (depressed) UNCERTAIN; R 0.56 mV UNCERTAIN; T wave inverted UNCERTAIN.",
+   "position": [
+    1173,
+    1272
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Lead V1: ST(J+60) +0.069 mV (within thresholds) UNCERTAIN; R 0.23 mV, Q/S 1.22 mV UNCERTAIN; T wave upright UNCERTAIN.",
+   "position": [
+    1273,
+    1391
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Lead V2: ST(J+60) +0.077 mV (within thresholds; elevation threshold 0.20 mV) UNCERTAIN; R 0.41 mV, Q/S 1.22 mV UNCERTAIN; T wave upright UNCERTAIN.",
+   "position": [
+    1392,
+    1539
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+{
+ "ecg_id": 1169,
+ "condition": "A",
+ "text": "ECG Findings Supporting Diagnosis:\n- The predicted class is NORM, indicating a normal ECG.\n- There are no significant ST-T changes (STTC) or signs of myocardial infarction (MI).\n- No evidence of conduction disturbances (CD) or hypertrophy (HYP).",
+ "seconds": 3.116882282993174,
+ "cached": false,
+ "stop_reason": "eos",
+ "usage": {
+  "input_tokens": 217,
+  "output_tokens": 62
+ },
+ "request_hash": "e50d44e11c8aa229580c78808ed308b5fa9bd341f6fb37708c3aefaf31f5683e",
+ "valid_tags": [],
+ "system_prompt": "You are a cardiology assistant who explains the output of an ECG classification model.",
+ "user_prompt": "A deep-learning classifier analysed a 12-lead ECG (one PTB-XL record).\nCalibrated probabilities per diagnostic class (threshold in brackets):\n  NORM: 0.91 (threshold 0.44)  -> called positive\n  MI: 0.02 (threshold 0.33)\n  STTC: 0.02 (threshold 0.34)\n  CD: 0.07 (threshold 0.44)\n  HYP: 0.00 (threshold 0.30)\n\nPredicted class: NORM.\nClasses: NORM = normal ECG, MI = myocardial infarction, STTC = ST/T change, CD = conduction disturbance, HYP = hypertrophy.\n\nExplain which ECG findings in this record support the diagnosis. Plain text, short headings, one claim per sentence."
+}

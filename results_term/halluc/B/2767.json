@@ -1,0 +1,220 @@
+{
+ "ecg_id": 2767,
+ "condition": "B",
+ "text": "### Summary\nCalled positive at the validation-tuned thresholds: CD (0.90). The attribution evidence (\u0394IG) explains why CD scored above NORM.\n\n### Attribution evidence\n- **Lead V1, QRS complex**: Pushed the model towards CD over NORM (E1).\n- **Lead V5, QRS complex**: Pushed the model towards CD over NORM (E2).\n- **Lead V6, QRS complex**: Pushed the model towards CD over NORM (E3).\n- **Lead V2, undelineated samples**: Pushed the model towards CD over NORM (E4).\n\n### Measured Findings\n- **Lead II, QRS complex**: Pushed the model towards NORM over CD (E5).\n\n### Reference Context\n- **Training record 18872**: Similar to this record, but the model predicted NORM (0.96) over MI, with strong evidence for NORM (C1).\n- **Training record 17280**: Similar to this record, but the model predicted MI (0.86) over NORM, with strong evidence for MI (C2).\n\n### Limitations and Confidence\n- **Weak evidence**: Only 4 supporting cells (E1-E4) compared to 1 opposing cell (E5).\n- **Low contrast class probability**: NORM (0.23) had a lower probability than CD (0.90).",
+ "seconds": 17.086654451995855,
+ "cached": false,
+ "stop_reason": "eos",
+ "usage": {
+  "input_tokens": 3262,
+  "output_tokens": 304
+ },
+ "request_hash": "95afa056e5393de7de7fd0899f7747c036385366f6af2acb896aed1db8a3f793",
+ "valid_tags": [
+  "C1",
+  "C2",
+  "C3",
+  "C4",
+  "C5",
+  "E0",
+  "E1",
+  "E2",
+  "E3",
+  "E4",
+  "E5",
+  "M1",
+  "M10",
+  "M11",
+  "M12",
+  "M13",
+  "M2",
+  "M3",
+  "M4",
+  "M5",
+  "M6",
+  "M7",
+  "M8",
+  "M9",
+  "P1"
+ ],
+ "system_prompt": "You explain the decision of an ECG classification model to a clinician-reader. You are not diagnosing a patient: you explain what moved the model and what was measured, and nothing else.\n\nYou receive:\n1. The model's calibrated class probabilities, its predicted class and a contrast class.\n2. Attribution evidence from contrastive Integrated Gradients (\u0394IG): lead x waveform-segment cells that pushed the model towards the predicted class over the contrast class, or the other way. These are computed relative to a flat baseline. They describe the model, not the heart.\n3. Optionally, waveform features measured directly from the signal (ST level, QRS duration, R/S amplitudes, T-wave polarity).\n4. Retrieved textbook passages and similar training cases, as context.\n\nPrinciples:\n- Every claim cites the tag of the item it rests on. No tag, no claim; write [UNSUPPORTED] if you must mention something that has no tag.\n- Attribution is phrased as a contrast (\"pushed the model towards X over Y\"), never as a finding.\n- Waveform findings come only from measured features.\n- Weak, mixed or negative evidence is reported as such. Do not fill gaps.\n- The model is multi-label: every class at or above its threshold is called positive. The contrast explains why one class scored above another; it never means a positive class was rejected.\n- Reference material is used only where it bears directly on this record, with the link stated; otherwise it is left out.\n- Write \"the model\" for the classifier, and plain clinical language for measurements. Be concise.",
+ "user_prompt": "## BLOCK 1: PREDICTION [P1]\n\nCalibrated probabilities (fitted on validation data; multi-label, they do not sum to 1), each with its own validation-tuned decision threshold:\n  Normal ECG (NORM): 0.23 (threshold 0.44) -> not called\n  Myocardial Infarction (MI): 0.09 (threshold 0.33) -> not called\n  ST/T Change (STTC): 0.02 (threshold 0.34) -> not called\n  Conduction Disturbance (CD): 0.90 (threshold 0.44) -> called POSITIVE\n  Hypertrophy (HYP): 0.02 (threshold 0.30) -> not called\n\nCalled POSITIVE at the validation-tuned thresholds (multi-label: several classes can be positive at once): CD (0.90).\nPredicted class (highest calibrated probability): Conduction Disturbance (CD), 0.90.\nContrast class: Normal ECG (NORM), 0.23 (the runner-up).\n\nAll attribution evidence below is evidence for CD over NORM, or for NORM over CD: it explains why CD scored above NORM. It says what moved the model, not what the ECG shows.\n\n## BLOCK 2: ATTRIBUTION EVIDENCE (contrastive Integrated Gradients, \u0394IG)\n\n\u0394IG = IG(CD) \u2212 IG(NORM), computed against a flat baseline (each lead's mean value). A cell is one lead x one waveform segment. Signed share = the cell's net \u0394IG / the record's total |\u0394IG|: positive = pushed the model towards CD over NORM; negative = towards NORM over CD. This is model attribution, not a measurement of the ECG.\n\n[E0] Evidence status\n     Delineation quality: ok. Granularity: lead x segment cells.\n     Total net \u0394IG share: +0.023 (positive).\n     Cells supporting CD over NORM (share >= 0.01): 4, summed share +0.051.\n     Cells supporting NORM over CD (share <= -0.01): 1, summed share -0.011.\n\nSupporting cells (top 5, towards CD over NORM):\n  [E1] Lead V1, QRS complex: signed share +0.015 (pushed the model towards CD over NORM)\n  [E2] Lead V5, QRS complex: signed share +0.013 (pushed the model towards CD over NORM)\n  [E3] Lead V6, QRS complex: signed share +0.012 (pushed the model towards CD over NORM)\n  [E4] Lead V2, undelineated samples (no wave label) [NOT a waveform segment: do not name a wave for it]: signed share +0.011 (pushed the model towards CD over NORM)\n\nOpposing cells (top 5, towards NORM over CD):\n  [E5] Lead II, QRS complex: signed share -0.011 (pushed the model towards NORM over CD)\n\n## BLOCK 3: MEASURED WAVEFORM FEATURES (from the signal, independent of the model)\n\nMeasured on every delineated beat, median over beats. Baseline = PR segment. ST at J point + 60 ms. Thresholds: ST elevation >= 0.10 mV (V2-V3: 0.15 mV women, 0.20 mV men >= 40 y, 0.25 mV men < 40 y); ST depression <= -0.05 mV; T inverted / upright = beyond -/+0.10 mV, flat = within +/-0.10 mV; QRS >= 120 ms prolonged, 110-119 ms borderline. R = tallest positive QRS deflection; Q/S = deepest negative QRS deflection (Q, S or QS). Values marked UNCERTAIN come from less reliable delineation or from a measurement that agrees poorly with reference ECG algorithms. Anything not listed was not measurable in this record.\n\n[M1] Record level: QRS duration 110 ms: borderline (110-119 ms) UNCERTAIN; Sokolow-Lyon voltage Q/S(V1) + max R(V5, V6) = 2.25 mV (criterion >= 3.5 mV: not met); Cornell voltage R(aVL) + Q/S(V3) = 1.85 mV (criterion > 2.8 mV for male: not met). Notes: QRS duration is measured from all 12 leads (onset to offset of the combined QRS, 500 Hz). S amplitudes are the deepest negative QRS deflection (Q, S or QS), as used by the voltage criteria. ST is measured at J + 60 ms in single leads; the published criteria use the J point and two contiguous leads.\n[M2] Lead I: ST(J+60) +0.028 mV (within thresholds); R 1.02 mV, Q/S 0.55 mV; T wave upright\n[M3] Lead II: ST(J+60) +0.063 mV (within thresholds); R 1.02 mV, Q/S 0.24 mV; T wave upright\n[M4] Lead III: ST(J+60) +0.042 mV (within thresholds); R 0.87 mV, Q/S 0.46 mV; T wave upright\n[M5] Lead aVR: ST(J+60) -0.042 mV (within thresholds); R 0.34 mV, Q/S 0.99 mV; T wave inverted\n[M6] Lead aVL: ST(J+60) -0.000 mV (within thresholds); R 0.68 mV, Q/S 0.69 mV; T wave upright\n[M7] Lead aVF: ST(J+60) +0.057 mV (within thresholds); R 0.64 mV, Q/S 0.18 mV; T wave upright\n[M8] Lead V1: ST(J+60) -0.011 mV (within thresholds); R 0.34 mV, Q/S 0.62 mV; T wave inverted\n[M9] Lead V2: ST(J+60) +0.152 mV (within thresholds; elevation threshold 0.25 mV); R 1.27 mV, Q/S 1.82 mV; T wave upright\n[M10] Lead V3: ST(J+60) +0.109 mV (within thresholds; elevation threshold 0.25 mV); R 1.25 mV, Q/S 1.17 mV; T wave upright\n[M11] Lead V4: ST(J+60) +0.090 mV (within thresholds); R 1.64 mV, Q/S 0.70 mV; T wave upright\n[M12] Lead V5: ST(J+60) +0.084 mV (within thresholds); R 1.63 mV, Q/S 0.44 mV; T wave upright\n[M13] Lead V6: ST(J+60) +0.035 mV (within thresholds); R 1.29 mV, Q/S 0.29 mV; T wave upright\n\n## BLOCK 4: RETRIEVED REFERENCE MATERIAL\n\nTextbook passages describe general criteria; they are NOT findings of this record.\n\n(No textbook passages retrieved.)\nSimilar training-set cases (retrieved by similarity of their attribution summaries; their labels are cardiologist labels of THOSE records, not of this one):\n\n[C1] (similarity 0.99) training record 18872; true labels: NORM; model predicted NORM (0.96) contrasted with MI; attribution summary: \"NORM (normal ECG) versus MI (myocardial infarction). Towards NORM over MI: QRS complex in V2, II; undelineated samples in V5. Towards MI over NORM: QRS complex in V1. Total net evidence positive.\"\n\n[C2] (similarity 0.98) training record 17280; true labels: MI; model predicted MI (0.86) contrasted with NORM; attribution summary: \"MI (myocardial infarction) versus NORM (normal ECG). Towards MI over NORM: QRS complex in V1, V6, V5. Towards NORM over MI: undelineated samples in V5. Total net evidence positive.\"\n\n[C3] (similarity 0.98) training record 2951; true labels: NORM; model predicted STTC (0.68) contrasted with CD; attribution summary: \"STTC (ST/T change) versus CD (conduction disturbance). Towards STTC over CD: QRS complex in V2; undelineated samples in V1. Towards CD over STTC: QRS complex in V1; undelineated samples in V3. Total net evidence negative.\"\n\n[C4] (similarity 0.98) training record 9150; true labels: NORM; model predicted NORM (0.96) contrasted with MI; attribution summary: \"NORM (normal ECG) versus MI (myocardial infarction). Towards NORM over MI: QRS complex in II, V2, V5; undelineated samples in II; T wave in aVR. Towards MI over NORM: QRS complex in V1. Total net evidence positive.\"\n\n[C5] (similarity 0.97) training record 3171; true labels: STTC; model predicted STTC (0.83) contrasted with MI; attribution summary: \"STTC (ST/T change) versus MI (myocardial infarction). Towards STTC over MI: QRS complex in V2. Towards MI over STTC: undelineated samples in V5; QRS complex in I. Total net evidence negative.\"\n\n## YOUR TASK\n\nWrite a short explanation of why the model scored Conduction Disturbance (CD) above Normal ECG (NORM). Rules:\n\n1. Begin the Summary with exactly these sentences, tagged [P1], before anything else: \"Called positive at the validation-tuned thresholds: CD (0.90).\" \"The attribution evidence (\u0394IG) explains why CD scored above NORM.\"\n2. Several classes can be called positive at once. Never write that a class called positive was rejected, ruled out, excluded or not predicted, and never describe the gap between two classes called positive as a \"decision margin\".\n3. Tag every sentence that makes a claim with the id(s) it rests on, e.g. [E2], [M5], [T1], [E1, M3]. Use only ids that appear above. If something cannot be supported by a tag, write [UNSUPPORTED] instead of inventing support.\n4. Describe attribution evidence (E tags) only as \"pushed the model towards CD over NORM\" (supporting cells) or \"pushed the model towards NORM over CD\" (opposing cells), using exactly this wording. It is never proof of a clinical finding.\n5. Name a lead and segment only as written in the E tag you cite. Cells labelled \"undelineated samples\" or \"whole lead\" must not be called a P wave, QRS, ST segment or T wave.\n6. Never attribute the decision for CD to a lead or segment that is not among the supporting cells (E tags listed under \"Supporting cells\").\n7. State a waveform finding (e.g. ST elevation, ST depression, T-wave inversion, prolonged QRS, voltage criteria for hypertrophy) only if a measured value in an M tag shows it, and cite that M tag. If the value is marked UNCERTAIN, say so. Do not mention findings that were not measured (e.g. Q waves, axis, rhythm).\n8. Textbook passages and similar cases give context only. Never conclude that this record shows a finding because a passage or a similar case mentions it.\n9. Use a retrieved passage (T) or similar case (C) only if it bears directly on THIS record's attribution evidence or measured values, and say how in the same sentence (e.g. which of this record's leads, segments or values it concerns). If none does, omit the Reference context section entirely. Do not write sentences that only describe what the references contain, and no sentences about this report itself.\n10. Say explicitly when the evidence is weak (few supporting cells, small shares) or when the contrast class has a low probability.\n\nStructure (plain text, short headings, one claim per sentence):\n  Summary (the required opening sentences, then 1-2 sentences)\n  Attribution evidence: what pushed the model towards CD over NORM, and what pushed it towards NORM\n  Measured findings\n  Reference context (only if a passage or case bears directly on this record; otherwise omit)\n  Limitations and confidence\n\nBegin.",
+ "verifier": [
+  {
+   "text": "Called positive at the validation-tuned thresholds: CD (0.90).",
+   "position": [
+    12,
+    74
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "The attribution evidence (\u0394IG) explains why CD scored above NORM.",
+   "position": [
+    75,
+    140
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "**Lead V1, QRS complex**: Pushed the model towards CD over NORM (E1).",
+   "position": [
+    169,
+    238
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "**Lead V5, QRS complex**: Pushed the model towards CD over NORM (E2).",
+   "position": [
+    241,
+    310
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "**Lead V6, QRS complex**: Pushed the model towards CD over NORM (E3).",
+   "position": [
+    313,
+    382
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "**Lead V2, undelineated samples**: Pushed the model towards CD over NORM (E4).",
+   "position": [
+    385,
+    463
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "**Lead II, QRS complex**: Pushed the model towards NORM over CD (E5).",
+   "position": [
+    489,
+    558
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "**Training record 18872**: Similar to this record, but the model predicted NORM (0.96) over MI, with strong evidence for NORM (C1).",
+   "position": [
+    584,
+    715
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "**Training record 17280**: Similar to this record, but the model predicted MI (0.86) over NORM, with strong evidence for MI (C2).",
+   "position": [
+    718,
+    847
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "**Weak evidence**: Only 4 supporting cells (E1-E4) compared to 1 opposing cell (E5).",
+   "position": [
+    882,
+    966
+   ],
+   "kind": "substantive",
+   "overall": "pass",
+   "checks": {
+    "tag_completeness": "pass",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "**Low contrast class probability**: NORM (0.23) had a lower probability than CD (0.90).",
+   "position": [
+    969,
+    1056
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  }
+ ]
+}

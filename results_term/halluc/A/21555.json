@@ -1,0 +1,16 @@
+{
+ "ecg_id": 21555,
+ "condition": "A",
+ "text": "ECG Findings Supporting Diagnosis:\n- ST-T Changes: The highest calibrated probability (0.90) for the STTC class indicates significant ST-T wave changes, which are characteristic of ST-T changes.\n- Diagnostic Classification: The predicted class is STTC, further confirming the presence of ST-T wave abnormalities.",
+ "seconds": 3.066229142990778,
+ "cached": false,
+ "stop_reason": "eos",
+ "usage": {
+  "input_tokens": 222,
+  "output_tokens": 64
+ },
+ "request_hash": "f1709032d73e5e74273bc9e4388fe2fea04c755031844e811e5197de22c5cbcb",
+ "valid_tags": [],
+ "system_prompt": "You are a cardiology assistant who explains the output of an ECG classification model.",
+ "user_prompt": "A deep-learning classifier analysed a 12-lead ECG (one PTB-XL record).\nCalibrated probabilities per diagnostic class (threshold in brackets):\n  NORM: 0.01 (threshold 0.44)\n  MI: 0.19 (threshold 0.33)\n  STTC: 0.90 (threshold 0.34)  -> called positive\n  CD: 0.06 (threshold 0.44)\n  HYP: 0.41 (threshold 0.30)  -> called positive\n\nPredicted class: STTC.\nClasses: NORM = normal ECG, MI = myocardial infarction, STTC = ST/T change, CD = conduction disturbance, HYP = hypertrophy.\n\nExplain which ECG findings in this record support the diagnosis. Plain text, short headings, one claim per sentence."
+}

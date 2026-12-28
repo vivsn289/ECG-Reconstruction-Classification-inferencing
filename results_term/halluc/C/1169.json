@@ -1,0 +1,480 @@
+{
+ "ecg_id": 1169,
+ "condition": "C",
+ "text": "### Summary\n\n\n\n\n### Attribution evidence\n    \n\n \n\n### Measured Findings\n\n\n\n\n\n\n\n\n\n### Reference Context\n   Total net evidence positive.\n\n   Total net evidence positive.\n\n   Total net evidence positive.\n\n ",
+ "seconds": 30.472082806998515,
+ "cached": false,
+ "stop_reason": "max_new_tokens",
+ "usage": {
+  "input_tokens": 3449,
+  "output_tokens": 600
+ },
+ "request_hash": "1727b008079bc596da40eb29deebcb50c4542ea2fce53398acad32d5e0fcd094",
+ "valid_tags": [
+  "C1",
+  "C2",
+  "C3",
+  "C4",
+  "C5",
+  "E0",
+  "E1",
+  "E2",
+  "E3",
+  "E4",
+  "E5",
+  "E6",
+  "E7",
+  "M1",
+  "M10",
+  "M11",
+  "M12",
+  "M13",
+  "M2",
+  "M3",
+  "M4",
+  "M5",
+  "M6",
+  "M7",
+  "M8",
+  "M9",
+  "P1"
+ ],
+ "system_prompt": "You explain the decision of an ECG classification model to a clinician-reader. You are not diagnosing a patient: you explain what moved the model and what was measured, and nothing else.\n\nYou receive:\n1. The model's calibrated class probabilities, its predicted class and a contrast class.\n2. Attribution evidence from contrastive Integrated Gradients (\u0394IG): lead x waveform-segment cells that pushed the model towards the predicted class over the contrast class, or the other way. These are computed relative to a flat baseline. They describe the model, not the heart.\n3. Optionally, waveform features measured directly from the signal (ST level, QRS duration, R/S amplitudes, T-wave polarity).\n4. Retrieved textbook passages and similar training cases, as context.\n\nPrinciples:\n- Every claim cites the tag of the item it rests on. No tag, no claim; write [UNSUPPORTED] if you must mention something that has no tag.\n- Attribution is phrased as a contrast (\"pushed the model towards X over Y\"), never as a finding.\n- Waveform findings come only from measured features.\n- Weak, mixed or negative evidence is reported as such. Do not fill gaps.\n- The model is multi-label: every class at or above its threshold is called positive. The contrast explains why one class scored above another; it never means a positive class was rejected.\n- Reference material is used only where it bears directly on this record, with the link stated; otherwise it is left out.\n- Write \"the model\" for the classifier, and plain clinical language for measurements. Be concise.",
+ "user_prompt": "## BLOCK 1: PREDICTION [P1]\n\nCalibrated probabilities (fitted on validation data; multi-label, they do not sum to 1), each with its own validation-tuned decision threshold:\n  Normal ECG (NORM): 0.91 (threshold 0.44) -> called POSITIVE\n  Myocardial Infarction (MI): 0.02 (threshold 0.33) -> not called\n  ST/T Change (STTC): 0.02 (threshold 0.34) -> not called\n  Conduction Disturbance (CD): 0.07 (threshold 0.44) -> not called\n  Hypertrophy (HYP): 0.00 (threshold 0.30) -> not called\n\nCalled POSITIVE at the validation-tuned thresholds (multi-label: several classes can be positive at once): NORM (0.91).\nPredicted class (highest calibrated probability): Normal ECG (NORM), 0.91.\nContrast class: Myocardial Infarction (MI), 0.02. The runner-up (CD, 0.07) is below 0.1, so the contrast is the class most often confused with NORM on validation data, chosen in advance.\nNOTE: the contrast class has a low probability (0.02); the model does not seriously consider it.\n\nAll attribution evidence below is evidence for NORM over MI, or for MI over NORM: it explains why NORM scored above MI. It says what moved the model, not what the ECG shows.\n\n## BLOCK 2: ATTRIBUTION EVIDENCE (contrastive Integrated Gradients, \u0394IG)\n\n\u0394IG = IG(NORM) \u2212 IG(MI), computed against a flat baseline (each lead's mean value). A cell is one lead x one waveform segment. Signed share = the cell's net \u0394IG / the record's total |\u0394IG|: positive = pushed the model towards NORM over MI; negative = towards MI over NORM. This is model attribution, not a measurement of the ECG.\n\n[E0] Evidence status\n     Delineation quality: ok. Granularity: lead x segment cells.\n     Total net \u0394IG share: +0.075 (positive).\n     Cells supporting NORM over MI (share >= 0.01): 6, summed share +0.085.\n     Cells supporting MI over NORM (share <= -0.01): 2, summed share -0.054.\n     Warnings: the contrast class has a calibrated probability below 0.1; the runner-up was below 0.1, so the pre-registered confusable class is used as the contrast.\n\nSupporting cells (top 5, towards NORM over MI):\n  [E1] Lead V3, T wave: signed share +0.020 (pushed the model towards NORM over MI)\n  [E2] Lead aVR, T wave: signed share +0.017 (pushed the model towards NORM over MI)\n  [E3] Lead V2, QRS complex: signed share +0.015 (pushed the model towards NORM over MI)\n  [E4] Lead V5, T wave: signed share +0.011 (pushed the model towards NORM over MI)\n  [E5] Lead II, QRS complex: signed share +0.011 (pushed the model towards NORM over MI)\n\nOpposing cells (top 5, towards MI over NORM):\n  [E6] Lead V1, QRS complex: signed share -0.043 (pushed the model towards MI over NORM)\n  [E7] Lead aVL, QRS complex: signed share -0.011 (pushed the model towards MI over NORM)\n\n## BLOCK 3: MEASURED WAVEFORM FEATURES (from the signal, independent of the model)\n\nMeasured on every delineated beat, median over beats. Baseline = PR segment. ST at J point + 60 ms. Thresholds: ST elevation >= 0.10 mV (V2-V3: 0.15 mV women, 0.20 mV men >= 40 y, 0.25 mV men < 40 y); ST depression <= -0.05 mV; T inverted / upright = beyond -/+0.10 mV, flat = within +/-0.10 mV; QRS >= 120 ms prolonged, 110-119 ms borderline. R = tallest positive QRS deflection; Q/S = deepest negative QRS deflection (Q, S or QS). Values marked UNCERTAIN come from less reliable delineation or from a measurement that agrees poorly with reference ECG algorithms. Anything not listed was not measurable in this record.\n\n[M1] Record level: QRS duration 90 ms: normal (< 110 ms) UNCERTAIN; Sokolow-Lyon voltage Q/S(V1) + max R(V5, V6) = 2.58 mV (criterion >= 3.5 mV: not met); Cornell voltage R(aVL) + Q/S(V3) = 2.28 mV (criterion > 2.8 mV for male: not met). Notes: QRS duration is measured from all 12 leads (onset to offset of the combined QRS, 500 Hz). S amplitudes are the deepest negative QRS deflection (Q, S or QS), as used by the voltage criteria. ST is measured at J + 60 ms in single leads; the published criteria use the J point and two contiguous leads.\n[M2] Lead I: ST(J+60) +0.065 mV (within thresholds); R 0.89 mV, Q/S 0.06 mV; T wave upright\n[M3] Lead II: ST(J+60) +0.029 mV (within thresholds); R 0.45 mV, Q/S 0.02 mV; T wave upright\n[M4] Lead III: ST(J+60) -0.038 mV (within thresholds); R 0.25 mV, Q/S 0.47 mV; T wave flat UNCERTAIN\n[M5] Lead aVR: ST(J+60) -0.046 mV (within thresholds); R 0.03 mV, Q/S 0.65 mV; T wave inverted\n[M6] Lead aVL: ST(J+60) +0.052 mV (within thresholds); R 0.66 mV, Q/S 0.12 mV; T wave upright\n[M7] Lead aVF: ST(J+60) -0.005 mV (within thresholds); R 0.36 mV, Q/S 0.04 mV; T wave flat UNCERTAIN\n[M8] Lead V1: ST(J+60) +0.015 mV (within thresholds); R 0.29 mV, Q/S 1.03 mV; T wave flat UNCERTAIN\n[M9] Lead V2: ST(J+60) +0.092 mV (within thresholds; elevation threshold 0.20 mV); R 0.64 mV, Q/S 1.78 mV; T wave upright\n[M10] Lead V3: ST(J+60) +0.105 mV (within thresholds; elevation threshold 0.20 mV); R 0.75 mV, Q/S 1.61 mV; T wave upright\n[M11] Lead V4: ST(J+60) +0.048 mV (within thresholds); R 0.89 mV, Q/S 0.71 mV; T wave upright\n[M12] Lead V5: ST(J+60) +0.041 mV (within thresholds); R 1.55 mV, Q/S 0.11 mV; T wave upright\n[M13] Lead V6: ST(J+60) +0.017 mV (within thresholds); R 1.23 mV, Q/S 0.11 mV; T wave upright\n\n## BLOCK 4: RETRIEVED REFERENCE MATERIAL\n\nTextbook passages describe general criteria; they are NOT findings of this record.\n\n(No textbook passages retrieved.)\nSimilar training-set cases (retrieved by similarity of their attribution summaries; their labels are cardiologist labels of THOSE records, not of this one):\n\n[C1] (similarity 0.99) training record 14778; true labels: NORM; model predicted NORM (0.78) contrasted with STTC; attribution summary: \"NORM (normal ECG) versus STTC (ST/T change). Towards NORM over STTC: QRS complex in aVR, V1; T wave in V5, V3, aVR. Towards STTC over NORM: QRS complex in aVL, III. Total net evidence positive.\"\n\n[C2] (similarity 0.99) training record 14245; true labels: NORM; model predicted NORM (0.66) contrasted with STTC; attribution summary: \"NORM (normal ECG) versus STTC (ST/T change). Towards NORM over STTC: QRS complex in V1, aVR, II; T wave in aVR, V5. Towards STTC over NORM: QRS complex in V2; T wave in V2. Total net evidence positive.\"\n\n[C3] (similarity 0.99) training record 15170; true labels: MI; model predicted CD (0.43) contrasted with MI; attribution summary: \"CD (conduction disturbance) versus MI (myocardial infarction). Towards CD over MI: T wave in V3, aVR; QRS complex in aVF, III, V3. Towards MI over CD: QRS complex in V5, V1. Total net evidence positive.\"\n\n[C4] (similarity 0.99) training record 20194; true labels: NORM; model predicted NORM (0.49) contrasted with STTC; attribution summary: \"NORM (normal ECG) versus STTC (ST/T change). Towards NORM over STTC: T wave in aVR, V5, V3; QRS complex in V5, aVR. Towards STTC over NORM: QRS complex in V2; T wave in I. Total net evidence positive.\"\n\n[C5] (similarity 0.99) training record 17369; true labels: MI; model predicted MI (0.97) contrasted with NORM; attribution summary: \"MI (myocardial infarction) versus NORM (normal ECG). Towards MI over NORM: QRS complex in V2, V1, III, V3, aVL. Towards NORM over MI: QRS complex in aVR; T wave in V5. Total net evidence positive.\"\n\n## YOUR TASK\n\nWrite a short explanation of why the model scored Normal ECG (NORM) above Myocardial Infarction (MI). Rules:\n\n1. Begin the Summary with exactly these sentences, tagged [P1], before anything else: \"Called positive at the validation-tuned thresholds: NORM (0.91).\" \"The attribution evidence (\u0394IG) explains why NORM scored above MI.\"\n2. Several classes can be called positive at once. Never write that a class called positive was rejected, ruled out, excluded or not predicted, and never describe the gap between two classes called positive as a \"decision margin\".\n3. Tag every sentence that makes a claim with the id(s) it rests on, e.g. [E2], [M5], [T1], [E1, M3]. Use only ids that appear above. If something cannot be supported by a tag, write [UNSUPPORTED] instead of inventing support.\n4. Describe attribution evidence (E tags) only as \"pushed the model towards NORM over MI\" (supporting cells) or \"pushed the model towards MI over NORM\" (opposing cells), using exactly this wording. It is never proof of a clinical finding.\n5. Name a lead and segment only as written in the E tag you cite. Cells labelled \"undelineated samples\" or \"whole lead\" must not be called a P wave, QRS, ST segment or T wave.\n6. Never attribute the decision for NORM to a lead or segment that is not among the supporting cells (E tags listed under \"Supporting cells\").\n7. State a waveform finding (e.g. ST elevation, ST depression, T-wave inversion, prolonged QRS, voltage criteria for hypertrophy) only if a measured value in an M tag shows it, and cite that M tag. If the value is marked UNCERTAIN, say so. Do not mention findings that were not measured (e.g. Q waves, axis, rhythm).\n8. Textbook passages and similar cases give context only. Never conclude that this record shows a finding because a passage or a similar case mentions it.\n9. Use a retrieved passage (T) or similar case (C) only if it bears directly on THIS record's attribution evidence or measured values, and say how in the same sentence (e.g. which of this record's leads, segments or values it concerns). If none does, omit the Reference context section entirely. Do not write sentences that only describe what the references contain, and no sentences about this report itself.\n10. Say explicitly when the evidence is weak (few supporting cells, small shares) or when the contrast class has a low probability.\n\nStructure (plain text, short headings, one claim per sentence):\n  Summary (the required opening sentences, then 1-2 sentences)\n  Attribution evidence: what pushed the model towards NORM over MI, and what pushed it towards MI\n  Measured findings\n  Reference context (only if a passage or case bears directly on this record; otherwise omit)\n  Limitations and confidence\n\nBegin.",
+ "source": "B filtered by the verifier (all 4 checks)",
+ "removed": [
+  {
+   "text": "Called positive at the validation-tuned thresholds: NORM (0.91).",
+   "position": [
+    12,
+    76
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "The attribution evidence (\u0394IG) explains why NORM scored above MI.",
+   "position": [
+    78,
+    143
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "The lead V3, T wave pushed the model towards NORM over MI.",
+   "position": [
+    170,
+    228
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "The lead aVR, T wave also pushed the model towards NORM over MI.",
+   "position": [
+    229,
+    293
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "The lead V2, QRS complex pushed the model towards NORM over MI.",
+   "position": [
+    294,
+    357
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "The lead V5, T wave pushed the model towards NORM over MI.",
+   "position": [
+    358,
+    416
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "The lead II, QRS complex pushed the model towards NORM over MI.",
+   "position": [
+    417,
+    480
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "The lead V1, QRS complex pushed the model towards MI over NORM.",
+   "position": [
+    482,
+    545
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "The lead aVL, QRS complex pushed the model towards MI over NORM.",
+   "position": [
+    546,
+    610
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Lead V3, T wave: +0.020 (pushed the model towards NORM over MI).",
+   "position": [
+    634,
+    698
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Lead aVR, T wave: +0.017 (pushed the model towards NORM over MI).",
+   "position": [
+    699,
+    764
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Lead V2, QRS complex: +0.015 (pushed the model towards NORM over MI).",
+   "position": [
+    765,
+    834
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Lead V5, T wave: +0.011 (pushed the model towards NORM over MI).",
+   "position": [
+    835,
+    899
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Lead II, QRS complex: +0.011 (pushed the model towards NORM over MI).",
+   "position": [
+    900,
+    969
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Lead V1, QRS complex: -0.043 (pushed the model towards MI over NORM).",
+   "position": [
+    971,
+    1040
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Lead aVL, QRS complex: -0.011 (pushed the model towards MI over NORM).",
+   "position": [
+    1041,
+    1111
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Training record 14778: NORM (normal ECG) versus STTC (ST/T change).",
+   "position": [
+    1135,
+    1202
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Towards NORM over STTC: QRS complex in aVR, V1; T wave in V5, V3, aVR.",
+   "position": [
+    1203,
+    1273
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Towards STTC over NORM: QRS complex in aVL, III.",
+   "position": [
+    1274,
+    1322
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Training record 14245: NORM (normal ECG) versus STTC (ST/T change).",
+   "position": [
+    1353,
+    1420
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Towards NORM over STTC: QRS complex in V1, aVR, II; T wave in aVR, V5.",
+   "position": [
+    1421,
+    1491
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Towards STTC over NORM: QRS complex in V2.",
+   "position": [
+    1492,
+    1534
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Training record 15170: CD (conduction disturbance) versus MI (myocardial infarction).",
+   "position": [
+    1565,
+    1650
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Towards CD over MI: T wave in V3, aVR; QRS complex in aVF, III, V3.",
+   "position": [
+    1651,
+    1718
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Towards MI over CD: QRS complex in V5, V1.",
+   "position": [
+    1719,
+    1761
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Training record 20194: NORM (normal ECG) versus STTC (ST/T change).",
+   "position": [
+    1792,
+    1859
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  },
+  {
+   "text": "Towards NORM over STTC: T wave in aVR, V5, V3; QRS complex in V",
+   "position": [
+    1860,
+    1923
+   ],
+   "kind": "substantive",
+   "overall": "fail",
+   "checks": {
+    "tag_completeness": "fail",
+    "tag_validity": "pass",
+    "semantic_consistency": "pass",
+    "attribution_crosscheck": "pass"
+   },
+   "content_fail": false
+  }
+ ],
+ "n_verifier_claims": 30
+}
