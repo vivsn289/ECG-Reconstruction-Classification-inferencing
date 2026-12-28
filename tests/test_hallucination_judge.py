@@ -50,3 +50,12 @@ def test_claim_classes():
     assert not is_record_specific("Training record 5903; true labels: NORM; model predicted NORM (0.77)")
     cs = split_claims("### Summary\nCells pushing the model:\n- ST elevation in V2 [M3]; T inversion in V5 [M8].")
     assert [c.text for c in cs] == ["ST elevation in V2", "T inversion in V5"] and cs[0].tags == ["M3", "M8"]
+
+
+def test_case_line_clauses_are_not_about_this_record():
+    from src_ecg_1d.evaluation.hallucination import judge_claim
+    ctx = {"probs": {c: 0.1 for c in ["NORM", "MI", "STTC", "CD", "HYP"]}, "positive": [], "pred": "NORM",
+           "contrast": "MI", "true_labels": [], "cells": [], "ref": {"leads": {}}, "ours": {"leads": {}},
+           "sex": None, "age": None}
+    cs = split_claims("[C1] (similarity 0.99) training record 19807; true labels: STTC; model predicted STTC (0.48).")
+    assert cs and not any(judge_claim(c, ctx).record_specific for c in cs)

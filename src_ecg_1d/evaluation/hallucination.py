@@ -482,7 +482,10 @@ def is_record_specific(t: str) -> bool:
 
 
 def judge_claim(c: Claim, ctx: dict) -> Claim:
-    c.record_specific = is_record_specific(c.text)
+    # the training-case rule applies to the whole SENTENCE: a case line split at ";" ("[C1] ... training
+    # record 19807; true labels: STTC; model predicted STTC (0.48)") stays about the case in every clause
+    # (deviation 1, results_term/halluc/DEVIATIONS.md)
+    c.record_specific = is_record_specific(c.text) and not _OTHER_RECORD.search(c.sentence)
     if not c.record_specific:
         return c
     per = {"reference": [], "ours": [], "evidence": [], "truth": []}
