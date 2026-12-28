@@ -22,6 +22,7 @@ from src_ecg_1d.contrastive.evidence import (
 )
 from src_ecg_1d.evaluation.faithfulness import cell_mask
 from src_ecg_1d.segments.delineation import hr_path, record_delineation
+from src_ecg_1d.retrieval.case_text import case_evidence_text
 from src_ecg_1d.segments.features import RecordFeatures, measure_features
 
 
@@ -31,9 +32,10 @@ class RecordAnalysis:
     true_labels: list
     evidence: RecordEvidence
     features: Optional[RecordFeatures]
-    query: str
+    query: str                  # textbook query (class-named, record_evidence_query)
     delta_ig: np.ndarray
     record_pred: dict
+    case_query: str = ""        # evidence-only case query (retrieval/case_text.py)
 
 
 def analyse_record(model, calibration, loader, record, device, steps: int = IG_STEPS,
@@ -56,7 +58,7 @@ def analyse_record(model, calibration, loader, record, device, steps: int = IG_S
         x_hr = wfdb.rdsamp(hr_path(record["record_path"]))[0].T.astype(np.float32)
         feats = measure_features(x, delin, record.get("sex"), record.get("age"), x_hr=x_hr)
     return RecordAnalysis(int(record["ecg_id"]), sorted(record["labels"]), ev, feats,
-                          record_evidence_query(ev), dig, rp)
+                          record_evidence_query(ev), dig, rp, case_evidence_text(ev, feats))
 
 
 def thresholds_dict(calibration) -> dict:
@@ -66,7 +68,7 @@ def thresholds_dict(calibration) -> dict:
 def explain_record(analysis: RecordAnalysis, retriever, generator, verifier, thresholds: dict,
                    use_features: bool = True, call_llm: bool = True) -> dict:
     """Returns {"retrieval", "generation" (or None), "report" (or None), "prompt"}."""
-    rr = retriever.retrieve(analysis.query)
+    rr = retriever.retrieve(analysis.query, case_query_text=analysis.case_query)
     if not call_llm:
         sp = generator.build_prompt(analysis.evidence, rr, thresholds, analysis.features, use_features)
         return {"retrieval": rr, "generation": None, "report": None, "prompt": sp}

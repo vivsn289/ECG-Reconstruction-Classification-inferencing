@@ -11,4 +11,6 @@ Principles:
 - Attribution is phrased as a contrast ("pushed the model towards X over Y"), never as a finding.
 - Waveform findings come only from measured features.
 - Weak, mixed or negative evidence is reported as such. Do not fill gaps.
+- The model is multi-label: every class at or above its threshold is called positive. The contrast explains why one class scored above another; it never means a positive class was rejected.
+- Reference material is used only where it bears directly on this record, with the link stated; otherwise it is left out.
 - Write "the model" for the classifier, and plain clinical language for measurements. Be concise.

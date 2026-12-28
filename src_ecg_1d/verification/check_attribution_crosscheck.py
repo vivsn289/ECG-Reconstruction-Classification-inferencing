@@ -20,6 +20,13 @@
 #       WARN if it is not among the OPPOSING cells shown.
 #   A segment named for a record whose delineation failed (lead-level
 #   evidence only), or a cell that does not exist in the record, FAILS.
+#   A claim never gets checked against more leads than it is about: with
+#   only a segment named, the region is the cited E cells of that segment
+#   (their leads), and only without such a citation the segment over all
+#   leads; with only a lead named, the cited cells of that lead, else the
+#   lead's summed share. (rag_dev_v2, 3433: "the QRS complex in Lead I
+#   pushed ... [E2]" was checked against QRS over all leads, -0.023, though
+#   E2 = lead I QRS +0.034; the lead was also missed, see claim_semantics.)
 
 from __future__ import annotations
 
@@ -52,6 +59,8 @@ def check_attribution_crosscheck(claim: ParsedClaim, tag_registry: Dict[str, Tag
                            {"direction": direction})
 
     listed = evidence.supporting if direction == "supports" else evidence.opposing
+    cited = [tag_registry[t].metadata["cell"] for t in claim.tag_ids
+             if t in tag_registry and tag_registry[t].source_type == "cell"]
     sign = 1 if direction == "supports" else -1
     regions = []
     if leads and segs:
@@ -62,10 +71,22 @@ def check_attribution_crosscheck(claim: ParsedClaim, tag_registry: Dict[str, Tag
                             any(x.lead == l and x.segment == s for x in listed)))
     elif leads:
         for l in sorted(leads):
+            mine = [c for c in cited if c.lead == l]
+            if mine:
+                for c in mine:
+                    regions.append((f"{l} {c.segment or c.region_label} (cited)", c.signed_share,
+                                    any(x.lead == c.lead and x.segment == c.segment for x in listed)))
+                continue
             v = [c.signed_share for c in evidence.cells if c.lead == l]
             regions.append((f"lead {l}", sum(v) if v else None, any(x.lead == l for x in listed)))
     else:
         for s in sorted(segs):
+            mine = [c for c in cited if c.segment == s]
+            if mine:
+                for c in mine:
+                    regions.append((f"{c.lead} {s} (cited)", c.signed_share,
+                                    any(x.lead == c.lead and x.segment == s for x in listed)))
+                continue
             v = [c.signed_share for c in evidence.cells if c.segment == s]
             regions.append((f"{s} (all leads)", sum(v) if v else None, any(x.segment == s for x in listed)))
 

@@ -63,6 +63,30 @@ def _mv(x: Optional[float]) -> str:
     return "n/a" if x is None else f"{x:+.2f} mV"
 
 
+def positive_classes(ev: RecordEvidence, thresholds: Dict[str, float]) -> List[str]:
+    """Classes called positive at their frozen thresholds, highest probability first."""
+    return sorted((n for n in CLASS_NAMES if ev.probs[n] >= thresholds[n]), key=lambda n: -ev.probs[n])
+
+
+def both_positive_sentence(p: str, c: str) -> str:
+    return (f"both {p} and {c} are called positive; the evidence describes what made {p} score higher than {c}, "
+            f"not why {c} was rejected.")
+
+
+def summary_opening(ev: RecordEvidence, thresholds: Dict[str, float]) -> List[str]:
+    """The sentences the Summary must open with (checked by the run script)."""
+    p, c = ev.pred_class, ev.contrast_class
+    pos = positive_classes(ev, thresholds)
+    first = ("Called positive at the validation-tuned thresholds: " +
+             ", ".join(f"{n} ({ev.probs[n]:.2f})" for n in pos) + "." if pos else
+             f"No class is called positive at its validation-tuned threshold; the highest probability is "
+             f"{p} ({ev.probs[p]:.2f}).")
+    out = [first, f"The attribution evidence (ΔIG) explains why {p} scored above {c}."]
+    if c in pos:
+        out.append(both_positive_sentence(p, c)[0].upper() + both_positive_sentence(p, c)[1:])
+    return out
+
+
 class PromptBuilder:
     def __init__(self, system_prompt_path: str = LLM_SYSTEM_PROMPT_PATH):
         with open(system_prompt_path, "r") as f:
@@ -93,7 +117,7 @@ class PromptBuilder:
         if use_features:
             blocks.append(self._block3(features, reg))
         blocks.append(self._block4(retrieval_result, reg))
-        blocks.append(self._task(evidence, use_features, features is not None))
+        blocks.append(self._task(evidence, use_features, features is not None, thresholds))
         return StructuredPrompt(self.system_prompt, "\n\n".join(blocks), reg, use_features)
 
     # ------------------------------------------------------------ Block 1
@@ -106,7 +130,12 @@ class PromptBuilder:
             prob, thr = ev.probs[name], thresholds[name]
             called = "called POSITIVE" if prob >= thr else "not called"
             lines.append(f"  {CLASS_FULL_NAMES[name]}: {prob:.2f} (threshold {thr:.2f}) -> {called}")
-        lines += ["", f"Predicted class (highest calibrated probability): {CLASS_FULL_NAMES[p]}, {ev.probs[p]:.2f}."]
+        pos = positive_classes(ev, thresholds)
+        lines += ["", "Called POSITIVE at the validation-tuned thresholds (multi-label: several classes can be "
+                      "positive at once): " + (", ".join(f"{n} ({ev.probs[n]:.2f})" for n in pos) if pos else
+                                               "none (no class reaches its threshold)") + "."]
+        lines += [f"Predicted class (highest calibrated probability): {CLASS_FULL_NAMES[p]}, {ev.probs[p]:.2f}"
+                  + ("" if p in pos else " (NOT called positive: below its threshold)") + "."]
         if ev.contrast_source == "runner_up":
             lines.append(f"Contrast class: {CLASS_FULL_NAMES[c]}, {ev.probs[c]:.2f} (the runner-up).")
         else:
@@ -117,11 +146,13 @@ class PromptBuilder:
         if ev.probs[c] < CONTRAST_MIN_PROB:
             lines.append(f"NOTE: the contrast class has a low probability ({ev.probs[c]:.2f}); the model does not "
                          f"seriously consider it.")
-        lines += ["", f"All attribution evidence below is evidence for {p} over {c}, or for {c} over {p}. "
-                      f"It says what moved the model, not what the ECG shows."]
+        if c in pos:
+            lines.append(f"NOTE: {both_positive_sentence(p, c)}")
+        lines += ["", f"All attribution evidence below is evidence for {p} over {c}, or for {c} over {p}: it explains "
+                      f"why {p} scored above {c}. It says what moved the model, not what the ECG shows."]
         text = "\n".join(lines)
         reg["P1"] = TaggedEvidence("P1", "prediction", text, {"probs": ev.probs, "thresholds": thresholds,
-                                                             "pred": p, "contrast": c})
+                                                             "pred": p, "contrast": c, "positive": pos})
         return text
 
     # ------------------------------------------------------------ Block 2
@@ -264,9 +295,18 @@ class PromptBuilder:
         return "\n".join(lines).rstrip()
 
     # ------------------------------------------------------------ task
-    def _task(self, ev: RecordEvidence, use_features: bool, have_features: bool) -> str:
+    def _task(self, ev: RecordEvidence, use_features: bool, have_features: bool,
+              thresholds: Dict[str, float]) -> str:
         p, c = ev.pred_class, ev.contrast_class
+        pos = positive_classes(ev, thresholds)
+        opening = summary_opening(ev, thresholds)
         rules = [
+            "Begin the Summary with exactly these sentences, tagged [P1], before anything else: " +
+            " ".join(f'"{o}"' for o in opening),
+            "Several classes can be called positive at once. Never write that a class called positive was "
+            "rejected, ruled out, excluded or not predicted, and never describe the gap between two classes "
+            "called positive as a \"decision margin\"." + (f" Here {', '.join(pos)} are all called positive." if
+                                                           len(pos) > 1 else ""),
             "Tag every sentence that makes a claim with the id(s) it rests on, e.g. [E2], [M5], [T1], "
             "[E1, M3]. Use only ids that appear above. If something cannot be supported by a tag, write "
             "[UNSUPPORTED] instead of inventing support.",
@@ -289,6 +329,11 @@ class PromptBuilder:
                          "this record.")
         rules.append("Textbook passages and similar cases give context only. Never conclude that this record shows "
                      "a finding because a passage or a similar case mentions it.")
+        rules.append("Use a retrieved passage (T) or similar case (C) only if it bears directly on THIS record's "
+                     "attribution evidence or measured values, and say how in the same sentence (e.g. which of this "
+                     "record's leads, segments or values it concerns). If none does, omit the Reference context "
+                     "section entirely. Do not write sentences that only describe what the references contain, and "
+                     "no sentences about this report itself.")
         rules.append("Say explicitly when the evidence is weak (few supporting cells, small shares) or when the "
                      "contrast class has a low probability.")
         if "negative_total" in ev.flags or "few_supporting" in ev.flags:
@@ -296,15 +341,19 @@ class PromptBuilder:
                          f"cell(s) support {p} [E0]. Say so explicitly, early: the evidence is described relative to "
                          f"a flat baseline, and the regions listed mainly argue for {c}, not for {p}. Do not invent "
                          f"supporting evidence to fill the gap.")
-        out = ["## YOUR TASK", "",
-               f"Write a short explanation of why the model predicted {CLASS_FULL_NAMES[p]} rather than "
-               f"{CLASS_FULL_NAMES[c]}. Rules:", ""]
+        if c in pos:
+            ask = (f"Write a short explanation of why the model scored {CLASS_FULL_NAMES[p]} above "
+                   f"{CLASS_FULL_NAMES[c]} (both are called positive). Rules:")
+        else:
+            ask = (f"Write a short explanation of why the model scored {CLASS_FULL_NAMES[p]} above "
+                   f"{CLASS_FULL_NAMES[c]}. Rules:")
+        out = ["## YOUR TASK", "", ask, ""]
         out += [f"{i}. {r}" for i, r in enumerate(rules, start=1)]
         out += ["", "Structure (plain text, short headings, one claim per sentence):",
-                "  Summary (1-2 sentences)",
+                "  Summary (the required opening sentences, then 1-2 sentences)",
                 f"  Attribution evidence: what pushed the model towards {p} over {c}, and what pushed it towards {c}",
                 "  Measured findings" + ("" if use_features and have_features else " (write: none available)"),
-                "  Reference context (textbook / similar cases)",
+                "  Reference context (only if a passage or case bears directly on this record; otherwise omit)",
                 "  Limitations and confidence", "",
                 "Begin."]
         return "\n".join(out)

@@ -28,6 +28,10 @@
 #      reference context, not record findings, and skip this rule.
 #   5. Weak-evidence records (negative total or < 2 supporting cells):
 #      calling the supporting evidence strong/clear/robust is a WARN.
+#   6. Multi-label framing (runs on EVERY claim, tagged or not): a claim that
+#      frames a class called positive at its threshold as rejected, ruled
+#      out, excluded or not predicted FAILS; so does calling the gap between
+#      the predicted class and a positive contrast class a "decision margin".
 # Claims citing only textbook / case tags keep the embedding-similarity rule
 # (all-MiniLM-L6-v2 cosine; FAIL < SEMANTIC_SIMILARITY_FAIL_THRESHOLD,
 # WARN < SEMANTIC_SIMILARITY_WARN_THRESHOLD), since those tags are prose.
@@ -44,7 +48,7 @@ from src_ecg_1d.contrastive.evidence import RecordEvidence
 from src_ecg_1d.generation.parser import ParsedClaim
 from src_ecg_1d.generation.prompt_builder import TaggedEvidence
 from src_ecg_1d.verification.claim_semantics import (
-    extract_direction, extract_findings, extract_leads, extract_segments,
+    extract_direction, extract_findings, extract_leads, extract_segments, mentions_decision_margin, rejected_classes,
 )
 from src_ecg_1d.verification.report import CheckResult, CheckStatus
 
@@ -100,10 +104,25 @@ def _finding_supported(kind: str, negated: bool, m_items, leads) -> tuple:
     return CheckStatus.PASS, ""
 
 
+def _framing_problems(claim: ParsedClaim, tag_registry, evidence) -> list:
+    p1 = tag_registry.get("P1")
+    pos = list(p1.metadata.get("positive", [])) if p1 is not None else []
+    others = [c for c in pos if c != evidence.pred_class]
+    out = [f"{c} is called positive but the claim frames it as rejected / ruled out / not predicted"
+           for c in rejected_classes(claim.claim_text, others, evidence.pred_class)]
+    if evidence.contrast_class in pos and mentions_decision_margin(claim.claim_text):
+        out.append(f"'decision margin' between {evidence.pred_class} and {evidence.contrast_class}, "
+                   f"which are both called positive")
+    return out
+
+
 def check_semantic_consistency(claim: ParsedClaim, tag_registry: Dict[str, TaggedEvidence],
                                evidence: RecordEvidence, embedder=None,
                                similarity_warn_threshold: float = SEMANTIC_SIMILARITY_WARN_THRESHOLD,
                                similarity_fail_threshold: float = SEMANTIC_SIMILARITY_FAIL_THRESHOLD) -> CheckResult:
+    framing = _framing_problems(claim, tag_registry, evidence)
+    if framing:
+        return CheckResult(NAME, CheckStatus.FAIL, "; ".join(framing), {"problems": framing, "rule": "multi_label"})
     if claim.is_unsupported or not claim.tag_ids:
         return CheckResult(NAME, CheckStatus.PASS, "No tags to verify against", {})
     items = [tag_registry[t] for t in claim.tag_ids if t in tag_registry]

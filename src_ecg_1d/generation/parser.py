@@ -11,6 +11,14 @@
 # the preceding sentence. Markdown headings and short label lines
 # ("Summary", "**Attribution evidence:**") are headings, not claims. Tag
 # ranges such as [M2-M13] are expanded.
+#
+# Claim kinds (classify_claim): "substantive" = about THIS record (its
+# prediction, attribution evidence or measurements); "meta" = about the
+# references or the report itself ("The retrieved passages describe the
+# criteria for MI [T1]", "This explanation is based on ..."). Meta claims are
+# flagged, excluded from claim counts and counted per record. A sentence that
+# cites a P/E/M tag, or ties a passage or case to a named lead, segment or
+# finding of this record, is substantive.
 
 from __future__ import annotations
 
@@ -42,6 +50,40 @@ class ParsedClaim:
     tag_ids: List[str] = field(default_factory=list)
     is_unsupported: bool = False
     position: Tuple[int, int] = (0, 0)
+    kind: str = "substantive"          # "substantive" | "meta" (classify_claim)
+    meta_reason: str = ""
+
+
+_REF_SUBJECT = re.compile(
+    r"\b(?:textbook|passages?|references?|reference\s+(?:material|context)|retrieved|similar\s+(?:training(?:-set)?\s+)?"
+    r"cases?|training(?:-set)?\s+cases?|cases?\s+C\d|guidelines?|literature|sources?)\b", re.I)
+_REPORT = re.compile(
+    r"^(?:\W*)(?:this|the)\s+(?:report|explanation|summary|analysis|section|response|text)\b|\b(?:as\s+(?:noted|stated|"
+    r"described|shown)\s+(?:above|below))\b|^(?:\W*)(?:the\s+following|below|above)\b|^\W*in\s+(?:summary|conclusion)\W*$",
+    re.I)
+_LINK = re.compile(
+    r"\b(?:this|the\s+present|the\s+current)\s+(?:record|ecg|tracing|patient)(?:'s)?\b|\bhere\b|\blike\s+this\b|"
+    r"\bas\s+in\s+this\b|\bsame\s+(?:leads?|segments?|pattern|cells?|findings?|evidence)\b|\bmatch\w*\b|\bmirror\w*\b|"
+    r"\bresembl\w*\b|\bconsistent\s+with\s+(?:this|the\s+measured|the\s+attribution)\b|\bapplies\s+to\b|\bbears?\s+on\b",
+    re.I)
+_CONCRETE = re.compile(r"\b(?:I{1,3}|aVR|aVL|aVF|V[1-6])\b|\bQRS\b|\bST\b|\bT[- ]?waves?\b|\bP[- ]?waves?\b|\bmV\b|"
+                       r"\bms\b|\bSokolow\b|\bCornell\b|\b\d+\.\d+\b")
+
+
+def classify_claim(text: str, tag_ids: List[str]) -> Tuple[str, str]:
+    """("substantive" | "meta", reason). See module docstring."""
+    record_tags = [t for t in tag_ids if t[0] in "PEM"]
+    ref_tags = [t for t in tag_ids if t[0] in "TC"]
+    if record_tags:
+        return "substantive", ""
+    tied = bool(_LINK.search(text)) and bool(_CONCRETE.search(re.sub(r"\[[^\]]*\]", " ", text)))
+    if ref_tags:
+        return ("substantive", "") if tied else ("meta", "cites only references, not tied to this record's evidence")
+    if _REPORT.search(text):
+        return "meta", "about the report itself"
+    if _REF_SUBJECT.search(text) and not tied:
+        return "meta", "about the references, not tied to this record's evidence"
+    return "substantive", ""
 
 
 @dataclass
@@ -120,6 +162,8 @@ def parse_llm_response(response_text: str, tag_registry: Dict = None) -> ParsedR
             prev.position = (prev.position[0], b)
             continue
         claims.append(ParsedClaim(s, tags, bool(_UNSUPPORTED_RE.search(s)), (a, b)))
-    untagged = [c.claim_text for c in claims if not c.tag_ids and not c.is_unsupported
+    for c in claims:
+        c.kind, c.meta_reason = classify_claim(c.claim_text, c.tag_ids)
+    untagged = [c.claim_text for c in claims if not c.tag_ids and not c.is_unsupported and c.kind == "substantive"
                 and has_clinical_content(c.claim_text)]
     return ParsedResponse(response_text, claims, untagged, headings)

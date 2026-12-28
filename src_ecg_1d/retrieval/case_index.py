@@ -38,6 +38,11 @@ class CaseEntry:
     total_net_share: Optional[float] = None   # Σ signed ΔIG / Σ |ΔIG|
     n_supporting: Optional[int] = None
     delineation_quality: Optional[str] = None
+    embedded_text: Optional[str] = None       # text actually embedded (case_text.case_evidence_text, v2);
+                                              # None in version-1 indices, which embedded evidence_summary
+    text_version: int = 1
+    cells: Optional[list] = None              # every cell [lead, segment, signed share] (case_text.compact_cells)
+    features: Optional[dict] = None           # measured features (case_text.compact_features)
 
 
 @dataclass
@@ -64,7 +69,7 @@ class CaseIndex:
         """
         self.entries = list(entries)
 
-        summaries = [e.evidence_summary for e in self.entries]
+        summaries = [e.embedded_text if e.embedded_text is not None else e.evidence_summary for e in self.entries]
         vectors = self.embedder.encode(summaries)
 
         self.index = faiss.IndexFlatIP(vectors.shape[1])
@@ -93,7 +98,7 @@ class CaseIndex:
 
         metadata = [asdict(e) for e in self.entries]
         with open(os.path.join(directory, _METADATA_FILENAME), "w") as f:
-            json.dump(metadata, f, indent=2)
+            json.dump(metadata, f)
 
     def load(self, directory: str) -> None:
         """Load a previously saved index from disk."""

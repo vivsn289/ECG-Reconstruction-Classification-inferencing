@@ -5,14 +5,18 @@
 # For every training record: calibrated prediction -> contrast class
 # (runner-up, or the confusable class if the runner-up < 0.1) -> ΔIG
 # (IG_STEPS) -> lead-II delineation -> signed lead x segment cells ->
-# record_evidence_query() summary, embedded with all-MiniLM-L6-v2 into a
-# FAISS inner-product index. Progress is checkpointed (--resume).
+# measured features (500 Hz) -> evidence-only text (retrieval/case_text.py,
+# CASE_TEXT_VERSION 2: cells, net share, measured features; no class names,
+# labels or prediction), embedded with all-MiniLM-L6-v2 into a FAISS
+# inner-product index. Labels, prediction, the class-named summary, every
+# cell and the features are stored as metadata. Progress is checkpointed
+# (--resume).
 #
-#   python -m src_ecg_1d.retrieval.build_case_index --seed 0 --limit 50 --out-dir data/indices/case_limit50
-#   python -m src_ecg_1d.retrieval.build_case_index --seed 0            # full build, data/indices/case
+#   python -m src_ecg_1d.retrieval.build_case_index --seed 0 --limit 50 --out-dir data/indices/case_v2_limit50
+#   python -m src_ecg_1d.retrieval.build_case_index --seed 0            # full build, data/indices/case_v2
 #
-# Provenance (checkpoint + calibration SHA-256, git commit, config) goes to
-# <out-dir>/build_meta.json and results_term/rag_indices/case/.
+# Provenance (checkpoint + calibration SHA-256, git commit, config, embedder)
+# goes to <out-dir>/build_meta.json and results_term/rag_indices/<out-dir name>/.
 
 import argparse
 import dataclasses
@@ -22,11 +26,13 @@ import time
 
 import torch
 
-from configs.config_1d import CASE_INDEX_CHECKPOINT_INTERVAL, DATA_ROOT, INDEX_DIR, MODEL_CHECKPOINT, NUM_CLASSES, SAMPLING_RATE
+from configs.config_1d import CASE_INDEX_CHECKPOINT_INTERVAL, CASE_INDEX_NAME, DATA_ROOT, INDEX_DIR, MODEL_CHECKPOINT, NUM_CLASSES, SAMPLING_RATE
 from src_ecg_1d.data.loaders import PTBXLECGLoader
 from src_ecg_1d.models.ecg_model import ECGClassifier1D
 from src_ecg_1d.rag_pipeline import analyse_record
 from src_ecg_1d.retrieval.case_index import CaseEntry, CaseIndex
+from src_ecg_1d.retrieval.case_text import CASE_TEXT_VERSION, compact_cells, compact_features
+from src_ecg_1d.segments.features import FEATURES_VERSION
 from src_ecg_1d.retrieval.embedder import Embedder
 from src_ecg_1d.training.calibration import calibration_path_for, load_calibration_for_checkpoint
 from src_ecg_1d.utils.checkpoints import file_sha256, load_model_checkpoint
@@ -41,7 +47,9 @@ def entry_from_analysis(a) -> CaseEntry:
                      pred_class=ev.pred_class, runner_up_class=ev.runner_up_class,
                      pred_probs=[ev.probs[c] for c in ev.probs], contrast_class=ev.contrast_class,
                      contrast_source=ev.contrast_source, total_net_share=ev.total_net_share,
-                     n_supporting=ev.n_supporting, delineation_quality=ev.delineation_quality)
+                     n_supporting=ev.n_supporting, delineation_quality=ev.delineation_quality,
+                     embedded_text=a.case_query, text_version=CASE_TEXT_VERSION, cells=compact_cells(ev),
+                     features=compact_features(a.features))
 
 
 def _save_progress(path, last, entries):
@@ -54,7 +62,7 @@ def _save_progress(path, last, entries):
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", type=int, default=0, help="torch seed (the build itself is deterministic)")
-    ap.add_argument("--out-dir", default=os.path.join(INDEX_DIR, "case"))
+    ap.add_argument("--out-dir", default=os.path.join(INDEX_DIR, CASE_INDEX_NAME))
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--limit", type=int, default=None, help="first N training records (smoke test)")
     ap.add_argument("--checkpoint-interval", type=int, default=CASE_INDEX_CHECKPOINT_INTERVAL)
@@ -85,7 +93,7 @@ def main(argv=None) -> None:
     for i in range(start, len(recs)):
         try:
             entries.append(entry_from_analysis(analyse_record(model, cal, loader, recs[i], device,
-                                                              with_features=False)))
+                                                              with_features=True)))
         except Exception as exc:                                   # noqa: BLE001
             skipped.append({"ecg_id": int(recs[i]["ecg_id"]), "error": f"{type(exc).__name__}: {exc}"})
             print(f"[WARN] skip ecg_id={recs[i]['ecg_id']}: {exc}")
@@ -106,10 +114,12 @@ def main(argv=None) -> None:
             "limit": args.limit, "seconds": secs, "seconds_per_record": secs / max(1, len(recs) - start),
             "checkpoint": args.checkpoint, "checkpoint_sha256": file_sha256(args.checkpoint),
             "calibration_sha256": file_sha256(calibration_path_for(args.checkpoint)),
-            "summary_function": "contrastive.evidence.record_evidence_query",
+            "summary_function": "contrastive.evidence.record_evidence_query (metadata only)",
+            "embedded_text_function": "retrieval.case_text.case_evidence_text", "text_version": CASE_TEXT_VERSION,
+            "features_version": FEATURES_VERSION,
             "embedder": emb.provenance()}
     json.dump(meta, open(os.path.join(args.out_dir, "build_meta.json"), "w"), indent=2)
-    tag = "case" if not args.limit else f"case_limit{args.limit}"
+    tag = os.path.basename(os.path.normpath(args.out_dir))
     save_run_config(os.path.join("results_term", "rag_indices", tag), vars(args), meta)
     print(f"[DONE] {len(entries)} cases ({len(skipped)} skipped) -> {args.out_dir}  ({secs:.0f} s)")
 

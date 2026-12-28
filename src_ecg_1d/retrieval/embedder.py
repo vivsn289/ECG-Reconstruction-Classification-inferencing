@@ -31,7 +31,8 @@ class Embedder:
         import transformers
         loaded = getattr(self.model[0].auto_model.config, "_commit_hash", None)
         return {"model": self.model_name, "revision_requested": self.revision, "revision_loaded": loaded,
-                "embedding_dim": int(self.model.get_sentence_embedding_dimension()),
+                "embedding_dim": int(getattr(self.model, "get_embedding_dimension", None) and self.model.get_embedding_dimension()
+                                 or self.model.get_sentence_embedding_dimension()),
                 "sentence_transformers": sentence_transformers.__version__,
                 "transformers": transformers.__version__}
 

@@ -73,7 +73,9 @@ def extract_leads(text: str) -> Set[str]:
         if tok == "I":
             # "I" only as a lead in lead context, not the pronoun
             ctx = t[max(0, m.start() - 12):m.end() + 12]
-            if not re.search(r"\bleads?\b|,\s*I\b|\bI\s*,|\bI\s+and\b|\band\s+I\b", ctx):
+            # case-insensitive: "Lead I" at the start of a sentence was missed, so a claim
+            # about lead I was checked against all leads combined (rag_dev_v2, record 3433)
+            if not re.search(r"\bleads?\b|,\s*I\b|\bI\s*,|\bI\s+and\b|\band\s+I\b", ctx, re.I):
                 continue
         out.add(tok)
     return {l for l in out if l in LEAD_NAMES}
@@ -178,3 +180,59 @@ def extract_cells(text: str):
         pairs.add((l[3], best[3]))
         used.add(best)
     return pairs, set(), {s[3] for s in segs if s not in used} if leads else {s[3] for s in segs}
+
+
+# ---------------------------------------------------------------- multi-label framing
+CLASS_RX = {
+    "NORM": r"(?:\bNORM\b|\bnormal\s+ECG\b)",
+    "MI": r"(?:\bMI\b|\bmyocardial\s+infarction\b)",
+    "STTC": r"(?:\bSTTC\b|\bST/T[- ]changes?\b)",
+    "CD": r"(?:\bCD\b|\bconduction\s+disturbances?\b)",
+    "HYP": r"(?:\bHYP\b|\bhypertroph\w*)",
+}
+_REJ_VERB = r"(?:rul\w*\s+out|reject\w*|exclud\w*|dismiss\w*|discard\w*|eliminat\w*)"
+_GAP3 = r"(?:(?!(?:not|why|that|but)\b)\w+\W+){0,3}?"     # up to 3 words, not across "not why ..."
+_ART = r"(?:the\s+)?(?:possibility\s+of\s+)?(?:class\s+)?\(?"
+# "... not why HYP was rejected", "this does not mean HYP was ruled out", "never ruled out"
+_GUARD = re.compile(r"\b(?:not\s+(?:why|that|because)|does\s*n[o']t\s+mean|do\s*n[o']t\s+mean|never|nor|"
+                    r"without\s+implying)\W*(?:\w+\W+){0,3}$", re.I)
+_MARGIN = re.compile(r"\bdecision\s+margins?\b|\bmargin\s+of\s+(?:the\s+)?decision\b", re.I)
+
+
+def rejected_classes(text: str, classes, pred: str) -> List[str]:
+    """Classes (from `classes`) that the sentence frames as rejected, ruled out, excluded or
+    not predicted ("HYP was ruled out", "predicted MI rather than HYP", "chose MI over HYP",
+    "the model did not predict HYP", "HYP lost"). "pushed the model towards MI over/rather than
+    HYP" is attribution wording and is not rejection; negated rejection ("HYP was not ruled
+    out") is not rejection."""
+    t = _strip_tags(text)
+    out = []
+    for y in classes:
+        Y = CLASS_RX.get(y, re.escape(y))
+        pats = [
+            rf"(?<!\bnot\s)(?<!n't\s){_REJ_VERB}\s+{_ART}{Y}",
+            rf"{Y}\)?\W+{_GAP3}(?:was|is|were|are|been|being)\s+(?:also\s+|therefore\s+|effectively\s+|"
+            rf"thus\s+)?{_REJ_VERB}",
+            rf"{Y}\)?\W+{_GAP3}(?:was|is|were|are)\s+not\s+(?:the\s+)?(?:predict\w*|chos\w*|select\w*|called)\b"
+            rf"(?!\s+(?:positive|class|label))",
+            rf"(?:chose|chosen|choose|chooses|select\w*|prefer\w*|pick\w*|decid\w*|predict\w*)\s+(?:\S+\s+){{0,4}}?"
+            rf"(?:over|against|rather\s+than|instead\s+of)\s+{_ART}{Y}",
+            rf"(?:did\s+not|does\s+not|didn't|doesn't)\s+(?:predict|choose|select|call)\s+{_ART}{Y}",
+            rf"{Y}\)?\W+(?:\w+\s+){{0,2}}?(?:lost|loses|losing)\b",
+            rf"\blos(?:er|ing\s+class)\b[^.]{{0,20}}{Y}",
+        ]
+        if any(not _GUARD.search(t[max(0, m.start() - 40):m.start()])
+               for p in pats for m in re.finditer(p, t, re.I)):
+            out.append(y)
+            continue
+        # bare "rather than / instead of Y" outside the attribution phrase "towards X rather than Y"
+        for m in re.finditer(rf"(?:rather\s+than|instead\s+of)\s+{_ART}{Y}", t, re.I):
+            if not re.search(rf"towards?\s+(?:the\s+)?(?:class\s+)?\(?{CLASS_RX.get(pred, pred)}\)?\s*$",
+                             t[max(0, m.start() - 60):m.start()], re.I):
+                out.append(y)
+                break
+    return out
+
+
+def mentions_decision_margin(text: str) -> bool:
+    return bool(_MARGIN.search(_strip_tags(text)))

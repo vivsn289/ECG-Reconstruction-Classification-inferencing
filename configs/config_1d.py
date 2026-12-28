@@ -165,6 +165,9 @@ INDEX_DIR = "data/indices"                    # where built indices are saved
 TEXTBOOK_PASSAGES_PATH = "src_ecg_1d/retrieval/knowledge_base/ecg_passages.json"
 TEXTBOOK_TOP_K = 5
 CASE_TOP_K = 5
+# Case index used by default. "case" (2026-12-28, d8542f9) embeds class-named
+# summaries (text v1); "case_v2" embeds evidence-only text (retrieval/case_text.py).
+CASE_INDEX_NAME = "case_v2"
 CASE_INDEX_CHECKPOINT_INTERVAL = 500          # checkpoint every N records
 
 # ------------------------------------------------------------------
