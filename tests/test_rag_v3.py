@@ -159,3 +159,80 @@ def test_block3_omits_unmeasured_values():
     assert "n/a" not in u and "Sokolow" not in u.split("[M1]")[1].split("\n")[0]
     v1 = [l for l in u.splitlines() if l.startswith(f"[M{2 + LEAD_NAMES.index('V1')}]")][0]
     assert "Q/S" not in v1 and "R " in v1
+
+
+# ---------------------------------------------------------------- verifier fixes developed on set A
+# (results_term/rag_dev_v3/sets.json, set A) and the rag_dev_v2 debug outputs; never on set B.
+def test_negation_after_the_noun_and_per_criterion_voltage():
+    from src_ecg_1d.verification.claim_semantics import extract_findings as f
+    (x,) = f("Sokolow-Lyon voltage (2.24 mV) and Cornell voltage (1.40 mV) criteria for hypertrophy were not met [M1].")
+    assert x.kind == "lvh_voltage" and x.negated and x.criteria == {"sokolow", "cornell"}
+    (x,) = f("The Sokolow-Lyon voltage criterion is not met [M1].")
+    assert x.negated and x.criteria == {"sokolow"}
+    (x,) = f("Voltage criteria for hypertrophy are met [M1].")
+    assert not x.negated and x.criteria is None
+    # negation does not jump over a different finding
+    fs = {g.kind: g for g in f("ST elevation in V2 and Q waves are absent")}
+    assert not fs["st_elevation"].negated
+
+
+def test_finding_leads_are_scoped_by_polarity_words():
+    from src_ecg_1d.verification.claim_semantics import extract_findings as f
+    (x,) = f("The T wave is inverted in lead aVR [M5] and lead aVL [M6], upright in leads II [M3], III [M4], "
+             "V1 [M8], and biphasic (marked UNCERTAIN) in lead I [M2].")
+    assert x.kind == "t_inversion" and x.leads == {"aVR", "aVL"}
+
+
+def test_strength_remarks_and_counts_state_no_direction():
+    from src_ecg_1d.verification.claim_semantics import extract_direction as d, strength_remark
+    s = "Attribution evidence towards STTC over MI is weak, with only 5 supporting cells and a net share of -0.017 [E0]."
+    assert d(s, "STTC", "MI") is None and strength_remark(s, "STTC", "MI")
+    assert d("Only 3 cells pushed the model towards STTC over HYP, indicating very weak supporting evidence for "
+             "STTC over HYP [E0].", "STTC", "HYP") is None
+    assert d("No individual cells reached the threshold to push the model towards STTC over HYP [E0].",
+             "HYP", "STTC") is None
+    # the strength part is skipped, the region part still states a direction
+    assert d("Attribution evidence supporting STTC over HYP is weak and net negative, with the largest cell "
+             "contributions pushing the model towards HYP over STTC [E0, E3].", "STTC", "HYP") == "opposes"
+
+
+def test_listed_cells_keep_their_direction_and_mixed_sentences():
+    from src_ecg_1d.verification.claim_semantics import extract_direction as d
+    assert d("Supporting cells pushed the model towards MI over STTC in Lead V6, undelineated samples [E1].",
+             "MI", "STTC") == "supports"
+    assert d("The cells that pushed the model towards MI over NORM were Lead V4, QRS complex [E6].",
+             "NORM", "MI") == "opposes"
+    assert d("QRS complexes in limb leads pushed the model towards NORM over MI while anterior leads pushed "
+             "towards MI [E1, E6].", "NORM", "MI") == "mixed"
+
+
+def test_segment_binds_the_lead_list_after_it():
+    from src_ecg_1d.verification.claim_semantics import extract_cells
+    pairs, _, _ = extract_cells("attribution in the QRS complex of leads V1, V5, and I, alongside undelineated "
+                                "samples in lead V6")
+    assert pairs == {("V1", "QRS"), ("V5", "QRS"), ("I", "QRS"), ("V6", None)}
+    pairs, _, _ = extract_cells("Lead aVR, QRS complex [E1], Lead V2, undelineated samples [E5]")
+    assert pairs == {("aVR", "QRS"), ("V2", None)}
+
+
+def test_method_remarks_state_no_finding():
+    from src_ecg_1d.verification.claim_semantics import extract_findings as f, extract_leads
+    fs = f("Measured features show a normal QRS duration and no hypertrophy voltage criteria [M1]; however, "
+           "delineation rules note that wide QRS boundaries can sometimes be underestimated [M1].")
+    assert [(x.kind, x.negated) for x in fs] == [("lvh_voltage", True)]
+    assert extract_leads("Lead II delineation boundaries may underestimate wide QRS complexes [M1].") == set()
+    # a measured value keeps it a finding
+    assert [x.kind for x in f("QRS is prolonged at 151 ms, though boundaries may be underestimated [M1].")] \
+        == ["qrs_prolonged"]
+
+
+def test_list_header_line_is_not_a_claim():
+    from src_ecg_1d.generation.parser import parse_llm_response
+    r = parse_llm_response("Cells pushing the model towards MI over NORM:\n- Lead V2, QRS complex pushed the "
+                           "model towards MI over NORM [E1].")
+    assert [c.claim_text for c in r.claims] == ["Lead V2, QRS complex pushed the model towards MI over NORM [E1]."]
+
+
+def test_stated_cell_counts():
+    from src_ecg_1d.verification.claim_semantics import cell_counts
+    assert cell_counts("only 5 supporting cells and three opposing cells") == [(5, "supporting"), (3, "opposing")]

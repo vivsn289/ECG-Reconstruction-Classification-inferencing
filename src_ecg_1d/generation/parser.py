@@ -9,7 +9,8 @@
 # decimals such as "+0.064" or "0.12 mV" stay inside their sentence. A
 # fragment consisting only of tags (e.g. "... NORM. [E1]") is attached to
 # the preceding sentence. Markdown headings and short label lines
-# ("Summary", "**Attribution evidence:**") are headings, not claims. Tag
+# ("Summary", "**Attribution evidence:**") and untagged lines ending in ":"
+# (list headers) are headings, not claims. Tag
 # ranges such as [M2-M13] are expanded.
 #
 # Claim kinds (classify_claim): "substantive" = about THIS record (its
@@ -103,6 +104,8 @@ def _is_heading(line: str) -> bool:
         return False
     if core.lower().startswith(SECTION_HEADINGS) and not re.search(r"[.!?]$", core):
         return True
+    if s.rstrip("*_ ").endswith(":"):              # list header "Cells pushing the model towards X over Y:"
+        return True                                # (set A: 889); never tagged, never a claim on its own
     return bool(core) and len(core.split()) <= 6 and not re.search(r"[.!?]$", core)
 
 

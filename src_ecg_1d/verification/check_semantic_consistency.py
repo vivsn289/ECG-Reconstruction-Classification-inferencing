@@ -28,6 +28,15 @@
 #      reference context, not record findings, and skip this rule.
 #   5. Weak-evidence records (negative total or < 2 supporting cells):
 #      calling the supporting evidence strong/clear/robust is a WARN.
+#   7. Stated cell counts ("only 5 supporting cells") must equal the count
+#      shown under [E0] (all cells past the share threshold) or the number
+#      of cells listed.
+#   A sentence about the STRENGTH of the evidence ("attribution evidence
+#   towards X over Y is weak, net -0.02") is not a direction claim. Negation may follow the finding
+#   ("criteria ... were not met"), and the leads of a finding are those
+#   between the neighbouring findings / polarity words ("inverted in aVR,
+#   upright in II": aVR only). Sokolow-Lyon and Cornell are checked
+#   separately when named.
 #   6. Multi-label framing (runs on EVERY claim, tagged or not): a claim that
 #      frames a class called positive at its threshold as rejected, ruled
 #      out, excluded or not predicted FAILS; so does calling the gap between
@@ -48,7 +57,8 @@ from src_ecg_1d.contrastive.evidence import RecordEvidence
 from src_ecg_1d.generation.parser import ParsedClaim
 from src_ecg_1d.generation.prompt_builder import TaggedEvidence
 from src_ecg_1d.verification.claim_semantics import (
-    extract_direction, extract_findings, extract_leads, extract_segments, mentions_decision_margin, rejected_classes,
+    cell_counts, extract_direction, extract_findings, extract_leads, extract_segments, mentions_decision_margin,
+    rejected_classes, strength_remark,
 )
 from src_ecg_1d.verification.report import CheckResult, CheckStatus
 
@@ -60,7 +70,7 @@ _OVERCLAIM = re.compile(r"\b(?:strong(?:ly)?|clear(?:ly)?|robust(?:ly)?|convinci
 _MEASURED_SEGMENTS = {"ST", "T", "QRS"}
 
 
-def _finding_supported(kind: str, negated: bool, m_items, leads) -> tuple:
+def _finding_supported(kind: str, negated: bool, m_items, leads, criteria=None) -> tuple:
     """(status, message) for one finding against cited M tags."""
     rec = [m for m in m_items if m.metadata.get("lead") is None]
     lead_items = [m for m in m_items if m.metadata.get("lead") is not None]
@@ -76,6 +86,20 @@ def _finding_supported(kind: str, negated: bool, m_items, leads) -> tuple:
             shown = f.qrs_status is not None and f.qrs_status.startswith("prolonged")
             unc = f.qrs_uncertain
         else:
+            # each criterion named is checked on its own ("the Sokolow-Lyon criterion is not met" is
+            # true when Cornell is met; set A: 4223). Named + negated: every named one not met;
+            # named + positive: every named one met; generic: any criterion met / none met.
+            met = {"sokolow": f.sokolow_lyon_met, "cornell": f.cornell_met}
+            named = sorted(criteria) if criteria else None
+            if named and any(met[n] is None for n in named):
+                return CheckStatus.FAIL, f"{[n for n in named if met[n] is None]} not measurable in this record"
+            if named:
+                ok = all(not met[n] for n in named) if negated else all(met[n] for n in named)
+                if not ok:
+                    return CheckStatus.FAIL, (f"measured values do not show {'absence of ' if negated else ''}"
+                                              f"{'/'.join(named)} voltage criterion")
+                return (CheckStatus.WARN, f"{kind} rests on an UNCERTAIN measurement") if f.voltage_uncertain \
+                    else (CheckStatus.PASS, "")
             shown = bool(f.sokolow_lyon_met) or bool(f.cornell_met)
             unc = f.voltage_uncertain
         ok = (not shown) if negated else shown
@@ -177,7 +201,8 @@ def check_semantic_consistency(claim: ParsedClaim, tag_registry: Dict[str, Tagge
                          f"{wrong} have the opposite sign")
     elif direction == "mixed":
         warns.append("claim states both directions in one sentence")
-    elif cells and re.search(r"\bpush\w*|\bdr[io]ve\w*|\bfavou?r\w*|\bevidence for\b|\bsupport\w*", text, re.I):
+    elif cells and not strength_remark(text, evidence.pred_class, evidence.contrast_class) and \
+            re.search(r"\bpush\w*|\bdr[io]ve\w*|\bfavou?r\w*|\bevidence for\b|\bsupport\w*", text, re.I):
         warns.append("attribution claim without the explicit 'towards X over Y' contrast")
 
     # 4. waveform findings
@@ -185,13 +210,23 @@ def check_semantic_consistency(claim: ParsedClaim, tag_registry: Dict[str, Tagge
     findings = [] if (reference_only or _LIMITATION.search(text)) else extract_findings(text)
     details["findings"] = [(f.kind, f.negated, sorted(f.leads or [])) for f in findings]
     for f in findings:
-        st, msg = _finding_supported(f.kind, f.negated, m_items, f.leads or leads)
+        st, msg = _finding_supported(f.kind, f.negated, m_items, f.leads or leads, f.criteria)
         (fails if st == CheckStatus.FAIL else warns if st == CheckStatus.WARN else []).append(msg)
 
     # 5. overclaiming on weak evidence
     if evidence.weak and direction == "supports" and _OVERCLAIM.search(text):
         warns.append("supporting evidence called strong/clear, but the record's evidence is weak "
                      "(negative total or < 2 supporting cells)")
+    # (no check on calling evidence "weak": the prompt asks for it whenever shares are small, which
+    # is broader than the weak flag; set A showed 12 such warnings, all reasonable)
+    details["strength_remark"] = strength_remark(text, evidence.pred_class, evidence.contrast_class)
+
+    # 7. stated cell counts ("5 supporting cells") must match the counts shown under [E0]
+    for n, role in cell_counts(text):
+        shown_n = {evidence.n_supporting, len(evidence.supporting)} if role == "supporting" else \
+            {evidence.n_opposing, len(evidence.opposing)}
+        if n not in shown_n:
+            fails.append(f"claim states {n} {role} cells; the evidence has {sorted(shown_n)}")
 
     # prose-only claims: embedding similarity
     if prose and not cells and not m_items and embedder is not None:

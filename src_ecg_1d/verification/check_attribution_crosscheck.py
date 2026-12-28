@@ -20,6 +20,9 @@
 #       WARN if it is not among the OPPOSING cells shown.
 #   A segment named for a record whose delineation failed (lead-level
 #   evidence only), or a cell that does not exist in the record, FAILS.
+#   A sentence with both directions ("towards X over Y ..., while ... towards
+#   Y") is checked clause by clause. "Lead V6, undelineated samples" is the
+#   V6 cell without a segment, not the nearest named segment.
 #   A claim never gets checked against more leads than it is about: with
 #   only a segment named, the region is the cited E cells of that segment
 #   (their leads), and only without such a citation the segment over all
@@ -30,13 +33,16 @@
 
 from __future__ import annotations
 
+import re
 from typing import Dict
+
+from configs.config_1d import CLASS_NAMES
 
 from src_ecg_1d.contrastive.evidence import RecordEvidence
 from src_ecg_1d.generation.parser import ParsedClaim
 from src_ecg_1d.generation.prompt_builder import TaggedEvidence
 from src_ecg_1d.verification.claim_semantics import (
-    extract_cells, extract_direction, extract_leads, extract_segments,
+    _CLAUSE_SPLIT, extract_cells, extract_direction, extract_leads, extract_segments,
 )
 from src_ecg_1d.verification.report import CheckResult, CheckStatus
 
@@ -48,9 +54,46 @@ def check_attribution_crosscheck(claim: ParsedClaim, tag_registry: Dict[str, Tag
     if claim.is_unsupported:
         return CheckResult(NAME, CheckStatus.PASS, "Marked unsupported", {})
     direction = extract_direction(claim.claim_text, evidence.pred_class, evidence.contrast_class)
+    if direction == "mixed":
+        return _mixed(claim, tag_registry, evidence)
     if direction not in ("supports", "opposes"):
         return CheckResult(NAME, CheckStatus.PASS, "No single-direction attribution claim", {"direction": direction})
-    leads, segs = extract_leads(claim.claim_text), extract_segments(claim.claim_text)
+    return _check_text(claim.claim_text, direction, claim, tag_registry, evidence)
+
+
+def _mixed(claim, tag_registry, evidence) -> CheckResult:
+    """Both directions in one sentence ("limb leads pushed towards NORM over MI, while anterior
+    leads pushed towards MI"): check each clause on its own (set A: 7205)."""
+    t = re.sub(r"\[[^\]]*\]", " ", claim.claim_text)
+    parts, pos = [], 0
+    for m in _CLAUSE_SPLIT.finditer(t):
+        parts.append(t[pos:m.start()])
+        pos = m.end()
+    parts.append(t[pos:])
+    results, details = [], {"direction": "mixed", "clauses": []}
+    for p in parts:
+        d = extract_direction(p, evidence.pred_class, evidence.contrast_class)
+        if d is None:
+            m = re.search(rf"\btowards?\s+(?:the\s+)?\(?({'|'.join(CLASS_NAMES)})\)?", p)
+            d = None if m is None else ("supports" if m.group(1) == evidence.pred_class else
+                                        "opposes" if m.group(1) == evidence.contrast_class else None)
+        if d not in ("supports", "opposes"):
+            continue
+        # the sentence cites cells of both signs: each clause uses the cited cells of its own sign
+        r = _check_text(p, d, claim, tag_registry, evidence, own_sign_only=True)
+        details["clauses"].append({"text": p.strip(), "direction": d, "status": r.status.value, "message": r.message})
+        results.append(r)
+    fails = [r.message for r in results if r.status == CheckStatus.FAIL]
+    warns = [r.message for r in results if r.status == CheckStatus.WARN]
+    if fails:
+        return CheckResult(NAME, CheckStatus.FAIL, "; ".join(fails), details)
+    if warns:
+        return CheckResult(NAME, CheckStatus.WARN, "; ".join(warns), details)
+    return CheckResult(NAME, CheckStatus.PASS, "Each clause's regions match the signed ΔIG cells", details)
+
+
+def _check_text(text, direction, claim, tag_registry, evidence, own_sign_only=False) -> CheckResult:
+    leads, segs = extract_leads(text), extract_segments(text)
     if not leads and not segs:
         return CheckResult(NAME, CheckStatus.PASS, "Claim names no lead or segment", {"direction": direction})
     if evidence.granularity == "lead" and segs:
@@ -62,12 +105,14 @@ def check_attribution_crosscheck(claim: ParsedClaim, tag_registry: Dict[str, Tag
     cited = [tag_registry[t].metadata["cell"] for t in claim.tag_ids
              if t in tag_registry and tag_registry[t].source_type == "cell"]
     sign = 1 if direction == "supports" else -1
+    if own_sign_only:
+        cited = [c for c in cited if sign * c.signed_share > 0]
     regions = []
     if leads and segs:
-        pairs, _, _ = extract_cells(claim.claim_text)
-        for l, s in sorted(pairs):
+        pairs, _, _ = extract_cells(text)
+        for l, s in sorted(pairs, key=lambda p: (p[0], p[1] or "")):
             c = evidence.cell(l, s)
-            regions.append((f"{l} {s}", None if c is None else c.signed_share,
+            regions.append((f"{l} {s or 'undelineated'}", None if c is None else c.signed_share,
                             any(x.lead == l and x.segment == s for x in listed)))
     elif leads:
         for l in sorted(leads):

@@ -51,6 +51,7 @@ class Finding:
     kind: str
     negated: bool
     leads: Set[str] = None          # leads named in the finding's own clause (None = none named there)
+    criteria: Set[str] = None       # lvh_voltage: {"sokolow", "cornell"} named in the clause (None = generic)
 
 
 def _strip_classes(text: str) -> str:
@@ -61,8 +62,27 @@ def _strip_tags(text: str) -> str:
     return re.sub(r"\[[^\]]*\]", " ", text)
 
 
+# Method / limitation remarks: a clause about how something was measured ("delineation rules note
+# that wide QRS boundaries can be underestimated", "Lead II delineation may truncate terminal S
+# waves") states no finding about this record. Delineation is always on lead II, so "lead II
+# delineation" names no lead of a claim. (rag_dev_v2: 17165, 21837)
+_METHOD = re.compile(r"\bdelineat\w*|\bboundar(?:y|ies)\b|\b(?:under|over)[- ]?estimat\w*|\btruncat\w*|"
+                     r"\bmeasurement\s+(?:method|rules?|approach)\b|\bmethod(?:ology|ological)?\b", re.I)
+_LEAD_II_DELIN = re.compile(r"\b(?:lead\s+)?II(?:'s)?\s+(?:\w+\s+)?delineat\w*", re.I)
+
+
+_HEDGE = re.compile(r"\b(?:may|might|can|could|sometimes|tends?\s+to|rules?\s+note|is\s+known\s+to)\b", re.I)
+_MEASURED_VALUE = re.compile(r"\d\s*(?:ms|mV)\b")
+
+
+def is_method_remark(clause: str) -> bool:
+    """A hedged remark about the measurement method, with no measured value of this record in it."""
+    c = _strip_tags(clause)
+    return bool(_METHOD.search(c) and _HEDGE.search(c) and not _MEASURED_VALUE.search(c))
+
+
 def extract_leads(text: str) -> Set[str]:
-    t = _strip_tags(text)
+    t = _LEAD_II_DELIN.sub(" delineation", _strip_tags(text))
     out = set()
     for a, b in _RANGE_RE.findall(t):
         lo, hi = sorted((int(a), int(b)))
@@ -86,7 +106,24 @@ def extract_segments(text: str) -> Set[str]:
     return {name for name, rx in _SEGMENT_PATTERNS if rx.search(t)}
 
 
-_COUNT_BEFORE = re.compile(r"\bcells?\s+(?:\w+\s+){0,4}$", re.I)
+_NUMWORD = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9,
+            "ten": 10}
+_NUM = r"(\d+|" + "|".join(_NUMWORD) + r")"
+# A phrase that COUNTS cells ("only 3 cells supporting X over Y", "no cells meeting the threshold
+# to support Y over X") states no direction. It needs a number or quantifier before "cells":
+# "Supporting cells pushed the model towards X over Y in ..." / "The cells that pushed ..." are
+# direction claims about the listed cells (set A: 7023, 7205, 17294 had their signs unchecked).
+_COUNT_BEFORE = re.compile(rf"\b(?:{_NUM[1:-1]}|few|several|only)\s+"
+                           rf"(?:\w+\s+){{0,2}}cells?\s+(?:\w+\s+){{0,4}}$|"
+                           rf"\b(?:no|none\s+of\s+the|not\s+any)\s+(?:\w+\s+){{0,2}}cells?\s+(?:\w+\s+){{0,7}}$", re.I)
+# "the evidence supporting X over Y is weak", "very weak supporting evidence for X over Y",
+# "evidence towards X over Y is limited": a remark on the STRENGTH of the evidence, not a claim
+# that the evidence (or a region) pushed the model towards X (set A: 11505, 19599, 7653, 889).
+_WEAK = r"(?:weak\w*|limited|modest|minimal|sparse|scant|small|marginal|little|mixed|inconclusive|balanced)"
+_STRENGTH_BEFORE = re.compile(rf"\b{_WEAK}\s+(?:\w+\s+){{0,3}}?(?:evidence|attribution|support)\w*\s+(?:\w+\s+){{0,2}}$", re.I)
+_STRENGTH_AFTER = re.compile(rf"^\W*(?:\w+\W+){{0,3}}?(?:is|was|are|were|remains?|appears?|seems?)\s+"
+                             rf"(?:\w+\s+){{0,2}}?{_WEAK}\b", re.I)
+_EVIDENCE_SUBJ = re.compile(r"\b(?:evidence|attribution|support\w*)\s+(?:\w+\s+){0,2}$", re.I)
 
 
 def extract_direction(text: str, pred: str, contrast: str) -> Optional[str]:
@@ -101,24 +138,69 @@ def extract_direction(text: str, pred: str, contrast: str) -> Optional[str]:
     rx = re.compile(rf"(?:towards?|favou?r\w*|support\w*|argu\w*\s+for|for)\s+(?:the\s+)?(?:class\s+)?"
                     rf"\(?({names})\)?(?:\s+(?:rather\s+than|over|versus|vs\.?)|,?\s+not(?:\s+for|\s+towards?)?)"
                     rf"\s+(?:the\s+)?\(?({names})\)?")
-    seen = set()
+    seen, spans = set(), []
     for m in rx.finditer(t):
-        if _COUNT_BEFORE.search(t[max(0, m.start() - 40):m.start()]):
+        before = t[max(0, m.start() - 80):m.start()]
+        spans.append((m.start(), m.end()))
+        if _COUNT_BEFORE.search(before) or _is_strength(t, m):
             continue
         x, y = m.group(1), m.group(2)
         if (x, y) == (pred, contrast):
             seen.add("supports")
         elif (x, y) == (contrast, pred):
             seen.add("opposes")
+    if seen:
+        # "limb leads pushed towards NORM over MI, while anterior leads pushed towards MI": a bare
+        # "towards Y" in ANOTHER clause states the other direction (set A: 7205)
+        for m in re.finditer(rf"\btowards?\s+(?:the\s+)?\(?({names})\)?", t):
+            if any(a <= m.start() < b for a, b in spans):
+                continue
+            seen.add("supports" if m.group(1) == pred else "opposes" if m.group(1) == contrast else "x")
+        seen.discard("x")
     if len(seen) == 1:
         return seen.pop()
     return "mixed" if seen else None
+
+
+def _is_strength(t: str, m) -> bool:
+    before = t[max(0, m.start() - 60):m.start()]
+    if _STRENGTH_BEFORE.search(before):
+        return True
+    return bool(_EVIDENCE_SUBJ.search(before) and _STRENGTH_AFTER.search(t[m.end():m.end() + 60]))
+
+
+def strength_remark(text: str, pred: str, contrast: str) -> bool:
+    """True if the sentence describes the STRENGTH of the evidence for pred over contrast
+    ("attribution evidence towards X over Y is weak") rather than a direction."""
+    t = _strip_tags(text)
+    names = "|".join(CLASS_NAMES)
+    rx = re.compile(rf"(?:towards?|favou?r\w*|support\w*|for)\s+(?:the\s+)?\(?({names})\)?\s+"
+                    rf"(?:scoring\s+higher\s+than|over|rather\s+than|versus|vs\.?)\s+(?:the\s+)?\(?({names})\)?")
+    return any(_is_strength(t, m) for m in rx.finditer(t)) or bool(
+        re.search(rf"\b(?:evidence|attribution)\b[^.;]{{0,60}}\b(?:is|was|remains)\s+(?:\w+\s+)?{_WEAK}", t, re.I))
+
+
+def cell_counts(text: str):
+    """Stated cell counts: [(n, "supporting" | "opposing")] from "5 supporting cells",
+    "only 3 cells pushed the model towards X over Y" is NOT read here (role from wording only)."""
+    t = _strip_tags(text)
+    out = []
+    for m in re.finditer(rf"\b{_NUM}\s+(supporting|opposing)\s+cells?\b", t, re.I):
+        n = m.group(1).lower()
+        out.append((int(n) if n.isdigit() else _NUMWORD[n], m.group(2).lower()))
+    return out
 
 
 _CLAUSE_SPLIT = re.compile(r";|\bwhile\b|\bwhereas\b|\bbut\b|\bexcept\b|\bhowever\b", re.I)
 _POST_NEG = re.compile(r"^\W*(?:\w+\W+){0,3}?(?:(?:is|are|was|were)\s+)?(?:not|no)\s+(?:\w+\s+)?"
                        r"(?:met|present|seen|reached|fulfilled|satisfied|observed|measured|shown)\b|"
                        r"^\W*(?:\w+\W+){0,3}?(?:absent|not met)\b", re.I)
+
+
+_POST_NEG_ANY = re.compile(r"\b(?:is|are|was|were)\s+not\s+(?:\w+\s+)?(?:met|present|seen|reached|fulfilled|"
+                           r"satisfied|observed|shown)\b|\bnot\s+met\b|\bare\s+absent\b|\bis\s+absent\b", re.I)
+_POLARITY = re.compile(r"\b(?:upright|positive\s+T|normal|isoelectric|biphasic|within\s+(?:normal\s+)?(?:limits|"
+                       r"thresholds))\b", re.I)
 
 
 def extract_findings(text: str) -> List[Finding]:
@@ -130,18 +212,40 @@ def extract_findings(text: str) -> List[Finding]:
         clauses.append((pos, m.start()))
         pos = m.end()
     clauses.append((pos, len(t)))
+    # every finding mention and every polarity word, to bound negation and lead scope
+    marks = sorted([(m.start(), m.end(), kind) for kind, rx in _FINDINGS.items() for m in rx.finditer(t)] +
+                   [(m.start(), m.end(), "polarity") for m in _POLARITY.finditer(t)])
     out = []
     for kind, rx in _FINDINGS.items():
         for m in rx.finditer(t):
             a, b = next((c for c in clauses if c[0] <= m.start() < c[1]), (0, len(t)))
+            if is_method_remark(t[a:b]):
+                continue
             before = t[max(a, m.start() - 40):m.start()]
             before = re.split(r"[:,]", before)[-1]
-            after = t[m.end():min(b, m.end() + 40)]
-            neg = bool(re.search(_NEG, before, re.I)) or bool(_POST_NEG.search(after))
-            leads = extract_leads(t[a:b]) or None
-            out.append(Finding(kind, neg, leads))
+            # negation after the noun may come after other mentions of the SAME finding
+            # ("Sokolow-Lyon (2.24 mV) and Cornell (1.40 mV) criteria were not met"), but stops at a
+            # different finding or a polarity word (set A: 12168, 17294, 19599, 7023)
+            nxt = [s0 for s0, _, k in marks if s0 >= m.end() and k != kind and k != "polarity"]
+            stop = min([b] + nxt)
+            after = t[m.end():stop]
+            neg = bool(re.search(_NEG, before, re.I)) or bool(_POST_NEG.search(after[:40])) or \
+                bool(_POST_NEG_ANY.search(after))
+            # leads: the stretch between the previous and the next DIFFERENT finding / polarity word
+            # ("T inverted in aVR and aVL, upright in II ..." -> aVR, aVL; set A: 946)
+            prev_b = max([a] + [e0 for s0, e0, k in marks if e0 <= m.start() and k != kind])
+            next_b = min([b] + [s0 for s0, _, k in marks if s0 >= m.end() and k != kind])
+            leads = extract_leads(t[prev_b:next_b]) or extract_leads(t[a:b]) or None
+            detail = None
+            if kind == "lvh_voltage":
+                span = t[a:b]
+                detail = {n for n, r in (("sokolow", r"\bSokolow"), ("cornell", r"\bCornell")) if re.search(r, span, re.I)}
+            out.append(Finding(kind, neg, leads, detail or None))
             break
     return out
+
+
+_UNDELINEATED = re.compile(r"\bundelineated(?:\s+samples?)?\b|\bunknown\s+region\b", re.I)
 
 
 def _mentions(text: str):
@@ -157,7 +261,14 @@ def _mentions(text: str):
             out.append((m.start(), m.end(), "lead", m.group(0)))
     for name, rx in _SEGMENT_PATTERNS:
         out += [(m.start(), m.end(), "seg", name) for m in rx.finditer(masked)]
-    return sorted(out)
+    # "lead V6, undelineated samples": a cell with no segment; pairs as segment None (set A: 7023)
+    out += [(m.start(), m.end(), "seg", None) for m in _UNDELINEATED.finditer(masked)]
+    return sorted(out, key=lambda x: (x[0], x[1]))
+
+
+_BIND_FIRST = re.compile(r"\s*(?:complex(?:es)?|segments?|waves?|samples?|intervals?)?\s*(?:in|of|at|from|across|"
+                         r"within)\s+(?:the\s+)?(?:leads?\s+)?", re.I)
+_BIND_NEXT = re.compile(r"\s*(?:,\s*(?:and\s+|or\s+)?|\s+and\s+|\s+or\s+)(?:leads?\s+)?", re.I)
 
 
 def extract_cells(text: str):
@@ -173,7 +284,27 @@ def extract_cells(text: str):
     pairs, used = set(), set()
     if not segs:
         return pairs, {l[3] for l in leads}, set()
+    t = _strip_classes(_strip_tags(text))
+    # a segment followed by "in / of / at (lead|leads)" binds the lead list that follows it:
+    # "the QRS complex of leads V1, V5, and I, alongside undelineated samples in lead V6"
+    # -> (V1, QRS), (V5, QRS), (I, QRS), (V6, undelineated)   (set A: 7023)
+    bound = {}
+    for sg in segs:
+        nxt = [l for l in leads if l[0] >= sg[1]]
+        gap_end = sg[1]
+        for i, l in enumerate(nxt):
+            gap = t[gap_end:l[0]]
+            cue = _BIND_FIRST if i == 0 else _BIND_NEXT
+            if not cue.fullmatch(gap):
+                break
+            bound.setdefault(l, sg)
+            gap_end = l[1]
+    for l, sg in bound.items():
+        pairs.add((l[3], sg[3]))
+        used.add(sg)
     for l in leads:
+        if l in bound:
+            continue
         def dist(s):
             return l[0] - s[1] if s[1] <= l[0] else s[0] - l[1]
         best = min(segs, key=dist)
