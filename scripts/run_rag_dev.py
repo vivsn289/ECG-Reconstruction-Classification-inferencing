@@ -167,7 +167,7 @@ def main(argv=None):
     ap.add_argument("--no-features", action="store_true", help="omit Block 3 (measured features)")
     ap.add_argument("--dry-run", action="store_true", help="build and save prompts; no LLM call")
     ap.add_argument("--no-cache", action="store_true", help="ignore the LLM response cache")
-    ap.add_argument("--case-dir", default=None, help="case index directory (default data/indices/case)")
+    ap.add_argument("--case-dir", default=None, help="case index directory (default data/indices/<config CASE_INDEX_NAME>, i.e. case_v2)")
     ap.add_argument("--checkpoint", default=MODEL_CHECKPOINT)
     ap.add_argument("--allow-dirty", action="store_true", help="development only; never report these numbers")
     args = ap.parse_args(argv)
