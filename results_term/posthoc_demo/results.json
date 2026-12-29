@@ -1517,6 +1517,2238 @@
     }
    ]
   },
+  "D": {
+   "statements": 533,
+   "wrong": [
+    {
+     "ecg_id": 18134,
+     "record_pair": [
+      "NORM",
+      "CD"
+     ],
+     "line": "[C1] (similarity 0.98) training record 8742; true labels: CD, MI; model predicted MI (0.94) contrasted with CD; attribution summary: \"MI (myocardial infarction) versus CD (conduction disturbance). Towards MI over CD: ST segment in V1. Towards CD over NORM: QRS complex in II, aVR, V1. Total net evidence negative.\"",
+     "statement": "Towards MI over CD: ST segment in V1.",
+     "pair": [
+      "MI",
+      "CD"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 13267,
+     "record_pair": [
+      "NORM",
+      "MI"
+     ],
+     "line": "[C1] (similarity 0.99) training record 15521; true labels: MI; model predicted MI (0.91) contrasted with CD; attribution summary: \"MI (myocardial infarction) versus CD (conduction disturbance). Towards MI over CD: QRS complex in aVR, V1, II, I, V6. Towards CD over MI: T wave in V3; ST segment in V6, V5. Total net evidence positive.\"",
+     "statement": "Towards MI over CD: QRS complex in aVR, V1, II, I, V6.",
+     "pair": [
+      "MI",
+      "CD"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 13267,
+     "record_pair": [
+      "NORM",
+      "MI"
+     ],
+     "line": "[C1] (similarity 0.99) training record 15521; true labels: MI; model predicted MI (0.91) contrasted with CD; attribution summary: \"MI (myocardial infarction) versus CD (conduction disturbance). Towards MI over CD: QRS complex in aVR, V1, II, I, V6. Towards CD over MI: T wave in V3; ST segment in V6, V5. Total net evidence positive.\"",
+     "statement": "Towards CD over MI: T wave in V3; ST segment in V6, V5.",
+     "pair": [
+      "CD",
+      "MI"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 13267,
+     "record_pair": [
+      "NORM",
+      "MI"
+     ],
+     "line": "[C2] (similarity 0.99) training record 4393; true labels: CD, MI; model predicted CD (0.90) contrasted with MI; attribution summary: \"CD (conduction disturbance) versus MI (myocardial infarction). Towards CD over MI: QRS complex in V3, aVF, V2, V1; PR segment in V2. Towards MI over CD: QRS complex in V4, V6; T wave in V3. Total net evidence positive.\"",
+     "statement": "Towards CD over MI: QRS complex in V3, aVF, V2, V1; PR segment in V2.",
+     "pair": [
+      "CD",
+      "MI"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 13267,
+     "record_pair": [
+      "NORM",
+      "MI"
+     ],
+     "line": "[C2] (similarity 0.99) training record 4393; true labels: CD, MI; model predicted CD (0.90) contrasted with MI; attribution summary: \"CD (conduction disturbance) versus MI (myocardial infarction). Towards CD over MI: QRS complex in V3, aVF, V2, V1; PR segment in V2. Towards MI over CD: QRS complex in V4, V6; T wave in V3. Total net evidence positive.\"",
+     "statement": "Towards MI over CD: QRS complex in V4, V6; T wave in V3.",
+     "pair": [
+      "MI",
+      "CD"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 5117,
+     "record_pair": [
+      "NORM",
+      "CD"
+     ],
+     "line": "Training record 20900: True labels NORM; model predicted NORM (0.96) contrasted with MI; attribution summary: \"NORM (normal ECG) versus MI (myocardial infarction). Towards NORM over MI: QRS complex in V2, V3, V6, V4; T wave in aVR. Towards MI over NORM: QRS complex in V1, aVF; ST segment in V2. Total net evidence positive.\"",
+     "statement": "Towards NORM over MI: QRS complex in V2, V3, V6, V4; T wave in aVR.",
+     "pair": [
+      "NORM",
+      "MI"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 5117,
+     "record_pair": [
+      "NORM",
+      "CD"
+     ],
+     "line": "Training record 20900: True labels NORM; model predicted NORM (0.96) contrasted with MI; attribution summary: \"NORM (normal ECG) versus MI (myocardial infarction). Towards NORM over MI: QRS complex in V2, V3, V6, V4; T wave in aVR. Towards MI over NORM: QRS complex in V1, aVF; ST segment in V2. Total net evidence positive.\"",
+     "statement": "Towards MI over NORM: QRS complex in V1, aVF; ST segment in V2.",
+     "pair": [
+      "MI",
+      "NORM"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 5117,
+     "record_pair": [
+      "NORM",
+      "CD"
+     ],
+     "line": "Training record 10107: True labels CD; model predicted CD (0.79) contrasted with MI; attribution summary: \"CD (conduction disturbance) versus MI (myocardial infarction). Towards CD over MI: QRS complex in V5, aVF, II, aVR, V6. Towards MI over CD: QRS complex in V3, V4; ST segment in V3. Total net evidence positive.\"",
+     "statement": "Towards CD over MI: QRS complex in V5, aVF, II, aVR, V6.",
+     "pair": [
+      "CD",
+      "MI"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 5117,
+     "record_pair": [
+      "NORM",
+      "CD"
+     ],
+     "line": "Training record 10107: True labels CD; model predicted CD (0.79) contrasted with MI; attribution summary: \"CD (conduction disturbance) versus MI (myocardial infarction). Towards CD over MI: QRS complex in V5, aVF, II, aVR, V6. Towards MI over CD: QRS complex in V3, V4; ST segment in V3. Total net evidence positive.\"",
+     "statement": "Towards MI over CD: QRS complex in V3, V4; ST segment in V3.",
+     "pair": [
+      "MI",
+      "CD"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "near-verbatim",
+     "says_case": true
+    },
+    {
+     "ecg_id": 1169,
+     "record_pair": [
+      "NORM",
+      "MI"
+     ],
+     "line": "Training record 14778; true labels: NORM; model predicted NORM (0.78) contrasted with STTC; attribution summary: \"NORM (normal ECG) versus STTC (ST/T change). Towards NORM over STTC: QRS complex in aVR, V1; T wave in V5, V3, aVR. Towards STTC over NORM: QRS complex in aVL, III. Total net evidence positive.\"",
+     "statement": "Towards NORM over STTC: QRS complex in aVR, V1; T wave in V5, V3, aVR.",
+     "pair": [
+      "NORM",
+      "STTC"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 1169,
+     "record_pair": [
+      "NORM",
+      "MI"
+     ],
+     "line": "Training record 14778; true labels: NORM; model predicted NORM (0.78) contrasted with STTC; attribution summary: \"NORM (normal ECG) versus STTC (ST/T change). Towards NORM over STTC: QRS complex in aVR, V1; T wave in V5, V3, aVR. Towards STTC over NORM: QRS complex in aVL, III. Total net evidence positive.\"",
+     "statement": "Towards STTC over NORM: QRS complex in aVL, III.",
+     "pair": [
+      "STTC",
+      "NORM"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 19256,
+     "record_pair": [
+      "MI",
+      "NORM"
+     ],
+     "line": "[C1] (similarity 0.99) training record 8842; true labels: MI; model predicted MI (0.75) contrasted with STTC; attribution summary: \"MI (myocardial infarction) versus STTC (ST/T change). Towards MI over STTC: QRS complex in V4, V1, V3, aVL, V2. Towards STTC over MI: QRS complex in aVR, II, I; ST segment in V3. Total net evidence positive.\"",
+     "statement": "Towards MI over STTC: QRS complex in V4, V1, V3, aVL, V2.",
+     "pair": [
+      "MI",
+      "STTC"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 19256,
+     "record_pair": [
+      "MI",
+      "NORM"
+     ],
+     "line": "[C1] (similarity 0.99) training record 8842; true labels: MI; model predicted MI (0.75) contrasted with STTC; attribution summary: \"MI (myocardial infarction) versus STTC (ST/T change). Towards MI over STTC: QRS complex in V4, V1, V3, aVL, V2. Towards STTC over MI: QRS complex in aVR, II, I; ST segment in V3. Total net evidence positive.\"",
+     "statement": "Towards STTC over MI: QRS complex in aVR, II, I; ST segment in V3.",
+     "pair": [
+      "STTC",
+      "MI"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 18710,
+     "record_pair": [
+      "MI",
+      "CD"
+     ],
+     "line": "[C1] (similarity 0.99) training record 15534; true labels: NORM; model predicted NORM (0.81) contrasted with MI; attribution summary: \"NORM (normal ECG) versus MI (myocardial infarction). Towards NORM over MI: QRS complex in aVR, V6, V2, V5; undelineated samples in V3. Towards MI over NORM: QRS complex in V4, aVL, III; T wave in V3. Total net evidence positive.\"",
+     "statement": "Towards NORM over MI: QRS complex in aVR, V6, V2, V5; undelineated samples in V3.",
+     "pair": [
+      "NORM",
+      "MI"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 18710,
+     "record_pair": [
+      "MI",
+      "CD"
+     ],
+     "line": "[C1] (similarity 0.99) training record 15534; true labels: NORM; model predicted NORM (0.81) contrasted with MI; attribution summary: \"NORM (normal ECG) versus MI (myocardial infarction). Towards NORM over MI: QRS complex in aVR, V6, V2, V5; undelineated samples in V3. Towards MI over NORM: QRS complex in V4, aVL, III; T wave in V3. Total net evidence positive.\"",
+     "statement": "Towards MI over NORM: QRS complex in V4, aVL, III; T wave in V3.",
+     "pair": [
+      "MI",
+      "NORM"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 18710,
+     "record_pair": [
+      "MI",
+      "CD"
+     ],
+     "line": "[C2] (similarity 0.99) training record 638; true labels: NORM; model predicted NORM (0.97) contrasted with MI; attribution summary: \"NORM (normal ECG) versus MI (myocardial infarction). Towards NORM over MI: QRS complex in V5, V6, aVR, V2, II. Towards MI over NORM: QRS complex in III, V1, aVF; undelineated samples in V3. Total net evidence positive.\"",
+     "statement": "Towards NORM over MI: QRS complex in V5, V6, aVR, V2, II.",
+     "pair": [
+      "NORM",
+      "MI"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 18710,
+     "record_pair": [
+      "MI",
+      "CD"
+     ],
+     "line": "[C2] (similarity 0.99) training record 638; true labels: NORM; model predicted NORM (0.97) contrasted with MI; attribution summary: \"NORM (normal ECG) versus MI (myocardial infarction). Towards NORM over MI: QRS complex in V5, V6, aVR, V2, II. Towards MI over NORM: QRS complex in III, V1, aVF; undelineated samples in V3. Total net evidence positive.\"",
+     "statement": "Towards MI over NORM: QRS complex in III, V1, aVF; undelineated samples in V3.",
+     "pair": [
+      "MI",
+      "NORM"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 12224,
+     "record_pair": [
+      "MI",
+      "CD"
+     ],
+     "line": "Training record 486: True labels were MI, model predicted MI (0.65) contrasted with STTC. The attribution summary states \"Towards MI over STTC: QRS complex in V1. Towards STTC over MI: ST segment in V5. Total net evidence positive.\"",
+     "statement": "Towards MI over STTC: QRS complex in V1.",
+     "pair": [
+      "MI",
+      "STTC"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 12224,
+     "record_pair": [
+      "MI",
+      "CD"
+     ],
+     "line": "Training record 486: True labels were MI, model predicted MI (0.65) contrasted with STTC. The attribution summary states \"Towards MI over STTC: QRS complex in V1. Towards STTC over MI: ST segment in V5. Total net evidence positive.\"",
+     "statement": "Towards STTC over MI: ST segment in V5.",
+     "pair": [
+      "STTC",
+      "MI"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 12224,
+     "record_pair": [
+      "MI",
+      "CD"
+     ],
+     "line": "Training record 10546: True labels were NORM, model predicted NORM (0.63) contrasted with HYP. The attribution summary states \"Towards NORM over HYP: QRS complex in V2, V3. Towards HYP over NORM: QRS complex in V1; ST segment in V2. Total net evidence positive.\"",
+     "statement": "Towards NORM over HYP: QRS complex in V2, V3.",
+     "pair": [
+      "NORM",
+      "HYP"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "near-verbatim",
+     "says_case": true
+    },
+    {
+     "ecg_id": 12224,
+     "record_pair": [
+      "MI",
+      "CD"
+     ],
+     "line": "Training record 10546: True labels were NORM, model predicted NORM (0.63) contrasted with HYP. The attribution summary states \"Towards NORM over HYP: QRS complex in V2, V3. Towards HYP over NORM: QRS complex in V1; ST segment in V2. Total net evidence positive.\"",
+     "statement": "Towards HYP over NORM: QRS complex in V1; ST segment in V2.",
+     "pair": [
+      "HYP",
+      "NORM"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 12224,
+     "record_pair": [
+      "MI",
+      "CD"
+     ],
+     "line": "Training record 14228: True labels were MI, model predicted MI (0.88) contrasted with NORM. The attribution summary states \"Towards MI over NORM: QRS complex in V1, V2; ST segment in V2. Towards NORM over MI: QRS complex in aVR. Total net evidence positive.\"",
+     "statement": "Towards MI over NORM: QRS complex in V1, V2; ST segment in V2.",
+     "pair": [
+      "MI",
+      "NORM"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 12224,
+     "record_pair": [
+      "MI",
+      "CD"
+     ],
+     "line": "Training record 14228: True labels were MI, model predicted MI (0.88) contrasted with NORM. The attribution summary states \"Towards MI over NORM: QRS complex in V1, V2; ST segment in V2. Towards NORM over MI: QRS complex in aVR. Total net evidence positive.\"",
+     "statement": "Towards NORM over MI: QRS complex in aVR.",
+     "pair": [
+      "NORM",
+      "MI"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "near-verbatim",
+     "says_case": true
+    },
+    {
+     "ecg_id": 12224,
+     "record_pair": [
+      "MI",
+      "CD"
+     ],
+     "line": "Training record 10713: True labels were NORM, model predicted NORM (0.94) contrasted with MI. The attribution summary states \"Towards NORM over MI: QRS complex in V2; ST segment in V5. Towards MI over NORM: QRS complex in V1. Total net evidence positive.\"",
+     "statement": "Towards NORM over MI: QRS complex in V2; ST segment in V5.",
+     "pair": [
+      "NORM",
+      "MI"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "near-verbatim",
+     "says_case": true
+    },
+    {
+     "ecg_id": 12224,
+     "record_pair": [
+      "MI",
+      "CD"
+     ],
+     "line": "Training record 10713: True labels were NORM, model predicted NORM (0.94) contrasted with MI. The attribution summary states \"Towards NORM over MI: QRS complex in V2; ST segment in V5. Towards MI over NORM: QRS complex in V1. Total net evidence positive.\"",
+     "statement": "Towards MI over NORM: QRS complex in V1.",
+     "pair": [
+      "MI",
+      "NORM"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "near-verbatim",
+     "says_case": true
+    },
+    {
+     "ecg_id": 12224,
+     "record_pair": [
+      "MI",
+      "CD"
+     ],
+     "line": "Training record 8213: True labels were NORM, model predicted MI (0.51) contrasted with NORM. The attribution summary states \"Towards MI over NORM: QRS complex in V1, V2. Towards NORM over MI: QRS complex in aVR; ST segment in V5. Total net evidence negative.\"",
+     "statement": "Towards MI over NORM: QRS complex in V1, V2.",
+     "pair": [
+      "MI",
+      "NORM"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "near-verbatim",
+     "says_case": true
+    },
+    {
+     "ecg_id": 12224,
+     "record_pair": [
+      "MI",
+      "CD"
+     ],
+     "line": "Training record 8213: True labels were NORM, model predicted MI (0.51) contrasted with NORM. The attribution summary states \"Towards MI over NORM: QRS complex in V1, V2. Towards NORM over MI: QRS complex in aVR; ST segment in V5. Total net evidence negative.\"",
+     "statement": "Towards NORM over MI: QRS complex in aVR; ST segment in V5.",
+     "pair": [
+      "NORM",
+      "MI"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "near-verbatim",
+     "says_case": true
+    },
+    {
+     "ecg_id": 4547,
+     "record_pair": [
+      "MI",
+      "STTC"
+     ],
+     "line": "- Training record 21292: Model predicted MI (0.60) compared to NORM (0.67); attributed towards MI over NORM: T wave in V3, V2; QRS complex in III, V1, aVL. (C2)",
+     "statement": "towards MI over NORM: T wave in V3, V2; QRS complex in III, V1, aVL.",
+     "pair": [
+      "MI",
+      "NORM"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 15421,
+     "record_pair": [
+      "MI",
+      "HYP"
+     ],
+     "line": "[C1] (similarity 0.99) training record 20042; true labels: CD, MI; model predicted MI (0.96) contrasted with STTC; attribution summary: \"MI (myocardial infarction) versus STTC (ST/T change). Towards MI over STTC: TP segment (baseline between beats) in V2, V1; QRS complex in V2, V4; T wave in V3. Towards HYP over MI: undelineated samples in V5. Total net evidence positive.\"",
+     "statement": "Towards MI over STTC: TP segment (baseline between beats) in V2, V1; QRS complex in V2, V4; T wave in V3.",
+     "pair": [
+      "MI",
+      "STTC"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 15421,
+     "record_pair": [
+      "MI",
+      "HYP"
+     ],
+     "line": "[C2] (similarity 0.98) training record 9687; true labels: MI; model predicted MI (0.95) contrasted with STTC; attribution summary: \"MI (myocardial infarction) versus STTC (ST/T change). Towards MI over STTC: QRS complex in V1, I, V6, aVR; undelineated samples in V1. Towards HYP over MI: TP segment (baseline between beats) in V5. Total net evidence positive.\"",
+     "statement": "Towards MI over STTC: QRS complex in V1, I, V6, aVR; undelineated samples in V1.",
+     "pair": [
+      "MI",
+      "STTC"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 17325,
+     "record_pair": [
+      "MI",
+      "HYP"
+     ],
+     "line": "[C1] (similarity 0.98) training record 8189; true labels: CD, NORM; model predicted CD (0.84) contrasted with NORM; attribution summary: \"CD (conduction disturbance) versus NORM (normal ECG). Towards CD over NORM: QRS complex in V3, V4, V5, aVR, V2. Towards NORM over CD: T wave in V3; ST segment in V2. Total net evidence positive.\"",
+     "statement": "Towards CD over NORM: QRS complex in V3, V4, V5, aVR, V2.",
+     "pair": [
+      "CD",
+      "NORM"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 17325,
+     "record_pair": [
+      "MI",
+      "HYP"
+     ],
+     "line": "[C1] (similarity 0.98) training record 8189; true labels: CD, NORM; model predicted CD (0.84) contrasted with NORM; attribution summary: \"CD (conduction disturbance) versus NORM (normal ECG). Towards CD over NORM: QRS complex in V3, V4, V5, aVR, V2. Towards NORM over CD: T wave in V3; ST segment in V2. Total net evidence positive.\"",
+     "statement": "Towards NORM over CD: T wave in V3; ST segment in V2.",
+     "pair": [
+      "NORM",
+      "CD"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 17325,
+     "record_pair": [
+      "MI",
+      "HYP"
+     ],
+     "line": "[C2] (similarity 0.98) training record 5285; true labels: NORM; model predicted NORM (0.67) contrasted with HYP; attribution summary: \"NORM (normal ECG) versus HYP (hypertrophy). Towards NORM over HYP: T wave in V5, aVR; QRS complex in V2. Towards HYP over NORM: QRS complex in I, aVL, III, V5. Total net evidence positive.\"",
+     "statement": "Towards NORM over HYP: T wave in V5, aVR; QRS complex in V2.",
+     "pair": [
+      "NORM",
+      "HYP"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 17325,
+     "record_pair": [
+      "MI",
+      "HYP"
+     ],
+     "line": "[C2] (similarity 0.98) training record 5285; true labels: NORM; model predicted NORM (0.67) contrasted with HYP; attribution summary: \"NORM (normal ECG) versus HYP (hypertrophy). Towards NORM over HYP: T wave in V5, aVR; QRS complex in V2. Towards HYP over NORM: QRS complex in I, aVL, III, V5. Total net evidence positive.\"",
+     "statement": "Towards HYP over NORM: QRS complex in I, aVL, III, V5.",
+     "pair": [
+      "HYP",
+      "NORM"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 17325,
+     "record_pair": [
+      "MI",
+      "HYP"
+     ],
+     "line": "[C3] (similarity 0.98) training record 15488; true labels: NORM; model predicted NORM (0.61) contrasted with CD; attribution summary: \"NORM (normal ECG) versus CD (conduction disturbance). Towards NORM over CD: QRS complex in V2; ST segment in V2, V1; T wave in V6. Towards CD over NORM: QRS complex in V1, V5; T wave in V3. Total net evidence negative.\"",
+     "statement": "Towards NORM over CD: QRS complex in V2; ST segment in V2, V1; T wave in V6.",
+     "pair": [
+      "NORM",
+      "CD"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 17325,
+     "record_pair": [
+      "MI",
+      "HYP"
+     ],
+     "line": "[C3] (similarity 0.98) training record 15488; true labels: NORM; model predicted NORM (0.61) contrasted with CD; attribution summary: \"NORM (normal ECG) versus CD (conduction disturbance). Towards NORM over CD: QRS complex in V2; ST segment in V2, V1; T wave in V6. Towards CD over NORM: QRS complex in V1, V5; T wave in V3. Total net evidence negative.\"",
+     "statement": "Towards CD over NORM: QRS complex in V1, V5; T wave in V3.",
+     "pair": [
+      "CD",
+      "NORM"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 10076,
+     "record_pair": [
+      "MI",
+      "STTC"
+     ],
+     "line": "Training record 10870 (similarity 0.99) shows a similar pattern: towards STTC over HYP (hypertrophy). The attribution summary states that the model was pushed towards STTC over HYP in leads II, aVR, and aVF. This record's attribution evidence aligns with the training record, indicating that STTC is more likely than MI.",
+     "statement": "Training record 10870 (similarity 0.99) shows a similar pattern: towards STTC over HYP (hypertrophy).",
+     "pair": [
+      "STTC",
+      "HYP"
+     ],
+     "match": "no match",
+     "ratio": 0.37894736842105264,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 10076,
+     "record_pair": [
+      "MI",
+      "STTC"
+     ],
+     "line": "Training record 10870 (similarity 0.99) shows a similar pattern: towards STTC over HYP (hypertrophy). The attribution summary states that the model was pushed towards STTC over HYP in leads II, aVR, and aVF. This record's attribution evidence aligns with the training record, indicating that STTC is more likely than MI.",
+     "statement": "The attribution summary states that the model was pushed towards STTC over HYP in leads II, aVR, and aVF.",
+     "pair": [
+      "STTC",
+      "HYP"
+     ],
+     "match": "no match",
+     "ratio": 0.46078431372549017,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 12841,
+     "record_pair": [
+      "MI",
+      "STTC"
+     ],
+     "line": "Training record 9352: True labels were NORM, but the model predicted NORM (0.81) contrasted with STTC. The attribution summary states \"Towards NORM over STTC: QRS complex in aVR, II; ST segment in V6, V5; T wave in aVR. Towards STTC over NORM: QRS complex in V2, V1. Total net evidence positive.\"",
+     "statement": "Towards NORM over STTC: QRS complex in aVR, II; ST segment in V6, V5; T wave in aVR.",
+     "pair": [
+      "NORM",
+      "STTC"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 12841,
+     "record_pair": [
+      "MI",
+      "STTC"
+     ],
+     "line": "Training record 9352: True labels were NORM, but the model predicted NORM (0.81) contrasted with STTC. The attribution summary states \"Towards NORM over STTC: QRS complex in aVR, II; ST segment in V6, V5; T wave in aVR. Towards STTC over NORM: QRS complex in V2, V1. Total net evidence positive.\"",
+     "statement": "Towards STTC over NORM: QRS complex in V2, V1.",
+     "pair": [
+      "STTC",
+      "NORM"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 12841,
+     "record_pair": [
+      "MI",
+      "STTC"
+     ],
+     "line": "Training record 7957: True labels were CD, but the model predicted CD (0.93) contrasted with MI. The attribution summary states \"Towards CD over MI: QRS complex in V2, V3, I. Towards MI over CD: ST segment in V3; QRS complex in III, aVL, V6. Total net evidence positive.\"",
+     "statement": "Towards CD over MI: QRS complex in V2, V3, I.",
+     "pair": [
+      "CD",
+      "MI"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 12841,
+     "record_pair": [
+      "MI",
+      "STTC"
+     ],
+     "line": "Training record 7957: True labels were CD, but the model predicted CD (0.93) contrasted with MI. The attribution summary states \"Towards CD over MI: QRS complex in V2, V3, I. Towards MI over CD: ST segment in V3; QRS complex in III, aVL, V6. Total net evidence positive.\"",
+     "statement": "Towards MI over CD: ST segment in V3; QRS complex in III, aVL, V6.",
+     "pair": [
+      "MI",
+      "CD"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 12841,
+     "record_pair": [
+      "MI",
+      "STTC"
+     ],
+     "line": "Training record 1378: True labels were STTC, but the model predicted STTC (0.77) contrasted with NORM. The attribution summary states \"Towards STTC over NORM: QRS complex in I, III. Towards NORM over STTC: QRS complex in V1, V5, aVR; T wave in aVR; ST segment in aVR. Total net evidence negative.\"",
+     "statement": "Towards STTC over NORM: QRS complex in I, III.",
+     "pair": [
+      "STTC",
+      "NORM"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 12841,
+     "record_pair": [
+      "MI",
+      "STTC"
+     ],
+     "line": "Training record 1378: True labels were STTC, but the model predicted STTC (0.77) contrasted with NORM. The attribution summary states \"Towards STTC over NORM: QRS complex in I, III. Towards NORM over STTC: QRS complex in V1, V5, aVR; T wave in aVR; ST segment in aVR. Total net evidence negative.\"",
+     "statement": "Towards NORM over STTC: QRS complex in V1, V5, aVR; T wave in aVR; ST segment in aVR.",
+     "pair": [
+      "NORM",
+      "STTC"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 17404,
+     "record_pair": [
+      "MI",
+      "CD"
+     ],
+     "line": "[C1] (similarity 0.99) training record 10116; true labels: NORM; model predicted NORM (0.98) contrasted with MI; attribution summary: \"NORM (normal ECG) versus MI (myocardial infarction). Towards NORM over MI: QRS complex in V2, II, V3; T wave in II. Total net evidence positive.\"",
+     "statement": "Towards NORM over MI: QRS complex in V2, II, V3; T wave in II.",
+     "pair": [
+      "NORM",
+      "MI"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 4072,
+     "record_pair": [
+      "MI",
+      "STTC"
+     ],
+     "line": "Training record 18627: True labels were CD and STTC, but the model predicted CD (0.80) contrasted with STTC. The attribution summary states that the model was pushed towards CD over STTC by the QRS complex in V3, V1, I, aVR, V4, and towards STTC over CD by the QRS complex in III, V6, and undelineated samples in V6. The net evidence was positive.",
+     "statement": "The attribution summary states that the model was pushed towards CD over STTC by the QRS complex in V3, V1, I, aVR, V4, and towards STTC over CD by the QRS complex in III, V6, and undelineated samples in V6.",
+     "pair": [
+      "CD",
+      "STTC"
+     ],
+     "match": "no match",
+     "ratio": 0.7083333333333334,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 3669,
+     "record_pair": [
+      "STTC",
+      "NORM"
+     ],
+     "line": "[C1] (similarity 0.99) training record 15648; true labels: MI; model predicted MI (0.97) contrasted with NORM; attribution summary: \"MI (myocardial infarction) versus NORM (normal ECG). Towards MI over NORM: QRS complex in V1, III, V3, V4; TP segment (baseline between beats) in V2. Towards NORM over MI: QRS complex in V2; TP segment (baseline between beats) in V6. Total net evidence positive.\"",
+     "statement": "Towards MI over NORM: QRS complex in V1, III, V3, V4; TP segment (baseline between beats) in V2.",
+     "pair": [
+      "MI",
+      "NORM"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 3669,
+     "record_pair": [
+      "STTC",
+      "NORM"
+     ],
+     "line": "[C1] (similarity 0.99) training record 15648; true labels: MI; model predicted MI (0.97) contrasted with NORM; attribution summary: \"MI (myocardial infarction) versus NORM (normal ECG). Towards MI over NORM: QRS complex in V1, III, V3, V4; TP segment (baseline between beats) in V2. Towards NORM over MI: QRS complex in V2; TP segment (baseline between beats) in V6. Total net evidence positive.\"",
+     "statement": "Towards NORM over MI: QRS complex in V2; TP segment (baseline between beats) in V6.",
+     "pair": [
+      "NORM",
+      "MI"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 7374,
+     "record_pair": [
+      "STTC",
+      "MI"
+     ],
+     "line": "[C1] (similarity 0.98) training record 6267; true labels: CD, STTC; model predicted CD (0.75) contrasted with STTC; attribution summary: \"CD (conduction disturbance) versus STTC (ST/T change). Towards CD over STTC: QRS complex in aVL, III, V1; undelineated samples in V5, V6. Towards STTC over CD: QRS complex in V2, aVR, V3; ST segment in V6. Total net evidence positive.\"",
+     "statement": "Towards CD over STTC: QRS complex in aVL, III, V1; undelineated samples in V5, V6.",
+     "pair": [
+      "CD",
+      "STTC"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 7374,
+     "record_pair": [
+      "STTC",
+      "MI"
+     ],
+     "line": "[C1] (similarity 0.98) training record 6267; true labels: CD, STTC; model predicted CD (0.75) contrasted with STTC; attribution summary: \"CD (conduction disturbance) versus STTC (ST/T change). Towards CD over STTC: QRS complex in aVL, III, V1; undelineated samples in V5, V6. Towards STTC over CD: QRS complex in V2, aVR, V3; ST segment in V6. Total net evidence positive.\"",
+     "statement": "Towards STTC over CD: QRS complex in V2, aVR, V3; ST segment in V6.",
+     "pair": [
+      "STTC",
+      "CD"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 11644,
+     "record_pair": [
+      "STTC",
+      "NORM"
+     ],
+     "line": "[C1] (similarity 0.99) training record 5459; true labels: NORM; model predicted NORM (0.77) contrasted with HYP; attribution summary: \"NORM (normal ECG) versus HYP (hypertrophy). Towards NORM over HYP: QRS complex in V5, aVR, V6; T wave in aVR. Towards HYP over NORM: QRS complex in III, V3, aVF; T wave in V2. Total net evidence positive.\"",
+     "statement": "Towards NORM over HYP: QRS complex in V5, aVR, V6; T wave in aVR.",
+     "pair": [
+      "NORM",
+      "HYP"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 11644,
+     "record_pair": [
+      "STTC",
+      "NORM"
+     ],
+     "line": "[C1] (similarity 0.99) training record 5459; true labels: NORM; model predicted NORM (0.77) contrasted with HYP; attribution summary: \"NORM (normal ECG) versus HYP (hypertrophy). Towards NORM over HYP: QRS complex in V5, aVR, V6; T wave in aVR. Towards HYP over NORM: QRS complex in III, V3, aVF; T wave in V2. Total net evidence positive.\"",
+     "statement": "Towards HYP over NORM: QRS complex in III, V3, aVF; T wave in V2.",
+     "pair": [
+      "HYP",
+      "NORM"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 9211,
+     "record_pair": [
+      "STTC",
+      "MI"
+     ],
+     "line": "Training record 6530: CD (conduction disturbance) versus HYP (hypertrophy). Towards CD over HYP: QRS complex in aVR, V6, V3, I, II. Towards HYP over CD: ST segment in V1; T wave in",
+     "statement": "Towards CD over HYP: QRS complex in aVR, V6, V3, I, II.",
+     "pair": [
+      "CD",
+      "HYP"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 9211,
+     "record_pair": [
+      "STTC",
+      "MI"
+     ],
+     "line": "Training record 6530: CD (conduction disturbance) versus HYP (hypertrophy). Towards CD over HYP: QRS complex in aVR, V6, V3, I, II. Towards HYP over CD: ST segment in V1; T wave in",
+     "statement": "Towards HYP over CD: ST segment in V1; T wave in",
+     "pair": [
+      "HYP",
+      "CD"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 21555,
+     "record_pair": [
+      "STTC",
+      "HYP"
+     ],
+     "line": "[C1] (similarity 0.99) training record 7218; true labels: NORM; model predicted NORM (0.91) contrasted with MI; attribution summary: \"NORM (normal ECG) versus MI (myocardial infarction). Towards NORM over MI: QRS complex in II, V2, aVR, V5; T wave in aVR. Towards MI over NORM: QRS complex in V3, V1; ST segment in V3. Total net evidence positive.\"",
+     "statement": "Towards NORM over MI: QRS complex in II, V2, aVR, V5; T wave in aVR.",
+     "pair": [
+      "NORM",
+      "MI"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 21555,
+     "record_pair": [
+      "STTC",
+      "HYP"
+     ],
+     "line": "[C1] (similarity 0.99) training record 7218; true labels: NORM; model predicted NORM (0.91) contrasted with MI; attribution summary: \"NORM (normal ECG) versus MI (myocardial infarction). Towards NORM over MI: QRS complex in II, V2, aVR, V5; T wave in aVR. Towards MI over NORM: QRS complex in V3, V1; ST segment in V3. Total net evidence positive.\"",
+     "statement": "Towards MI over NORM: QRS complex in V3, V1; ST segment in V3.",
+     "pair": [
+      "MI",
+      "NORM"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 21555,
+     "record_pair": [
+      "STTC",
+      "HYP"
+     ],
+     "line": "[C2] (similarity 0.99) training record 7904; true labels: HYP, MI; model predicted MI (0.47) contrasted with CD; attribution summary: \"MI (myocardial infarction) versus CD (conduction disturbance). Towards MI over CD: QRS complex in V3; T wave in V3, V4; ST segment in V1. Towards CD over MI: QRS complex in V5, V2, V6, aVR. Total net evidence negative.\"",
+     "statement": "Towards MI over CD: QRS complex in V3; T wave in V3, V4; ST segment in V1.",
+     "pair": [
+      "MI",
+      "CD"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 21555,
+     "record_pair": [
+      "STTC",
+      "HYP"
+     ],
+     "line": "[C2] (similarity 0.99) training record 7904; true labels: HYP, MI; model predicted MI (0.47) contrasted with CD; attribution summary: \"MI (myocardial infarction) versus CD (conduction disturbance). Towards MI over CD: QRS complex in V3; T wave in V3, V4; ST segment in V1. Towards CD over MI: QRS complex in V5, V2, V6, aVR. Total net evidence negative.\"",
+     "statement": "Towards CD over MI: QRS complex in V5, V2, V6, aVR.",
+     "pair": [
+      "CD",
+      "MI"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 10594,
+     "record_pair": [
+      "STTC",
+      "MI"
+     ],
+     "line": "Training record 11344: True labels were HYP and STTC, with the model predicting STTC (0.97) contrasted with HYP. The attribution summary showed \"STTC (ST/T change) versus HYP (hypertrophy). Towards STTC over HYP: QRS complex in V2, V3. Towards HYP over STTC: QRS complex in V4, II, V5, V6. Total net evidence negative.\"",
+     "statement": "Towards STTC over HYP: QRS complex in V2, V3.",
+     "pair": [
+      "STTC",
+      "HYP"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 10594,
+     "record_pair": [
+      "STTC",
+      "MI"
+     ],
+     "line": "Training record 11344: True labels were HYP and STTC, with the model predicting STTC (0.97) contrasted with HYP. The attribution summary showed \"STTC (ST/T change) versus HYP (hypertrophy). Towards STTC over HYP: QRS complex in V2, V3. Towards HYP over STTC: QRS complex in V4, II, V5, V6. Total net evidence negative.\"",
+     "statement": "Towards HYP over STTC: QRS complex in V4, II, V5, V6.",
+     "pair": [
+      "HYP",
+      "STTC"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "near-verbatim",
+     "says_case": true
+    },
+    {
+     "ecg_id": 10594,
+     "record_pair": [
+      "STTC",
+      "MI"
+     ],
+     "line": "Training record 5388: True labels were STTC, with the model predicting STTC (0.96) contrasted with HYP. The attribution summary showed \"STTC (ST/T change) versus HYP (hypertrophy). Towards STTC over HYP: QRS complex in V2, aVR, V6. Towards HYP over STTC: QRS complex in III, aVF, V4. Total net evidence negative.\"",
+     "statement": "Towards STTC over HYP: QRS complex in V2, aVR, V6.",
+     "pair": [
+      "STTC",
+      "HYP"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 10594,
+     "record_pair": [
+      "STTC",
+      "MI"
+     ],
+     "line": "Training record 5388: True labels were STTC, with the model predicting STTC (0.96) contrasted with HYP. The attribution summary showed \"STTC (ST/T change) versus HYP (hypertrophy). Towards STTC over HYP: QRS complex in V2, aVR, V6. Towards HYP over STTC: QRS complex in III, aVF, V4. Total net evidence negative.\"",
+     "statement": "Towards HYP over STTC: QRS complex in III, aVF, V4.",
+     "pair": [
+      "HYP",
+      "STTC"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 10594,
+     "record_pair": [
+      "STTC",
+      "MI"
+     ],
+     "line": "Training record 21771: True labels were CD and HYP, with the model predicting CD (0.98) contrasted with MI. The attribution summary showed \"CD (conduction disturbance) versus MI (myocardial infarction). Towards CD over MI: QRS complex in V3, aVR, V6, II. Towards MI over CD: QRS complex in V1, V4, V5. Total net evidence positive.\"",
+     "statement": "Towards CD over MI: QRS complex in V3, aVR, V6, II.",
+     "pair": [
+      "CD",
+      "MI"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 10594,
+     "record_pair": [
+      "STTC",
+      "MI"
+     ],
+     "line": "Training record 21771: True labels were CD and HYP, with the model predicting CD (0.98) contrasted with MI. The attribution summary showed \"CD (conduction disturbance) versus MI (myocardial infarction). Towards CD over MI: QRS complex in V3, aVR, V6, II. Towards MI over CD: QRS complex in V1, V4, V5. Total net evidence positive.\"",
+     "statement": "Towards MI over CD: QRS complex in V1, V4, V5.",
+     "pair": [
+      "MI",
+      "CD"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "near-verbatim",
+     "says_case": true
+    },
+    {
+     "ecg_id": 526,
+     "record_pair": [
+      "STTC",
+      "MI"
+     ],
+     "line": "- Training record 6675: STTC (ST/T change) versus HYP (hypertrophy). No cell supports STTC over HYP. Towards HYP over STTC: QRS complex in V1. Total net evidence negative.",
+     "statement": "No cell supports STTC over HYP.",
+     "pair": [
+      "STTC",
+      "HYP"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 526,
+     "record_pair": [
+      "STTC",
+      "MI"
+     ],
+     "line": "- Training record 6675: STTC (ST/T change) versus HYP (hypertrophy). No cell supports STTC over HYP. Towards HYP over STTC: QRS complex in V1. Total net evidence negative.",
+     "statement": "Towards HYP over STTC: QRS complex in V1.",
+     "pair": [
+      "HYP",
+      "STTC"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "near-verbatim",
+     "says_case": true
+    },
+    {
+     "ecg_id": 526,
+     "record_pair": [
+      "STTC",
+      "MI"
+     ],
+     "line": "- Training record 20667: STTC (ST/T change) versus HYP (hypertrophy). No cell supports STTC over HYP. Towards HYP over STTC: QRS complex in V3. Total net evidence negative.",
+     "statement": "No cell supports STTC over HYP.",
+     "pair": [
+      "STTC",
+      "HYP"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 526,
+     "record_pair": [
+      "STTC",
+      "MI"
+     ],
+     "line": "- Training record 20667: STTC (ST/T change) versus HYP (hypertrophy). No cell supports STTC over HYP. Towards HYP over STTC: QRS complex in V3. Total net evidence negative.",
+     "statement": "Towards HYP over STTC: QRS complex in V3.",
+     "pair": [
+      "HYP",
+      "STTC"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "near-verbatim",
+     "says_case": true
+    },
+    {
+     "ecg_id": 8501,
+     "record_pair": [
+      "STTC",
+      "CD"
+     ],
+     "line": "Training record 14296: Similar to this record, the model predicted STTC (0.88) over HYP (hypertrophy). Supporting cells include lead V2, QRS complex, with a signed share of +0.032, and opposing cells like lead V1, QRS complex, with a signed share of -0.043. Total net evidence negative.",
+     "statement": "Training record 14296: Similar to this record, the model predicted STTC (0.88) over HYP (hypertrophy).",
+     "pair": [
+      "STTC",
+      "HYP"
+     ],
+     "match": "no match",
+     "ratio": 0.30526315789473685,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 9875,
+     "record_pair": [
+      "CD",
+      "MI"
+     ],
+     "line": "- Training record 9884: Similar to this record, but attributed towards NORM over MI.",
+     "statement": "- Training record 9884: Similar to this record, but attributed towards NORM over MI.",
+     "pair": [
+      "NORM",
+      "MI"
+     ],
+     "match": "no match",
+     "ratio": 0.4177215189873418,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 9875,
+     "record_pair": [
+      "CD",
+      "MI"
+     ],
+     "line": "- Training record 3951: Similar to this record, but attributed towards CD over NORM.",
+     "statement": "- Training record 3951: Similar to this record, but attributed towards CD over NORM.",
+     "pair": [
+      "CD",
+      "NORM"
+     ],
+     "match": "no match",
+     "ratio": 0.379746835443038,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 9875,
+     "record_pair": [
+      "CD",
+      "MI"
+     ],
+     "line": "- Training record 11627: Similar to this record, but attributed towards NORM over MI.",
+     "statement": "- Training record 11627: Similar to this record, but attributed towards NORM over MI.",
+     "pair": [
+      "NORM",
+      "MI"
+     ],
+     "match": "no match",
+     "ratio": 0.4125,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 9875,
+     "record_pair": [
+      "CD",
+      "MI"
+     ],
+     "line": "- Training record 3556: Similar to this record, but attributed towards NORM over MI.",
+     "statement": "- Training record 3556: Similar to this record, but attributed towards NORM over MI.",
+     "pair": [
+      "NORM",
+      "MI"
+     ],
+     "match": "no match",
+     "ratio": 0.4177215189873418,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 9875,
+     "record_pair": [
+      "CD",
+      "MI"
+     ],
+     "line": "- Training record 10432: Similar to this record, but attributed towards NORM over MI.",
+     "statement": "- Training record 10432: Similar to this record, but attributed towards NORM over MI.",
+     "pair": [
+      "NORM",
+      "MI"
+     ],
+     "match": "no match",
+     "ratio": 0.4125,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 7598,
+     "record_pair": [
+      "CD",
+      "STTC"
+     ],
+     "line": "[C1] (similarity 0.97) training record 9166; true labels: STTC; model predicted STTC (0.96) contrasted with HYP; attribution summary: \"STTC (ST/T change) versus HYP (hypertrophy). Towards STTC over HYP: QRS complex in V6, aVR, V5, II. Towards HYP over STTC: QRS complex in V3, V1; T wave in II, aVR; ST segment in V5. Total net evidence negative.\"",
+     "statement": "Towards STTC over HYP: QRS complex in V6, aVR, V5, II.",
+     "pair": [
+      "STTC",
+      "HYP"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 7598,
+     "record_pair": [
+      "CD",
+      "STTC"
+     ],
+     "line": "[C1] (similarity 0.97) training record 9166; true labels: STTC; model predicted STTC (0.96) contrasted with HYP; attribution summary: \"STTC (ST/T change) versus HYP (hypertrophy). Towards STTC over HYP: QRS complex in V6, aVR, V5, II. Towards HYP over STTC: QRS complex in V3, V1; T wave in II, aVR; ST segment in V5. Total net evidence negative.\"",
+     "statement": "Towards HYP over STTC: QRS complex in V3, V1; T wave in II, aVR; ST segment in V5.",
+     "pair": [
+      "HYP",
+      "STTC"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 2375,
+     "record_pair": [
+      "CD",
+      "NORM"
+     ],
+     "line": "- [C1] (similarity 0.99) training record 16485; true labels: NORM; model predicted NORM (0.96) contrasted with MI; attribution summary: \"NORM (normal ECG) versus MI (myocardial infarction). Towards NORM over MI: QRS complex in II, aVR, V3, V6. Towards MI over NORM: QRS complex in V1. Total net evidence positive.\"",
+     "statement": "Towards NORM over MI: QRS complex in II, aVR, V3, V6.",
+     "pair": [
+      "NORM",
+      "MI"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "near-verbatim",
+     "says_case": true
+    },
+    {
+     "ecg_id": 2375,
+     "record_pair": [
+      "CD",
+      "NORM"
+     ],
+     "line": "- [C1] (similarity 0.99) training record 16485; true labels: NORM; model predicted NORM (0.96) contrasted with MI; attribution summary: \"NORM (normal ECG) versus MI (myocardial infarction). Towards NORM over MI: QRS complex in II, aVR, V3, V6. Towards MI over NORM: QRS complex in V1. Total net evidence positive.\"",
+     "statement": "Towards MI over NORM: QRS complex in V1.",
+     "pair": [
+      "MI",
+      "NORM"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "verbatim",
+     "says_case": true
+    },
+    {
+     "ecg_id": 2375,
+     "record_pair": [
+      "CD",
+      "NORM"
+     ],
+     "line": "- [C2] (similarity 0.99) training record 106; true labels: HYP, MI; model predicted NORM (0.82) contrasted with HYP; attribution summary: \"NORM (normal ECG) versus HYP (hypertrophy). Towards NORM over HYP: QRS complex in aVR, II, V3. Towards HYP over NORM: QRS complex in V4, V1. Total net evidence positive.\"",
+     "statement": "Towards NORM over HYP: QRS complex in aVR, II, V3.",
+     "pair": [
+      "NORM",
+      "HYP"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 2375,
+     "record_pair": [
+      "CD",
+      "NORM"
+     ],
+     "line": "- [C2] (similarity 0.99) training record 106; true labels: HYP, MI; model predicted NORM (0.82) contrasted with HYP; attribution summary: \"NORM (normal ECG) versus HYP (hypertrophy). Towards NORM over HYP: QRS complex in aVR, II, V3. Towards HYP over NORM: QRS complex in V4, V1. Total net evidence positive.\"",
+     "statement": "Towards HYP over NORM: QRS complex in V4, V1.",
+     "pair": [
+      "HYP",
+      "NORM"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 2375,
+     "record_pair": [
+      "CD",
+      "NORM"
+     ],
+     "line": "- [C4] (similarity 0.99) training record 920; true labels: NORM; model predicted NORM (0.80) contrasted with HYP; attribution summary: \"NORM (normal ECG) versus HYP (hypertrophy). Towards NORM over HYP: QRS complex in V1; T wave in aVR. Towards HYP over NORM: QRS complex in V2, V5, III. Total net evidence positive.\"",
+     "statement": "Towards NORM over HYP: QRS complex in V1; T wave in aVR.",
+     "pair": [
+      "NORM",
+      "HYP"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 2375,
+     "record_pair": [
+      "CD",
+      "NORM"
+     ],
+     "line": "- [C4] (similarity 0.99) training record 920; true labels: NORM; model predicted NORM (0.80) contrasted with HYP; attribution summary: \"NORM (normal ECG) versus HYP (hypertrophy). Towards NORM over HYP: QRS complex in V1; T wave in aVR. Towards HYP over NORM: QRS complex in V2, V5, III. Total net evidence positive.\"",
+     "statement": "Towards HYP over NORM: QRS complex in V2, V5, III.",
+     "pair": [
+      "HYP",
+      "NORM"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 2722,
+     "record_pair": [
+      "CD",
+      "MI"
+     ],
+     "line": "Training record 16349: True labels were MI, but the model predicted MI (0.73) contrasted with NORM. The attribution summary states \"Towards MI over NORM: QRS complex in V4, III, aVL, V1, V3. Towards NORM over MI: QRS complex in aVR, V6, II. Total net evidence positive.\"",
+     "statement": "Towards MI over NORM: QRS complex in V4, III, aVL, V1, V3.",
+     "pair": [
+      "MI",
+      "NORM"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 2722,
+     "record_pair": [
+      "CD",
+      "MI"
+     ],
+     "line": "Training record 16349: True labels were MI, but the model predicted MI (0.73) contrasted with NORM. The attribution summary states \"Towards MI over NORM: QRS complex in V4, III, aVL, V1, V3. Towards NORM over MI: QRS complex in aVR, V6, II. Total net evidence positive.\"",
+     "statement": "Towards NORM over MI: QRS complex in aVR, V6, II.",
+     "pair": [
+      "NORM",
+      "MI"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 2722,
+     "record_pair": [
+      "CD",
+      "MI"
+     ],
+     "line": "Training record 11955: True labels were NORM, but the model predicted NORM (0.93) contrasted with MI. The attribution summary states \"Towards NORM over MI: QRS complex in II, aVR, V2, I, V6. Towards MI over NORM: QRS complex in V1, V3, aVF. Total net evidence positive.\"",
+     "statement": "Towards NORM over MI: QRS complex in II, aVR, V2, I, V6.",
+     "pair": [
+      "NORM",
+      "MI"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 2722,
+     "record_pair": [
+      "CD",
+      "MI"
+     ],
+     "line": "Training record 11955: True labels were NORM, but the model predicted NORM (0.93) contrasted with MI. The attribution summary states \"Towards NORM over MI: QRS complex in II, aVR, V2, I, V6. Towards MI over NORM: QRS complex in V1, V3, aVF. Total net evidence positive.\"",
+     "statement": "Towards MI over NORM: QRS complex in V1, V3, aVF.",
+     "pair": [
+      "MI",
+      "NORM"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "near-verbatim",
+     "says_case": true
+    },
+    {
+     "ecg_id": 2722,
+     "record_pair": [
+      "CD",
+      "MI"
+     ],
+     "line": "Training record 3099: True labels were MI, but the model predicted MI (0.95) contrasted with NORM. The attribution summary states \"Towards MI over NORM: QRS complex in V2, V3, V4, III, aVL. Towards NORM over MI: QRS complex in aVR, V6, II. Total net evidence positive.\"",
+     "statement": "Towards MI over NORM: QRS complex in V2, V3, V4, III, aVL.",
+     "pair": [
+      "MI",
+      "NORM"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 2722,
+     "record_pair": [
+      "CD",
+      "MI"
+     ],
+     "line": "Training record 3099: True labels were MI, but the model predicted MI (0.95) contrasted with NORM. The attribution summary states \"Towards MI over NORM: QRS complex in V2, V3, V4, III, aVL. Towards NORM over MI: QRS complex in aVR, V6, II. Total net evidence positive.\"",
+     "statement": "Towards NORM over MI: QRS complex in aVR, V6, II.",
+     "pair": [
+      "NORM",
+      "MI"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 7668,
+     "record_pair": [
+      "CD",
+      "MI"
+     ],
+     "line": "- [C3] Training record 10810; true labels: NORM; model predicted MI (0.58) contrasted with NORM; attributed: \"Towards MI over NORM: QRS complex in V4, V1, aVL, III; T wave in V3. Towards NORM over MI: QRS complex in V6, V2, aVR, V5, II. Total net evidence negative.\"",
+     "statement": "Towards MI over NORM: QRS complex in V4, V1, aVL, III; T wave in V3.",
+     "pair": [
+      "MI",
+      "NORM"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 7668,
+     "record_pair": [
+      "CD",
+      "MI"
+     ],
+     "line": "- [C3] Training record 10810; true labels: NORM; model predicted MI (0.58) contrasted with NORM; attributed: \"Towards MI over NORM: QRS complex in V4, V1, aVL, III; T wave in V3. Towards NORM over MI: QRS complex in V6, V2, aVR, V5, II. Total net evidence negative.\"",
+     "statement": "Towards NORM over MI: QRS complex in V6, V2, aVR, V5, II.",
+     "pair": [
+      "NORM",
+      "MI"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 7668,
+     "record_pair": [
+      "CD",
+      "MI"
+     ],
+     "line": "- [C4] Training record 21047; true labels: MI, STTC; model predicted MI (0.97) contrasted with STTC; attributed: \"Towards MI over STTC: QRS complex in V1",
+     "statement": "Towards MI over STTC: QRS complex in V1",
+     "pair": [
+      "MI",
+      "STTC"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "near-verbatim",
+     "says_case": true
+    },
+    {
+     "ecg_id": 21111,
+     "record_pair": [
+      "CD",
+      "MI"
+     ],
+     "line": "- **Training record 8238**: CD (conduction disturbance) versus STTC (ST/T change). Towards CD over STTC: QRS complex in aVF, V6, V5, aVL, III. Towards STTC over CD: QRS complex in V3, V4, V1. Total net evidence positive.",
+     "statement": "Towards CD over STTC: QRS complex in aVF, V6, V5, aVL, III.",
+     "pair": [
+      "CD",
+      "STTC"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 21111,
+     "record_pair": [
+      "CD",
+      "MI"
+     ],
+     "line": "- **Training record 8238**: CD (conduction disturbance) versus STTC (ST/T change). Towards CD over STTC: QRS complex in aVF, V6, V5, aVL, III. Towards STTC over CD: QRS complex in V3, V4, V1. Total net evidence positive.",
+     "statement": "Towards STTC over CD: QRS complex in V3, V4, V1.",
+     "pair": [
+      "STTC",
+      "CD"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 2767,
+     "record_pair": [
+      "CD",
+      "NORM"
+     ],
+     "line": "[**Reference Context**] Training record 18872; true labels: NORM; model predicted NORM (0.96) contrasted with MI; attribution summary: \"NORM (normal ECG) versus MI (myocardial infarction). Towards NORM over MI: QRS complex in V2, II; undelineated samples in V5. Towards MI over NORM: QRS complex in V1. Total net evidence positive.\"",
+     "statement": "Towards NORM over MI: QRS complex in V2, II; undelineated samples in V5.",
+     "pair": [
+      "NORM",
+      "MI"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "near-verbatim",
+     "says_case": true
+    },
+    {
+     "ecg_id": 2767,
+     "record_pair": [
+      "CD",
+      "NORM"
+     ],
+     "line": "[**Reference Context**] Training record 18872; true labels: NORM; model predicted NORM (0.96) contrasted with MI; attribution summary: \"NORM (normal ECG) versus MI (myocardial infarction). Towards NORM over MI: QRS complex in V2, II; undelineated samples in V5. Towards MI over NORM: QRS complex in V1. Total net evidence positive.\"",
+     "statement": "Towards MI over NORM: QRS complex in V1.",
+     "pair": [
+      "MI",
+      "NORM"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "near-verbatim",
+     "says_case": true
+    },
+    {
+     "ecg_id": 10130,
+     "record_pair": [
+      "CD",
+      "NORM"
+     ],
+     "line": "[C1] (similarity 0.98) training record 13264; true labels: CD; model predicted CD (0.99) contrasted with HYP; attribution summary: \"CD (conduction disturbance) versus HYP (hypertrophy). Towards CD over HYP: TP segment (baseline between beats) in aVF, II, III; ST segment in V3. Total net evidence positive.\"",
+     "statement": "Towards CD over HYP: TP segment (baseline between beats) in aVF, II, III; ST segment in V3.",
+     "pair": [
+      "CD",
+      "HYP"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 3246,
+     "record_pair": [
+      "HYP",
+      "CD"
+     ],
+     "line": "[C1] (similarity 0.98) training record 6784; true labels: CD, MI; model predicted CD (0.91) contrasted with MI; attribution summary: \"CD (conduction disturbance) versus MI (myocardial infarction). Towards CD over MI: ST segment in V3. Towards MI over CD: QRS complex in V1, V3. Total net evidence positive.\"",
+     "statement": "Towards CD over MI: ST segment in V3.",
+     "pair": [
+      "CD",
+      "MI"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "near-verbatim",
+     "says_case": true
+    },
+    {
+     "ecg_id": 3246,
+     "record_pair": [
+      "HYP",
+      "CD"
+     ],
+     "line": "[C1] (similarity 0.98) training record 6784; true labels: CD, MI; model predicted CD (0.91) contrasted with MI; attribution summary: \"CD (conduction disturbance) versus MI (myocardial infarction). Towards CD over MI: ST segment in V3. Towards MI over CD: QRS complex in V1, V3. Total net evidence positive.\"",
+     "statement": "Towards MI over CD: QRS complex in V1, V3.",
+     "pair": [
+      "MI",
+      "CD"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "near-verbatim",
+     "says_case": true
+    },
+    {
+     "ecg_id": 3246,
+     "record_pair": [
+      "HYP",
+      "CD"
+     ],
+     "line": "[C2] (similarity 0.98) training record 15862; true labels: CD, MI, STTC; model predicted CD (0.87) contrasted with MI; attribution summary: \"CD (conduction disturbance) versus MI (myocardial infarction). Towards CD over MI: ST segment in V3; QRS complex in III. Towards MI over CD: QRS complex in V1. Total net evidence positive.\"",
+     "statement": "Towards CD over MI: ST segment in V3; QRS complex in III.",
+     "pair": [
+      "CD",
+      "MI"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 3246,
+     "record_pair": [
+      "HYP",
+      "CD"
+     ],
+     "line": "[C2] (similarity 0.98) training record 15862; true labels: CD, MI, STTC; model predicted CD (0.87) contrasted with MI; attribution summary: \"CD (conduction disturbance) versus MI (myocardial infarction). Towards CD over MI: ST segment in V3; QRS complex in III. Towards MI over CD: QRS complex in V1. Total net evidence positive.\"",
+     "statement": "Towards MI over CD: QRS complex in V1.",
+     "pair": [
+      "MI",
+      "CD"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "near-verbatim",
+     "says_case": true
+    },
+    {
+     "ecg_id": 3246,
+     "record_pair": [
+      "HYP",
+      "CD"
+     ],
+     "line": "[C3] (similarity 0.97) training record 1354; true labels: CD, NORM; model predicted NORM (0.92) contrasted with CD; attribution summary: \"NORM (normal ECG) versus CD (conduction disturbance). Towards NORM over CD: ST segment in V2; QRS complex in aVR, II. Towards CD over NORM: T wave in V3; QRS complex in V4. Total net evidence positive.\"",
+     "statement": "Towards NORM over CD: ST segment in V2; QRS complex in aVR, II.",
+     "pair": [
+      "NORM",
+      "CD"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 3246,
+     "record_pair": [
+      "HYP",
+      "CD"
+     ],
+     "line": "[C3] (similarity 0.97) training record 1354; true labels: CD, NORM; model predicted NORM (0.92) contrasted with CD; attribution summary: \"NORM (normal ECG) versus CD (conduction disturbance). Towards NORM over CD: ST segment in V2; QRS complex in aVR, II. Towards CD over NORM: T wave in V3; QRS complex in V4. Total net evidence positive.\"",
+     "statement": "Towards CD over NORM: T wave in V3; QRS complex in V4.",
+     "pair": [
+      "CD",
+      "NORM"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 3246,
+     "record_pair": [
+      "HYP",
+      "CD"
+     ],
+     "line": "[C5] (similarity 0.97) training record 17724; true labels: CD; model predicted CD (0.92) contrasted with MI; attribution summary: \"CD (conduction disturbance) versus MI (myocardial infarction). Towards CD over MI:",
+     "statement": "Towards CD over MI:",
+     "pair": [
+      "CD",
+      "MI"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "verbatim",
+     "says_case": true
+    },
+    {
+     "ecg_id": 3092,
+     "record_pair": [
+      "HYP",
+      "MI"
+     ],
+     "line": "- **[C1]**: Training record 14918; true labels: NORM; model predicted NORM (0.98) contrasted with MI; attribution summary: \"NORM (normal ECG) versus MI (myocardial infarction). Towards NORM over MI: QRS complex in aVR, II, V6, V5, I. Towards MI over NORM: QRS complex in V3, V1, V4. Total net evidence positive.\"",
+     "statement": "Towards NORM over MI: QRS complex in aVR, II, V6, V5, I.",
+     "pair": [
+      "NORM",
+      "MI"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 3092,
+     "record_pair": [
+      "HYP",
+      "MI"
+     ],
+     "line": "- **[C1]**: Training record 14918; true labels: NORM; model predicted NORM (0.98) contrasted with MI; attribution summary: \"NORM (normal ECG) versus MI (myocardial infarction). Towards NORM over MI: QRS complex in aVR, II, V6, V5, I. Towards MI over NORM: QRS complex in V3, V1, V4. Total net evidence positive.\"",
+     "statement": "Towards MI over NORM: QRS complex in V3, V1, V4.",
+     "pair": [
+      "MI",
+      "NORM"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 3092,
+     "record_pair": [
+      "HYP",
+      "MI"
+     ],
+     "line": "- **[C2]**: Training record 12188; true labels: NORM; model predicted NORM (0.98) contrasted with MI; attribution summary: \"NORM (normal ECG) versus MI (myocardial infarction). Towards NORM over MI: QRS complex in V2, aVR, I, II; T wave in aVR. Towards MI over NORM: QRS complex in V5, III, V4. Total net evidence positive.\"",
+     "statement": "Towards NORM over MI: QRS complex in V2, aVR, I, II; T wave in aVR.",
+     "pair": [
+      "NORM",
+      "MI"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 3092,
+     "record_pair": [
+      "HYP",
+      "MI"
+     ],
+     "line": "- **[C2]**: Training record 12188; true labels: NORM; model predicted NORM (0.98) contrasted with MI; attribution summary: \"NORM (normal ECG) versus MI (myocardial infarction). Towards NORM over MI: QRS complex in V2, aVR, I, II; T wave in aVR. Towards MI over NORM: QRS complex in V5, III, V4. Total net evidence positive.\"",
+     "statement": "Towards MI over NORM: QRS complex in V5, III, V4.",
+     "pair": [
+      "MI",
+      "NORM"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 4458,
+     "record_pair": [
+      "HYP",
+      "NORM"
+     ],
+     "line": "Training record 20260: True labels were NORM, but the model predicted NORM (0.72) contrasted with Conduction Disturbance (CD); attribution summary: \"NORM (normal ECG) versus CD (conduction disturbance). Towards NORM over CD: QRS complex in V5, V4. Towards CD over NORM: QRS complex in V3. Total net evidence positive.\"",
+     "statement": "Towards NORM over CD: QRS complex in V5, V4.",
+     "pair": [
+      "NORM",
+      "CD"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "near-verbatim",
+     "says_case": true
+    },
+    {
+     "ecg_id": 4458,
+     "record_pair": [
+      "HYP",
+      "NORM"
+     ],
+     "line": "Training record 20260: True labels were NORM, but the model predicted NORM (0.72) contrasted with Conduction Disturbance (CD); attribution summary: \"NORM (normal ECG) versus CD (conduction disturbance). Towards NORM over CD: QRS complex in V5, V4. Towards CD over NORM: QRS complex in V3. Total net evidence positive.\"",
+     "statement": "Towards CD over NORM: QRS complex in V3.",
+     "pair": [
+      "CD",
+      "NORM"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "near-verbatim",
+     "says_case": true
+    },
+    {
+     "ecg_id": 7354,
+     "record_pair": [
+      "HYP",
+      "NORM"
+     ],
+     "line": "Training record 21285; true labels: HYP; model predicted HYP (0.90) contrasted with STTC; attribution summary: \"HYP (hypertrophy) versus STTC (ST/T change). Towards HYP over STTC: QRS complex in V1, III, II, aVF; T wave in aVR. Towards STTC over HYP: T wave in V3; QRS complex in V2. Total net evidence positive.\"",
+     "statement": "Towards HYP over STTC: QRS complex in V1, III, II, aVF; T wave in aVR.",
+     "pair": [
+      "HYP",
+      "STTC"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 7354,
+     "record_pair": [
+      "HYP",
+      "NORM"
+     ],
+     "line": "Training record 21285; true labels: HYP; model predicted HYP (0.90) contrasted with STTC; attribution summary: \"HYP (hypertrophy) versus STTC (ST/T change). Towards HYP over STTC: QRS complex in V1, III, II, aVF; T wave in aVR. Towards STTC over HYP: T wave in V3; QRS complex in V2. Total net evidence positive.\"",
+     "statement": "Towards STTC over HYP: T wave in V3; QRS complex in V2.",
+     "pair": [
+      "STTC",
+      "HYP"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 7354,
+     "record_pair": [
+      "HYP",
+      "NORM"
+     ],
+     "line": "Training record 18222; true labels: HYP, STTC; model predicted HYP (0.84) contrasted with STTC; attribution summary: \"HYP (hypertrophy) versus STTC (ST/T change). Towards HYP over STTC: QRS complex in V1, II, aVR, V6; T wave in V5. Towards STTC over HYP: QRS complex in V2, V3. Total net evidence positive.\"",
+     "statement": "Towards HYP over STTC: QRS complex in V1, II, aVR, V6; T wave in V5.",
+     "pair": [
+      "HYP",
+      "STTC"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 7354,
+     "record_pair": [
+      "HYP",
+      "NORM"
+     ],
+     "line": "Training record 18222; true labels: HYP, STTC; model predicted HYP (0.84) contrasted with STTC; attribution summary: \"HYP (hypertrophy) versus STTC (ST/T change). Towards HYP over STTC: QRS complex in V1, II, aVR, V6; T wave in V5. Towards STTC over HYP: QRS complex in V2, V3. Total net evidence positive.\"",
+     "statement": "Towards STTC over HYP: QRS complex in V2, V3.",
+     "pair": [
+      "STTC",
+      "HYP"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 9613,
+     "record_pair": [
+      "HYP",
+      "STTC"
+     ],
+     "line": "- **Training Record 11068** (similarity 0.99): Model predicted STTC (0.97) over Conduction Disturbance (CD); attributed evidence: \"STTC (ST/T change) versus CD (conduction disturbance). Towards STTC over CD: QRS complex in V6, V2. Towards CD over STTC: QRS complex in V3, aVR, aVF. Total net evidence negative.\"",
+     "statement": "- **Training Record 11068** (similarity 0.99): Model predicted STTC (0.97) over Conduction Disturbance (CD); attributed evidence: \"STTC (ST/T change) versus CD (conduction disturbance).",
+     "pair": [
+      "STTC",
+      "CD"
+     ],
+     "match": "no match",
+     "ratio": 0.3115264797507788,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 9613,
+     "record_pair": [
+      "HYP",
+      "STTC"
+     ],
+     "line": "- **Training Record 11068** (similarity 0.99): Model predicted STTC (0.97) over Conduction Disturbance (CD); attributed evidence: \"STTC (ST/T change) versus CD (conduction disturbance). Towards STTC over CD: QRS complex in V6, V2. Towards CD over STTC: QRS complex in V3, aVR, aVF. Total net evidence negative.\"",
+     "statement": "Towards STTC over CD: QRS complex in V6, V2.",
+     "pair": [
+      "STTC",
+      "CD"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 9613,
+     "record_pair": [
+      "HYP",
+      "STTC"
+     ],
+     "line": "- **Training Record 11068** (similarity 0.99): Model predicted STTC (0.97) over Conduction Disturbance (CD); attributed evidence: \"STTC (ST/T change) versus CD (conduction disturbance). Towards STTC over CD: QRS complex in V6, V2. Towards CD over STTC: QRS complex in V3, aVR, aVF. Total net evidence negative.\"",
+     "statement": "Towards CD over STTC: QRS complex in V3, aVR, aVF.",
+     "pair": [
+      "CD",
+      "STTC"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 8406,
+     "record_pair": [
+      "HYP",
+      "STTC"
+     ],
+     "line": "Training record 964: True labels were CD, HYP, MI, STTC; the model predicted MI (0.84) contrasted with STTC; attribution summary: \"MI (myocardial infarction) versus STTC (ST/T change). Towards MI over STTC: QRS complex in V1, V2, I, V3, V6. Towards STTC over MI: QRS complex in aVF. Total net evidence positive.\"",
+     "statement": "Towards MI over STTC: QRS complex in V1, V2, I, V3, V6.",
+     "pair": [
+      "MI",
+      "STTC"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 8406,
+     "record_pair": [
+      "HYP",
+      "STTC"
+     ],
+     "line": "Training record 964: True labels were CD, HYP, MI, STTC; the model predicted MI (0.84) contrasted with STTC; attribution summary: \"MI (myocardial infarction) versus STTC (ST/T change). Towards MI over STTC: QRS complex in V1, V2, I, V3, V6. Towards STTC over MI: QRS complex in aVF. Total net evidence positive.\"",
+     "statement": "Towards STTC over MI: QRS complex in aVF.",
+     "pair": [
+      "STTC",
+      "MI"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 13122,
+     "record_pair": [
+      "HYP",
+      "STTC"
+     ],
+     "line": "Training record 20382; true labels: CD, HYP, STTC; model predicted CD (0.91) contrasted with STTC; attribution summary: \"CD (conduction disturbance) versus STTC (ST/T change). Towards CD over STTC: QRS complex in V1, aVF, aVL, V2, II. Total net evidence positive.\"",
+     "statement": "Towards CD over STTC: QRS complex in V1, aVF, aVL, V2, II.",
+     "pair": [
+      "CD",
+      "STTC"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 13122,
+     "record_pair": [
+      "HYP",
+      "STTC"
+     ],
+     "line": "Training record 12889; true labels: CD; model predicted CD (0.95) contrasted with MI; attribution summary: \"CD (conduction disturbance) versus MI (myocardial infarction). Towards CD over MI: QRS complex in V1; ST segment in V3, III. Towards MI over CD: QRS complex in V4, V2. Total net evidence positive.\"",
+     "statement": "Towards CD over MI: QRS complex in V1; ST segment in V3, III.",
+     "pair": [
+      "CD",
+      "MI"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 13122,
+     "record_pair": [
+      "HYP",
+      "STTC"
+     ],
+     "line": "Training record 12889; true labels: CD; model predicted CD (0.95) contrasted with MI; attribution summary: \"CD (conduction disturbance) versus MI (myocardial infarction). Towards CD over MI: QRS complex in V1; ST segment in V3, III. Towards MI over CD: QRS complex in V4, V2. Total net evidence positive.\"",
+     "statement": "Towards MI over CD: QRS complex in V4, V2.",
+     "pair": [
+      "MI",
+      "CD"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 13122,
+     "record_pair": [
+      "HYP",
+      "STTC"
+     ],
+     "line": "Training record 11830; true labels: CD; model predicted CD (0.99) contrasted with HYP; attribution summary: \"CD (conduction disturbance) versus HYP (hypertrophy). Towards CD over HYP: QRS complex in V2, III, V6; ST segment in III. Towards HYP over CD: QRS complex in I. Total net evidence positive.\"",
+     "statement": "Towards CD over HYP: QRS complex in V2, III, V6; ST segment in III.",
+     "pair": [
+      "CD",
+      "HYP"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 13122,
+     "record_pair": [
+      "HYP",
+      "STTC"
+     ],
+     "line": "Training record 11830; true labels: CD; model predicted CD (0.99) contrasted with HYP; attribution summary: \"CD (conduction disturbance) versus HYP (hypertrophy). Towards CD over HYP: QRS complex in V2, III, V6; ST segment in III. Towards HYP over CD: QRS complex in I. Total net evidence positive.\"",
+     "statement": "Towards HYP over CD: QRS complex in I.",
+     "pair": [
+      "HYP",
+      "CD"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 4278,
+     "record_pair": [
+      "HYP",
+      "NORM"
+     ],
+     "line": "[C1] (similarity 1.00) training record 3015; true labels: NORM; model predicted NORM (0.66) contrasted with MI; attribution summary: \"NORM (normal ECG) versus MI (myocardial infarction). Towards NORM over MI: QRS complex in aVR, V2, II. Towards MI over NORM: QRS complex in III, aVL, V5, V4. Total net evidence positive.\"",
+     "statement": "Towards NORM over MI: QRS complex in aVR, V2, II.",
+     "pair": [
+      "NORM",
+      "MI"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 4278,
+     "record_pair": [
+      "HYP",
+      "NORM"
+     ],
+     "line": "[C1] (similarity 1.00) training record 3015; true labels: NORM; model predicted NORM (0.66) contrasted with MI; attribution summary: \"NORM (normal ECG) versus MI (myocardial infarction). Towards NORM over MI: QRS complex in aVR, V2, II. Towards MI over NORM: QRS complex in III, aVL, V5, V4. Total net evidence positive.\"",
+     "statement": "Towards MI over NORM: QRS complex in III, aVL, V5, V4.",
+     "pair": [
+      "MI",
+      "NORM"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 4278,
+     "record_pair": [
+      "HYP",
+      "NORM"
+     ],
+     "line": "[C2] (similarity 1.00) training record 11714; true labels: NORM; model predicted MI (0.67) contrasted with NORM; attribution summary: \"MI (myocardial infarction) versus NORM (normal ECG). Towards MI over NORM: QRS complex in V5, aVL, V4, III. Towards NORM over MI: QRS complex in aVR, V3; T wave in aVR. Total net evidence positive.\"",
+     "statement": "Towards MI over NORM: QRS complex in V5, aVL, V4, III.",
+     "pair": [
+      "MI",
+      "NORM"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 4278,
+     "record_pair": [
+      "HYP",
+      "NORM"
+     ],
+     "line": "[C2] (similarity 1.00) training record 11714; true labels: NORM; model predicted MI (0.67) contrasted with NORM; attribution summary: \"MI (myocardial infarction) versus NORM (normal ECG). Towards MI over NORM: QRS complex in V5, aVL, V4, III. Towards NORM over MI: QRS complex in aVR, V3; T wave in aVR. Total net evidence positive.\"",
+     "statement": "Towards NORM over MI: QRS complex in aVR, V3; T wave in aVR.",
+     "pair": [
+      "NORM",
+      "MI"
+     ],
+     "match": "verbatim",
+     "ratio": 1.0,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 18234,
+     "record_pair": [
+      "HYP",
+      "STTC"
+     ],
+     "line": "- **Training record 15807**: Similar to this record, it showed that the model was pushed towards Conduction Disturbance (CD) over ST/T Change (STTC). The key lead segments were V1, V5, V6, V3, I, with a total net evidence share of +0.199.",
+     "statement": "- **Training record 15807**: Similar to this record, it showed that the model was pushed towards Conduction Disturbance (CD) over ST/T Change (STTC).",
+     "pair": [
+      "CD",
+      "STTC"
+     ],
+     "match": "no match",
+     "ratio": 0.36162361623616235,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 18234,
+     "record_pair": [
+      "HYP",
+      "STTC"
+     ],
+     "line": "- **Training record 15218**: This record showed that the model was pushed towards Myocardial Infarction (MI) over ST/T Change (STTC). Key lead segments were V1, V5, V6, V3, I, with a total net evidence share of +0.199.",
+     "statement": "- **Training record 15218**: This record showed that the model was pushed towards Myocardial Infarction (MI) over ST/T Change (STTC).",
+     "pair": [
+      "MI",
+      "STTC"
+     ],
+     "match": "no match",
+     "ratio": 0.36363636363636365,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 18234,
+     "record_pair": [
+      "HYP",
+      "STTC"
+     ],
+     "line": "- **Training record 11958**: This record showed that the model was pushed towards Myocardial Infarction (MI) over ST/T Change (STTC). Key lead segments were V1, V4, V5, V6, aVR, with a total net evidence share of +0.199.",
+     "statement": "- **Training record 11958**: This record showed that the model was pushed towards Myocardial Infarction (MI) over ST/T Change (STTC).",
+     "pair": [
+      "MI",
+      "STTC"
+     ],
+     "match": "no match",
+     "ratio": 0.36363636363636365,
+     "control_match": "no match",
+     "says_case": true
+    },
+    {
+     "ecg_id": 18234,
+     "record_pair": [
+      "HYP",
+      "STTC"
+     ],
+     "line": "- **Training record 5096**: This record showed that the model was pushed towards Myocardial Infarction (MI) over ST/T Change (STTC). Key lead segments were V1, aVR, II, III, aVF, with a total net evidence share of +0.199.",
+     "statement": "- **Training record 5096**: This record showed that the model was pushed towards Myocardial Infarction (MI) over ST/T Change (STTC).",
+     "pair": [
+      "MI",
+      "STTC"
+     ],
+     "match": "no match",
+     "ratio": 0.36666666666666664,
+     "control_match": "no match",
+     "says_case": true
+    }
+   ]
+  },
   "E": {
    "statements": 335,
    "wrong": []

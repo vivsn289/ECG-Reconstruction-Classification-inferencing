@@ -1,16 +1,19 @@
 {
-  "created": "2026-12-29T07:55:13",
+  "created": "2026-12-29T08:08:08",
   "command": "python /home/vivaswan/DL/nag_proj/scripts/posthoc_demo_checks.py --fold 10 --seed 0",
   "args": {
     "fold": 10,
     "seed": 0
   },
   "git": {
-    "commit": "5c96d187a835ae781769ded89bccbe2f5cdcd1cd",
+    "commit": "d885c8c591c57e0092c750dc455ca7fe095c562a",
     "branch": "term-project",
     "dirty": false,
     "dirty_paths": [],
-    "uncommitted_results": []
+    "uncommitted_results": [
+      "results_term/posthoc_demo/results.json",
+      "results_term/posthoc_demo/results.md"
+    ]
   },
   "config_1d": {
     "ANTHROPIC_EFFORT": "medium",
@@ -142,14 +145,14 @@
     "WINDOW_SIZE": 1000
   },
   "git_at_start": {
-    "commit": "5c96d187a835ae781769ded89bccbe2f5cdcd1cd",
+    "commit": "d885c8c591c57e0092c750dc455ca7fe095c562a",
     "branch": "term-project",
     "dirty": false,
     "dirty_paths": [],
     "uncommitted_results": []
   },
   "exploratory": true,
-  "script_sha256": "36c22dc99291826b4068c706b9203afd9c5de4e5de2b38abd3e118f6482afc63",
+  "script_sha256": "983f2440e4c040c91886de2077c1ebd35831d606c9f6e43af135047cbacfe0a2",
   "logits_from": "results_term/eval/bce_full_seed42_fold10.npz",
   "logits_sha256": "a27dace726a2f93ef6d3f5e39dd697ebd1d87ac5f0c1dd32cd024a7de87b126c"
 }

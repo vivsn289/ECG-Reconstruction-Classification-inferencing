@@ -388,6 +388,12 @@ are wrong against both. Removing retrieved cases (E) raises the rate to 31.7\%, 
 elevation (19/27 unsupported), but the CI of the difference includes 0. D forbids waveform
 findings without features, and the model complied, so D has none to judge.
 
+\textit{Copied case summaries (exploratory, post hoc).} The main failure mode of the grounded
+reports is copying retrieved case summaries: B contains 80 attribution statements about a class
+pair that is not the record's own, E (no cases) contains 0, and 86\% (69/80) of B's are verbatim
+or near-verbatim copies of that record's retrieved summaries. The copied lines do name the
+training record, so they are misplaced context more than false claims about the patient.
+
 \textit{The verifier with a 3B model.} Qwen2.5-3B rarely tags claims (about 12 format
 failures per report), so the full verifier (C) removes almost everything (0.72 claims
 left); its 0\% error is an empty report. The content checks alone (C2) remove some wrong
@@ -474,7 +480,9 @@ they are unsourced, so the textbook half of RAG was not evaluated. The verifier 
 developed on set A but never measured on the held-out set B (API quota), so no
 generalisation rate for it is reported. Delineation on lead II is least accurate in
 pathological records (T onset; QRS capped in wide complexes), which blurs the ST/T split.
-PTB-XL+ is algorithmic, not cardiologist-measured. The planned forgetting experiment and
+PTB-XL+ is algorithmic, not cardiologist-measured. \dig{} is computed on raw logits, where
+the order of the predicted and contrast classes is the reverse of the calibrated order in
+6.7\% of fold-10 records (145/2158; exploratory). The planned forgetting experiment and
 second dataset were not done.
 
 %======================================================================
@@ -487,7 +495,8 @@ mostly amplitude; its sign is what is model-specific. Grounding explanations in 
 evidence and validated measurements cuts contradicted waveform claims from 68\% to 19\%, and
 the remaining errors are largely measurement disagreements. Future work: measure the frozen
 verifier on set B with a model that follows the tagging format; replace the flat baseline
-with a class-conditional reference; validate the judge on human labels; multi-lead
+with a class-conditional reference; compute \dig{} on calibrated scores; give the LLM only the
+labels of retrieved cases, not their evidence sentences; validate the judge on human labels; multi-lead
 delineation; and the forgetting and external-dataset studies.
 
 \section*{Data and Code Availability}

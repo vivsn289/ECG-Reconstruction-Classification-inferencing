@@ -175,8 +175,12 @@ What the disagreements show (18 of 40):
   over NORM: QRS complex in III, aVL, V5, V4" with a class pair that is not
   this record's (6, mostly condition D) or a cell of the wrong sign (2). The
   judge only reads attribution with a verb plus "model/cell/share", so this
-  line format escapes it. Some of these lines may be copied from a
-  retrieved case's attribution summary; the sentence does not say so.
+  line format escapes it. (Corrected after the exploratory follow-up
+  below: this note used to say the lines may be copied from a retrieved
+  case but do "not say so". 7 of the 8 are verbatim from a retrieved case's
+  attribution summary and the eighth (item 40) is an altered copy with lead
+  V5 added; all 8 full report lines name the training record, only the
+  extracted clause does not.)
 - **2 are judge errors on readable claims** (items 29 and 32).
 - When the judge does reach a yes/no verdict it agrees with the annotator in
   19 of 21 claims.
@@ -189,6 +193,32 @@ The A vs B comparison of waveform claims is not affected by this (these lines
 are attribution, not waveform claims), but B, D and E's attribution errors
 are undercounted, D's most.
 
+(See the exploratory follow-up below: it weakens this lower-bound argument.)
+
 Caveats: 40 claims, one annotator, no human; the annotator is an LLM of the
 same family as the assistant that wrote the judge, so shared blind spots
 are possible.
+
+## Exploratory follow-up: copied case summaries
+
+Not pre-registered; done after the results above were known, from the saved
+outputs only (`scripts/posthoc_demo_checks.py`; definitions, control and every
+unmatched statement: `results_term/posthoc_demo/results.md`). Counted: "X over
+Y" statements whose class pair is not the record's predicted/contrast pair.
+
+| | B grounded | D no features | E no retrieved cases |
+|---|---|---|---|
+| "X over Y" statements | 477 | 533 | 335 |
+| wrong class pair | 80 (29/60 records) | 131 (39/60 records) | **0** |
+| copied from that record's retrieved case summaries | **69/80 (86%)**: 66 verbatim, 3 near-verbatim | **117/131 (89%)**, all verbatim | n/a |
+| control: match with another record's cases | 8/80 (10%) | 23/131 (18%) | n/a |
+
+- Wrong-pair statements come from the retrieved cases: without cases (E)
+  there are none, and most of those in B and D are copies.
+- Every copied statement (69/69 in B, 117/117 in D) is on a line that names a
+  training record or case. They are copied context, mostly not false claims
+  about this record. Exceptions exist: in B, 17404 says "This record shows
+  strong support for MI over HYP" on a line about a training record.
+- This weakens the lower-bound argument above. All 8 judge-unverifiable claims
+  that the annotator called unsupported are fragments of case lines, so
+  they are not evidence that errors about the record itself are undercounted.
