@@ -1,7 +1,7 @@
 # Verifier development on set A (rag_dev_v3)
 
 Set A = 20 fold-9 records, stratified by predicted class (seed 0, `sets.json`,
-committed at `bc977f3` before any LLM run). Development used ONLY set A and the
+committed at `a0a7c05` before any LLM run). Development used ONLY set A and the
 rag_dev_v2 debug outputs (the original 5). Set B has not been generated yet.
 
 Status on 2026-12-28: 16 of 20 set-A outputs exist. The Gemini free tier
@@ -11,8 +11,8 @@ been used earlier that day. The remaining 4, the whole HYP stratum (12311, 6481,
 generated after the quota reset and checked with the same verifier before
 the verifier is frozen for set B.
 
-- Before: `results_term/rag_dev_v3_devA/` (verifier at `dbad746`, clean tree)
-- After: `results_term/rag_dev_v3_devA_after/` (verifier at `6fe952e`, clean
+- Before: `results_term/rag_dev_v3_devA/` (verifier at `1de5c13`, clean tree)
+- After: `results_term/rag_dev_v3_devA_after/` (verifier at `ef3f4eb`, clean
   tree, same cached LLM outputs, 0 new calls)
 
 | | substantive claims | pass | warn | fail |

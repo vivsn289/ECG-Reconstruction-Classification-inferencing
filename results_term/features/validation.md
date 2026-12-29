@@ -1,9 +1,9 @@
 # Measured-feature validation against PTB-XL+ (fold 9)
 
 Records: 300 fold-9 records (numpy `default_rng(0)` sample of the fold-9 records present in both reference files; list in `after/run_config.json`). Fold 9 only.
-- **before** = features v1, commit `e861582` (`before/`).
-- **after** = features v2, commit `c86c99d` (`after/`).
-- **tune** = the 200 fold-9 records the new QRS-duration parameters were chosen on, disjoint from the 300 (`tune_v2/`, seed 1, commit `c86c99d`).
+- **before** = features v1, commit `34f21ac` (`before/`).
+- **after** = features v2, commit `10aad30` (`after/`).
+- **tune** = the 200 fold-9 records the new QRS-duration parameters were chosen on, disjoint from the 300 (`tune_v2/`, seed 1, commit `10aad30`).
 
 References (PTB-XL+ v1.0.1, `feature_description.csv`): GE **12SL** and the University of Glasgow program **Uni-G**, both measuring median beats at 500 Hz. R = max(R, R'); S = deepest of Q, S, S' (12SL `Max_S_Amp`), the convention of the Sokolow-Lyon and Cornell criteria. ST_Amp = J point (both); Uni-G also gives J+80 ms, so its J+60 is interpolated linearly. T categories use our ±0.10 mV rule on the references' T+/T− amplitudes. Ours: per-beat medians from the lead-II delineation (see `src_ecg_1d/segments/features.py`).
 

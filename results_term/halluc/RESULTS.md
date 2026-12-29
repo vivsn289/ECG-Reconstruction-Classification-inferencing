@@ -1,7 +1,7 @@
 # Hallucination evaluation: results (fold 10, 60 records)
 
-Protocol: `PROTOCOL_HALLUC.md` (committed at `c8dda98`, record list at
-`c6a4cd6`, both before any fold-10 generation). Deviations (two judge bug
+Protocol: `PROTOCOL_HALLUC.md` (committed at `9b38313`, record list at
+`f9206cf`, both before any fold-10 generation). Deviations (two judge bug
 fixes after generation, with before/after numbers): `DEVIATIONS.md`. Full
 tables: `scores/results.md`; per-record counts and CIs: `scores/metrics.json`;
 every judged claim: `scores/scored_claims.json`.
@@ -14,7 +14,7 @@ every judged claim: `scores/scored_claims.json`.
 | hardware / software | RTX 4050 Laptop GPU (6 GB); torch 2.5.1+cu121 (unchanged), transformers 5.14.1, accelerate 1.15.0 |
 | speed | about 17 output tokens/s; mean seconds per generation: A 4.0, B 25.1, D 23.1, E 19.9 |
 | responses at the 600-token cap | A 0/60, B 22/60, D 17/60, E 11/60 (scored as they are) |
-| wall time | A + B + D (+ verifier for C, C2): 3165 s from clean `c6a4cd6`; E: 1213 s from clean `d64e2c2` |
+| wall time | A + B + D (+ verifier for C, C2): 3165 s from clean `f9206cf`; E: 1213 s from clean `45ecb43` |
 | records | fold 10, 12 per calibrated predicted class (NORM, MI, STTC, CD, HYP), seed 0: `records.json` |
 | textbook passages | excluded from every condition (unsourced) |
 

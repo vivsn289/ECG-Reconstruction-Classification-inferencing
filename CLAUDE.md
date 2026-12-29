@@ -65,7 +65,7 @@ is `docs/TERM_PROJECT_PLAN.md`; read it before starting a task.
   clean tree, the frozen pair from `results_term/frozen/frozen.json`, and
   refuses to overwrite an existing fold-10 result.
 - Fold 10 HAS BEEN EVALUATED (2026-12-27, once, seeds 42/43/44, frozen at
-  commit `4906f4d`): `results_term/eval/fold10_summary.md`. From now on no
+  commit `06d9323`): `results_term/eval/fold10_summary.md`. From now on no
   checkpoint, calibration, threshold or classifier hyperparameter may be
   chosen with fold-10 numbers in mind; later prompts that evaluate on fold
   10 (faithfulness, hallucination) use these frozen models unchanged.
@@ -101,7 +101,7 @@ is `docs/TERM_PROJECT_PLAN.md`; read it before starting a task.
   `results_term/segments/reference_check*.md`.
 - Faithfulness of ΔIG HAS BEEN EVALUATED on fold 10 (2026-12-27, once,
   subset T = 300 records, protocol `results_term/faithfulness/PROTOCOL.md`
-  committed at `1144ad7` before the run): `results_term/faithfulness/fold10/`.
+  committed at `17b6576` before the run): `results_term/faithfulness/fold10/`.
   `scripts/run_faithfulness.py --fold 10` refuses to run again (output exists).
   ΔIG beats the |x − b| amplitude control on deletion and insertion, but
   |·|-cell rankings correlate ρ ≈ 0.8 with amplitude and stay ρ ≈ 0.7 under
@@ -110,7 +110,7 @@ is `docs/TERM_PROJECT_PLAN.md`; read it before starting a task.
   `results_term/faithfulness/fold9_dev/` only.
 - Hallucination of generated reports HAS BEEN EVALUATED on fold 10
   (2026-12-28, once, 60 records, protocol `results_term/halluc/PROTOCOL_HALLUC.md`
-  committed at `c8dda98` before generation): `results_term/halluc/RESULTS.md`.
+  committed at `9b38313` before generation): `results_term/halluc/RESULTS.md`.
   Local generator `Qwen/Qwen2.5-3B-Instruct` (4-bit, `LocalHFClient`,
   `LLM_PROVIDER="local_hf"`), independent judge
   `src_ecg_1d/evaluation/hallucination.py` (never import the verifier there).
@@ -139,12 +139,12 @@ is `docs/TERM_PROJECT_PLAN.md`; read it before starting a task.
   Responses are cached in `data/cache/llm/` by request hash; a daily-quota
   stop exits with code 3 and a rerun resumes.
 - Case indices (2026-12-28). `data/indices/case`: 17,084 cases from folds
-  1–8, built at commit `d8542f9` in 2318 s (provenance:
+  1–8, built at commit `52c90a8` in 2318 s (provenance:
   `results_term/rag_indices/case/run_config.json`), text v1 = class-named
   summaries; used by `results_term/rag_dev_v2/`. `data/indices/case_v2`
   (default, `configs/config_1d.CASE_INDEX_NAME`): text v2 = evidence-only
   (`src_ecg_1d/retrieval/case_text.py`: cells, net share, measured features;
-  no class names, labels or prediction), 17,084 cases, built at `9157c48` in
+  no class names, labels or prediction), 17,084 cases, built at `0597dec` in
   2491 s (`python -m src_ecg_1d.retrieval.build_case_index --seed 0`;
   provenance `results_term/rag_indices/case_v2/run_config.json`; before/after
   retrieval: `results_term/rag_indices/retrieval_compare/`). The case query

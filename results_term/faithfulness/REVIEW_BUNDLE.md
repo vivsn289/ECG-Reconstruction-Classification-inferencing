@@ -1,6 +1,6 @@
 # Review bundle: ΔIG faithfulness (Prompt 4)
 
-Assembled from committed files without re-running anything. Results in parts 3–9 are from the single fold-10 run (subset T, 300 records; commit `1144ad7`, results committed in `bde30d1`), copied from `results_term/faithfulness/fold10/REPORT.md` unless stated otherwise. Model bce_full_seed42 with the frozen Platt calibration; IG 256 steps.
+Assembled from committed files without re-running anything. Results in parts 3–9 are from the single fold-10 run (subset T, 300 records; commit `17b6576`, results committed in `5e57db4`), copied from `results_term/faithfulness/fold10/REPORT.md` unless stated otherwise. Model bce_full_seed42 with the frozen Platt calibration; IG 256 steps.
 
 ## 1. PROTOCOL.md (verbatim)
 

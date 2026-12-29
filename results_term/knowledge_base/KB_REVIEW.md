@@ -8,7 +8,7 @@ Reviewed 2026-12-27 (Prompt 5). The index is built from this file only; drafts i
 - **62 passages**, 87–117 words each (very uniform). Fields: `id, text, condition, morphology, leads`.
 - By superclass: NORM 12, MI 14, STTC 12, CD 12, HYP 12. All 5 superclasses are covered.
 - **Provenance: none.** No passage records a source, and git shows only one commit for the file
-  (`514a647`, 2026-07-24, "all the files which werent pushed into the repo"). The uniform length and
+  (`bc6a9a5`, 2026-07-24, "all the files which werent pushed into the repo"). The uniform length and
   style suggest the passages were written (possibly by an LLM) rather than excerpted from a textbook.
   Every number in them is therefore unverified. A `source` field is now supported by the index
   (`TextbookPassage.source`) and shown in the prompt when present.

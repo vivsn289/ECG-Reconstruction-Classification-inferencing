@@ -1,9 +1,9 @@
 # rag_dev_v2: rerun of rag_dev with the full case index (fold 9, seed 0)
 
-Command (clean tree, commit `8d64460`):
+Command (clean tree, commit `4cb4a77`):
 `python -m scripts.run_rag_dev --seed 0 --name rag_dev_v2`
 
-Only the case index changed from `results_term/rag_dev/` (`7af2071`, 50-case
+Only the case index changed from `results_term/rag_dev/` (`074fe10`, 50-case
 `data/indices/case_limit50`). Model, calibration, LLM settings, prompt
 template and verifier code are unchanged. The record selection rule and seed
 are unchanged, so the five records are the same five as in rag_dev.
@@ -15,7 +15,7 @@ are unchanged, so the five records are the same five as in rag_dev.
 | directory | `data/indices/case` (not in git) |
 | cases | 17,084 (build_meta, case_metadata.json and FAISS `ntotal` agree; 0 skipped) |
 | folds | 1–8 only (strat_fold) |
-| built from | commit `d8542f95cb99c67f1433ba4d1fb5ab538c6e8fb6`, clean tree, 2026-12-28 08:52, `build_case_index --seed 0`, 2318 s |
+| built from | commit `52c90a84df0ae963c594a99eb9e4aacb59354da2`, clean tree, 2026-12-28 08:52, `build_case_index --seed 0`, 2318 s |
 | classifier | `checkpoints/term/bce_full_seed42/best.pt` sha256 `974b2904…`, calibration sha256 `1b3c7d68…` |
 | FAISS file sha256 | `95fd1469f2f2bb8f6267a3019d900674a90298e37f6397eeed1c3af785a6e24b` |
 | build provenance | `results_term/rag_indices/case/run_config.json` |
@@ -26,9 +26,9 @@ are unchanged, so the five records are the same five as in rag_dev.
 `1110a243fdf4706b3f48f1d95db1a4f5529b4d41`, 384-d; sentence-transformers
 5.6.0, transformers 5.14.1, faiss 1.14.3.
 
-The build at `d8542f9` did not yet record the revision. It is inferred: the
+The build at `52c90a8` did not yet record the revision. It is inferred: the
 local HF cache holds exactly one snapshot of the model (this revision,
-downloaded 2026-07-16; `refs/main` unchanged since then). From `8d64460` on,
+downloaded 2026-07-16; `refs/main` unchanged since then). From `4cb4a77` on,
 the revision is pinned (`configs.config_1d.EMBEDDING_MODEL_REVISION`), and the
 loaded revision is recorded at query time (`case_index_provenance.json`) and
 in future builds (`build_meta.json["embedder"]`).

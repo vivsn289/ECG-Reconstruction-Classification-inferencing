@@ -13,7 +13,7 @@
   wrong probability, a class not called positive). Now the test is applied
   to the whole sentence the clause belongs to. No threshold or other rule
   changed.
-- Effect: reported below as before (judge at `c6a4cd6`, as committed with
+- Effect: reported below as before (judge at `f9206cf`, as committed with
   the protocol) and after (this fix), on the same 60 records.
 
 ## 2. A "Lead X:" label carries to findings in later clauses (judge bug fix)
@@ -28,7 +28,7 @@
   other rule changed. The fix also makes some claims stricter: "Lead V6: ...;
   T wave inverted" is now checked in V6 only.
 
-## Effect of both fixes (60 fold-10 records; before = judge at `c6a4cd6`, as committed with the protocol; after = judge at `3c771f8`)
+## Effect of both fixes (60 fold-10 records; before = judge at `f9206cf`, as committed with the protocol; after = judge at `056d369`)
 
 Same outputs, same bootstrap seed. Point estimates:
 

@@ -1,6 +1,6 @@
 # Cleanup inventory (step 1 of 2, nothing deleted)
 
-Taken 2026-12-29 at commit `95a039e`, tracked files only. This file is not counted. Sizes are working-tree bytes, 1 MB = 10^6 bytes.
+Taken 2026-12-29 at commit `d6362b7`, tracked files only. This file is not counted. Sizes are working-tree bytes, 1 MB = 10^6 bytes.
 
 ## Summary
 

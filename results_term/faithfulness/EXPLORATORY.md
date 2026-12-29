@@ -130,7 +130,7 @@ pair that reach n ≥ 15 in subset T. Pairs that cannot be tested on fold 10 (n 
 
 ## 6. Fold-10 results (exploratory; from saved attributions, no model run)
 
-Written after `exploratory/fold10_pairs.md` was produced. §1–§5 above were committed (`6ea76c5`)
+Written after `exploratory/fold10_pairs.md` was produced. §1–§5 above were committed (`1e0854a`)
 before that. The only code change in between is a display bug fix in the priors table (eager
 `dict.get` default); no number or rule changed.
 

@@ -103,6 +103,8 @@ Full reproduction steps are in [docs/REPRODUCE.md](docs/REPRODUCE.md).
 
 The older code this project grew out of lives on the `legacy` branch. It is also kept in the tags `legacy-snapshot-2026-12` and `legacy-main-snapshot-2026-12`.
 
+Commit hashes cited inside the pre-registered protocol files refer to the original history, preserved under tag pre-rewrite-2026-12; commit dates are unchanged.
+
 ## Data credit
 
 - PTB-XL: Wagner et al., "PTB-XL, a large publicly available electrocardiography dataset", Scientific Data 7, 154 (2020). [doi:10.1038/s41597-020-0495-6](https://doi.org/10.1038/s41597-020-0495-6)

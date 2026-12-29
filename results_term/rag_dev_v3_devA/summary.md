@@ -22,7 +22,7 @@
 LLM calls in this run: 16 new, 0 from the response cache. Calls logged for Pacific date 2026-12-28: 21 (data/cache/llm/calls.jsonl; the API does not report the remaining quota).
 Set A: 16 records, substantive claims 329 (pass 286 / warn 26 / fail 17), meta claims 0, summary framing ok 16/16.
 
-Case index: `data/indices/case_v2` (17084 training cases, folds [1, 2, 3, 4, 5, 6, 7, 8]), built from commit `9157c4803c296e9844667d7a69a26a8de7181687` (dirty tree: False).
+Case index: `data/indices/case_v2` (17084 training cases, folds [1, 2, 3, 4, 5, 6, 7, 8]), built from commit `0597dec8076dc58244b736e0738b3a374a1ea073` (dirty tree: False).
 Embedding model: `sentence-transformers/all-MiniLM-L6-v2` revision `1110a243fdf4706b3f48f1d95db1a4f5529b4d41` (sentence-transformers 5.6.0, transformers 5.14.1). Details: `case_index_provenance.json`.
 
 429 responses seen: [{'daily': True, 'quota_ids': ['GenerateRequestsPerDayPerProjectPerModel-FreeTier'], 'quota_values': ['20'], 'retry_delay_s': 76126.0}]
