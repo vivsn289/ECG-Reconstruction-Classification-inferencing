@@ -403,13 +403,14 @@ waveform error, since untagged claims are never content-checked.
 \textit{Judge check.} On 40 sampled claims the judge agrees with an independent LLM
 annotator (not a human) on 55\% of three-way labels ($\kappa=0.31$) and on 90\% (19/21,
 $\kappa=0.61$) when both give a yes/no verdict. Most disagreements are claims the judge
-could not read; 8 of these the annotator calls unsupported. The grounded attribution rates
-are therefore \textbf{lower bounds}. The A-vs-B waveform comparison is unaffected, as those
-unread lines are attribution, not waveform, claims.
+could not read: it does not score list-format lines. The annotator calls 8 of these
+unsupported, but all 8 are copied case context about training records (one with a lead
+added), so patient-level errors are at most slightly undercounted. The A-vs-B waveform
+comparison is unaffected, as those unread lines are attribution, not waveform, claims.
 
 \begin{table}[t]
 \centering
-\caption{Hallucination by condition (60 fold-10 records, 95\% bootstrap CI). Claims: record-specific claims per report; ``vs ref.'': waveform claims contradicted by PTB-XL+ (A 13/19, B 18/95, C2 18/84, E 26/82); ``vs ours'': claims contradicted by our evidence (lower bounds for B--E).}
+\caption{Hallucination by condition (60 fold-10 records, 95\% bootstrap CI). Claims: record-specific claims per report; ``vs ref.'': waveform claims contradicted by PTB-XL+ (A 13/19, B 18/95, C2 18/84, E 26/82); ``vs ours'': claims contradicted by our evidence (list-format lines are not scored; in the annotator sample those called unsupported were copied case context, so patient-level errors are at most slightly undercounted).}
 \label{tab:halluc}
 \footnotesize
 \setlength{\tabcolsep}{2.4pt}
@@ -475,7 +476,9 @@ NORM): a flat line already favours STTC over NORM more than the real trace does,
 greedily, per record and condition, so sampling variability is not estimated and the
 verifier's behaviour may differ with a stronger model. The judge is rule-based and was
 checked only against an independent LLM annotator on 40 claims, not against human labels;
-its grounded attribution rates are lower bounds. Textbook passages were excluded because
+it does not score list-format lines, but in that sample those called unsupported were all
+copied case context about training records, so patient-level errors are at most slightly
+undercounted. Textbook passages were excluded because
 they are unsourced, so the textbook half of RAG was not evaluated. The verifier was
 developed on set A but never measured on the held-out set B (API quota), so no
 generalisation rate for it is reported. Delineation on lead II is least accurate in
