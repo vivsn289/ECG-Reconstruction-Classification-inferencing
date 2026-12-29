@@ -2,25 +2,25 @@
 
 Explainable, grounded ECG diagnosis on PTB-XL.
 
-I built this to answer a simple question: when a deep learning model reads an ECG, can it also tell you why, in a way you can actually check?
+This project asks a simple question: when a deep learning model reads an ECG, can it also tell you why, in a way you can actually check?
 
 The system takes a 10-second, 12-lead ECG and does three things. It predicts which of five diagnostic groups the ECG belongs to: normal, myocardial infarction (MI), ST/T change, conduction disturbance or hypertrophy. It works out which parts of the signal pushed it towards its answer rather than the next most likely one. And it turns that evidence into a short written report in which every sentence is meant to point back to the evidence it came from.
 
-Then I tested whether each part really does what it claims, on ECGs the model had never seen.
+Each part was then tested on whether it really does what it claims, on ECGs the model had never seen.
 
 ## How it works
 
-I designed each part of the pipeline around a specific problem with reading ECGs.
+Each part of the pipeline was designed around a specific problem with reading ECGs.
 
 ### The classifier
 
-**Why start with convolutions.** Most ECG findings are local shapes: a wide QRS, a raised ST segment, an inverted T wave. Convolutions are built to find local patterns wherever they appear, so a 1-D CNN is the natural first stage. I used residual blocks so the network could go four stages deep, enough to build up from small pieces of a wave to whole waves, without becoming hard to train. Each stage also shortens the signal, which matters later.
+**Why start with convolutions.** Most ECG findings are local shapes: a wide QRS, a raised ST segment, an inverted T wave. Convolutions are built to find local patterns wherever they appear, so a 1-D CNN is the natural first stage. Residual blocks let the network go four stages deep, enough to build up from small pieces of a wave to whole waves, without becoming hard to train. Each stage also shortens the signal, which matters later.
 
-**Why channel attention (ECA).** After the first layer, the 12 leads have been turned into many feature channels, each responding to a different pattern in a different mix of leads. For any one ECG, only some of these channels matter. An inferior infarction shows up in II, III and aVF, an anterior one in V1 to V4, and hypertrophy in the voltages of the chest leads. A plain CNN gives every channel the same fixed weight for every patient. I wanted the network to look at the whole record first and then decide which channels to turn up and which to turn down for that particular ECG, so the important channels stand out from the rest. Efficient Channel Attention does exactly this: it summarises each channel, compares it with its neighbouring channels, and produces one weight per channel. I picked ECA over the better-known squeeze-and-excitation block because it does the same job without squeezing the channels through a bottleneck, and it adds only a handful of parameters per stage, which keeps a small model small.
+**Why channel attention (ECA).** After the first layer, the 12 leads have been turned into many feature channels, each responding to a different pattern in a different mix of leads. For any one ECG, only some of these channels matter. An inferior infarction shows up in II, III and aVF, an anterior one in V1 to V4, and hypertrophy in the voltages of the chest leads. A plain CNN gives every channel the same fixed weight for every patient. The aim was for the network to look at the whole record first and then decide which channels to turn up and which to turn down for that particular ECG, so the important channels stand out from the rest. Efficient Channel Attention does exactly this: it summarises each channel, compares it with its neighbouring channels, and produces one weight per channel. ECA was chosen over the better-known squeeze-and-excitation block because it does the same job without squeezing the channels through a bottleneck, and it adds only a handful of parameters per stage, which keeps a small model small.
 
-**Why a Transformer on top.** Convolutions only see a short window at a time. Some diagnoses depend on comparing parts of the record that are far apart: whether every beat looks the same, whether the rhythm is regular, whether a change persists or appears only once. A Transformer lets every point in the record look at every other point. Because the CNN has already shortened the signal, this runs over a few dozen steps instead of a thousand samples, so it is cheap. I kept it to two layers, since the dataset is modest (about 17,000 training records) and the convolutions already do most of the work.
+**Why a Transformer on top.** Convolutions only see a short window at a time. Some diagnoses depend on comparing parts of the record that are far apart: whether every beat looks the same, whether the rhythm is regular, whether a change persists or appears only once. A Transformer lets every point in the record look at every other point. Because the CNN has already shortened the signal, this runs over a few dozen steps instead of a thousand samples, so it is cheap. It was kept to two layers, since the dataset is modest (about 17,000 training records) and the convolutions already do most of the work.
 
-**Why five separate probabilities, and why calibrate them.** One ECG can show an old infarction and a conduction block at the same time, so the model scores each of the five groups independently instead of picking one. The groups are unbalanced (hypertrophy is about a quarter as common as normal), so the training loss gives the rarer groups more weight. Raw network outputs also tend to be overconfident, and both the explanation and the report rely on the probabilities, so I calibrated them. After calibration, a probability of 0.7 means the model is right close to 70% of the time.
+**Why five separate probabilities, and why calibrate them.** One ECG can show an old infarction and a conduction block at the same time, so the model scores each of the five groups independently instead of picking one. The groups are unbalanced (hypertrophy is about a quarter as common as normal), so the training loss gives the rarer groups more weight. Raw network outputs also tend to be overconfident, and both the explanation and the report rely on the probabilities, so the probabilities are calibrated. After calibration, a probability of 0.7 means the model is right close to 70% of the time.
 
 ### The explanation
 
@@ -28,28 +28,28 @@ I designed each part of the pipeline around a specific problem with reading ECGs
 
 **Why Integrated Gradients.** It comes with a built-in check: the attributions have to add up to the change in the model's output, so you can test whether an explanation is numerically sound. Attention weights give no such guarantee. This check is what caught a bug in the original attribution code.
 
-**Why group by lead and wave.** A heatmap over 12,000 samples is not something anyone can read. ECGs are read lead by lead and wave by wave, so I grouped the attributions the same way: by lead, and by part of the beat (P wave, PR, QRS, ST, T), using automatic beat detection to find the boundaries. The result reads like "the QRS in V1 pushed the model towards MI over hypertrophy".
+**Why group by lead and wave.** A heatmap over 12,000 samples is not something anyone can read. ECGs are read lead by lead and wave by wave, so the attributions are grouped the same way: by lead, and by part of the beat (P wave, PR, QRS, ST, T), using automatic beat detection to find the boundaries. The result reads like "the QRS in V1 pushed the model towards MI over hypertrophy".
 
 ### The report
 
-A language model left alone writes a fluent report that may not describe this patient at all. So I only give it what this ECG supports: the prediction and probabilities, the strongest evidence cells, measurements taken directly from the signal (voltages, QRS duration, ST levels), and a few similar cases from the training set. It has to cite the evidence behind every sentence, and a verifier then checks each sentence against what it cites and flags the ones it cannot support.
+A language model left alone writes a fluent report that may not describe this patient at all. So the pipeline only gives it what this ECG supports: the prediction and probabilities, the strongest evidence cells, measurements taken directly from the signal (voltages, QRS duration, ST levels), and a few similar cases from the training set. It has to cite the evidence behind every sentence, and a verifier then checks each sentence against what it cites and flags the ones it cannot support.
 
-## What I found
+## What was found
 
 **Can it tell the five groups apart?** Yes, at roughly the level of published models. On held-out ECGs it reached a macro-AUROC of 0.917, against 0.930 for the best single model in the published PTB-XL benchmark (Strodthoff et al., 2021) on the same test fold. After calibration its probabilities match how often it is actually right (calibration error fell from 0.094 to 0.021).
 
 **Do the explanations reflect what the model really uses?** Mostly, yes. Removing the regions the explanation points to changes the model's decision much faster than removing the biggest waves in the signal, and this held in about 87% of ECGs. The catch: how strongly a region is highlighted largely follows how big the wave is. The part you can trust is the direction, meaning which regions argued for the answer and which argued against it.
 
-**Does grounding stop the language model from inventing findings?** Partly. With the evidence in front of it, the share of wrong statements about the waveform dropped from 68% to 19%. But it also said far more, so the number of mistakes per report stayed about the same. Most of the remaining wrong waveform statements (13 of 18) were faithful copies of my own measurements, in places where those disagree with the reference measurements. The model also often copied text out of the retrieved example cases, which put another patient's evidence into the report.
+**Does grounding stop the language model from inventing findings?** Partly. With the evidence in front of it, the share of wrong statements about the waveform dropped from 68% to 19%. But it also said far more, so the number of mistakes per report stayed about the same. Most of the remaining wrong waveform statements (13 of 18) were faithful copies of the pipeline's own measurements, in places where those disagree with the reference measurements. The model also often copied text out of the retrieved example cases, which put another patient's evidence into the report.
 
-## Things I had to fix along the way
+## Problems found and fixed along the way
 
-- The model I started from had been trained on part of the test set, because the data was split by random windows instead of by patient. I retrained everything from scratch with proper patient-wise splits.
+- The inherited starting model had been trained on part of the test set, because the data was split by random windows instead of by patient. Everything was retrained from scratch with proper patient-wise splits.
 - A small error in the attribution maths made the explanations numerically unreliable. The completeness check caught it.
 - The original code assumed every heartbeat lasted exactly one second, so most of the wave labels were wrong. Real beat detection fixed that.
 - A measurement bug read some deep QS complexes as zero, which made one report say a hypertrophy voltage criterion was "not met" when it was met. The verifier passed it, because the sentence matched the (wrong) evidence. Checking is only as good as what you check against.
 
-To keep myself honest, every setting was chosen on a validation fold. The test fold was opened only for the final evaluations, and for the explanations and the reports I wrote down how they would be judged before running the evaluation.
+To keep the evaluation honest, every setting was chosen on a validation fold. The test fold was opened only for the final evaluations, and for the explanations and the reports, how they would be judged was written down before the evaluation was run.
 
 ## Try it
 
@@ -79,7 +79,7 @@ Full reproduction steps are in [docs/REPRODUCE.md](docs/REPRODUCE.md).
 - `scripts/` has one script per experiment, plus the demo.
 - `configs/` has a single file with all the settings.
 - `tests/` has the automated tests.
-- `results_term/` has the saved results, and the plans I wrote before the final evaluations.
+- `results_term/` has the saved results, and the plans written before the final evaluations.
 - `checkpoints/term/` has the calibration files. The model weights are not in git.
 - `docs/` has the report, the slides and the reproduction guide.
 
@@ -97,7 +97,7 @@ Full reproduction steps are in [docs/REPRODUCE.md](docs/REPRODUCE.md).
 - The automatic judge that scored the reports was checked against another AI model on 40 statements, not against human experts.
 - Explanations get noisy when two groups score almost the same. In 6.7% of test ECGs the raw scores even put the two groups in the opposite order to the calibrated probabilities.
 - Retrieval needs rework. The retrieved cases are too similar to each other, so they add little and give the language model text to copy.
-- I did not test anything on an external dataset, so I don't know how well this carries over to other hospitals or recorders.
+- Nothing was tested on an external dataset, so it is not known how well this carries over to other hospitals or recorders.
 
 ## History
 
