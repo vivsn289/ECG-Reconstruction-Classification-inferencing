@@ -87,7 +87,7 @@ Full reproduction steps are in [docs/REPRODUCE.md](docs/REPRODUCE.md).
 
 - [Report (PDF)](docs/report/Vivaswan_Rai_Report.pdf)
 - [Slides](docs/slides/)
-- Results, weights and papers: DRIVE_LINK
+- Results and trained weights: [Google Drive folder](https://drive.google.com/drive/folders/1mr7TOjiczoR9LCvbsV8_yyzjXVOnEJZ5?usp=drive_link) (the weights are in Results_FINAL.zip, under models/)
 - [PTB-XL on PhysioNet](https://physionet.org/content/ptb-xl/1.0.3/)
 - [PTB-XL+ on PhysioNet](https://physionet.org/content/ptb-xl-plus/1.0.1/)
 
