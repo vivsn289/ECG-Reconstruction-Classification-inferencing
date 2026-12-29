@@ -103,7 +103,7 @@ Full reproduction steps are in [docs/REPRODUCE.md](docs/REPRODUCE.md).
 
 The older code this project grew out of lives on the `legacy` branch. It is also kept in the tags `legacy-snapshot-2026-12` and `legacy-main-snapshot-2026-12`.
 
-Commit hashes cited inside the pre-registered protocol files refer to the original history, preserved under tag pre-rewrite-2026-12; commit dates are unchanged.
+Commit hashes cited inside the pre-registered protocol files and the saved run records (JSON files) refer to the original history, preserved under tag pre-rewrite-2026-12; commit dates are unchanged.
 
 ## Data credit
 
