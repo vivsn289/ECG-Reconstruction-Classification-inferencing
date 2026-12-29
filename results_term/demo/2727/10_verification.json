@@ -1,0 +1,686 @@
+{
+  "claims": [
+    {
+      "claim": {
+        "claim_text": "Called positive at the validation-tuned thresholds: MI (0.67), HYP (0.64), STTC (0.58).",
+        "tag_ids": [],
+        "is_unsupported": false,
+        "position": [
+          12,
+          99
+        ],
+        "kind": "substantive",
+        "meta_reason": ""
+      },
+      "overall": "fail",
+      "checks": [
+        {
+          "check_name": "tag_completeness",
+          "status": "fail",
+          "message": "Clinical claim made without citing any evidence",
+          "details": {
+            "tag_count": 0,
+            "claim_text": "Called positive at the validation-tuned thresholds: MI (0.67), HYP (0.64), STTC (0.58)."
+          }
+        },
+        {
+          "check_name": "tag_validity",
+          "status": "pass",
+          "message": "No tags to validate",
+          "details": {}
+        },
+        {
+          "check_name": "semantic_consistency",
+          "status": "pass",
+          "message": "No tags to verify against",
+          "details": {}
+        },
+        {
+          "check_name": "attribution_crosscheck",
+          "status": "pass",
+          "message": "No single-direction attribution claim",
+          "details": {
+            "direction": null
+          }
+        }
+      ]
+    },
+    {
+      "claim": {
+        "claim_text": "The attribution evidence (ΔIG) explains why MI scored above HYP.",
+        "tag_ids": [],
+        "is_unsupported": false,
+        "position": [
+          101,
+          165
+        ],
+        "kind": "substantive",
+        "meta_reason": ""
+      },
+      "overall": "fail",
+      "checks": [
+        {
+          "check_name": "tag_completeness",
+          "status": "fail",
+          "message": "Clinical claim made without citing any evidence",
+          "details": {
+            "tag_count": 0,
+            "claim_text": "The attribution evidence (ΔIG) explains why MI scored above HYP."
+          }
+        },
+        {
+          "check_name": "tag_validity",
+          "status": "pass",
+          "message": "No tags to validate",
+          "details": {}
+        },
+        {
+          "check_name": "semantic_consistency",
+          "status": "pass",
+          "message": "No tags to verify against",
+          "details": {}
+        },
+        {
+          "check_name": "attribution_crosscheck",
+          "status": "pass",
+          "message": "No single-direction attribution claim",
+          "details": {
+            "direction": null
+          }
+        }
+      ]
+    },
+    {
+      "claim": {
+        "claim_text": "Both MI and HYP are called positive; the evidence describes what made MI score higher than HYP, not why HYP was rejected.",
+        "tag_ids": [],
+        "is_unsupported": false,
+        "position": [
+          166,
+          287
+        ],
+        "kind": "substantive",
+        "meta_reason": ""
+      },
+      "overall": "fail",
+      "checks": [
+        {
+          "check_name": "tag_completeness",
+          "status": "fail",
+          "message": "Clinical claim made without citing any evidence",
+          "details": {
+            "tag_count": 0,
+            "claim_text": "Both MI and HYP are called positive; the evidence describes what made MI score higher than HYP, not "
+          }
+        },
+        {
+          "check_name": "tag_validity",
+          "status": "pass",
+          "message": "No tags to validate",
+          "details": {}
+        },
+        {
+          "check_name": "semantic_consistency",
+          "status": "pass",
+          "message": "No tags to verify against",
+          "details": {}
+        },
+        {
+          "check_name": "attribution_crosscheck",
+          "status": "pass",
+          "message": "No single-direction attribution claim",
+          "details": {
+            "direction": null
+          }
+        }
+      ]
+    },
+    {
+      "claim": {
+        "claim_text": "The attribution evidence (ΔIG) pushed the model towards MI over HYP in lead III, QRS complex, and lead aVF, QRS complex.",
+        "tag_ids": [],
+        "is_unsupported": false,
+        "position": [
+          314,
+          434
+        ],
+        "kind": "substantive",
+        "meta_reason": ""
+      },
+      "overall": "fail",
+      "checks": [
+        {
+          "check_name": "tag_completeness",
+          "status": "fail",
+          "message": "Clinical claim made without citing any evidence",
+          "details": {
+            "tag_count": 0,
+            "claim_text": "The attribution evidence (ΔIG) pushed the model towards MI over HYP in lead III, QRS complex, and le"
+          }
+        },
+        {
+          "check_name": "tag_validity",
+          "status": "pass",
+          "message": "No tags to validate",
+          "details": {}
+        },
+        {
+          "check_name": "semantic_consistency",
+          "status": "pass",
+          "message": "No tags to verify against",
+          "details": {}
+        },
+        {
+          "check_name": "attribution_crosscheck",
+          "status": "pass",
+          "message": "Claimed regions match the signed ΔIG cells",
+          "details": {
+            "direction": "supports",
+            "regions": {
+              "III QRS": {
+                "signed_share": 0.0202023142991161,
+                "listed": true
+              },
+              "aVF QRS": {
+                "signed_share": 0.01926755719068852,
+                "listed": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "claim": {
+        "claim_text": "In lead V5, QRS complex, it pushed the model towards HYP over MI.",
+        "tag_ids": [],
+        "is_unsupported": false,
+        "position": [
+          435,
+          500
+        ],
+        "kind": "substantive",
+        "meta_reason": ""
+      },
+      "overall": "fail",
+      "checks": [
+        {
+          "check_name": "tag_completeness",
+          "status": "fail",
+          "message": "Clinical claim made without citing any evidence",
+          "details": {
+            "tag_count": 0,
+            "claim_text": "In lead V5, QRS complex, it pushed the model towards HYP over MI."
+          }
+        },
+        {
+          "check_name": "tag_validity",
+          "status": "pass",
+          "message": "No tags to validate",
+          "details": {}
+        },
+        {
+          "check_name": "semantic_consistency",
+          "status": "pass",
+          "message": "No tags to verify against",
+          "details": {}
+        },
+        {
+          "check_name": "attribution_crosscheck",
+          "status": "pass",
+          "message": "Claimed regions match the signed ΔIG cells",
+          "details": {
+            "direction": "opposes",
+            "regions": {
+              "V5 QRS": {
+                "signed_share": -0.027568025590798104,
+                "listed": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "claim": {
+        "claim_text": "Lead V5, QRS complex, showed a negative T wave (T wave inverted).",
+        "tag_ids": [],
+        "is_unsupported": false,
+        "position": [
+          524,
+          589
+        ],
+        "kind": "substantive",
+        "meta_reason": ""
+      },
+      "overall": "fail",
+      "checks": [
+        {
+          "check_name": "tag_completeness",
+          "status": "fail",
+          "message": "Clinical claim made without citing any evidence",
+          "details": {
+            "tag_count": 0,
+            "claim_text": "Lead V5, QRS complex, showed a negative T wave (T wave inverted)."
+          }
+        },
+        {
+          "check_name": "tag_validity",
+          "status": "pass",
+          "message": "No tags to validate",
+          "details": {}
+        },
+        {
+          "check_name": "semantic_consistency",
+          "status": "pass",
+          "message": "No tags to verify against",
+          "details": {}
+        },
+        {
+          "check_name": "attribution_crosscheck",
+          "status": "pass",
+          "message": "No single-direction attribution claim",
+          "details": {
+            "direction": null
+          }
+        }
+      ]
+    },
+    {
+      "claim": {
+        "claim_text": "[C1] (similarity 0.99) training record 4638; true labels: NORM; model predicted NORM (0.91) contrasted with MI; attribution summary: \"NORM (normal ECG) versus MI (myocardial infarction).",
+        "tag_ids": [
+          "C1"
+        ],
+        "is_unsupported": false,
+        "position": [
+          613,
+          799
+        ],
+        "kind": "meta",
+        "meta_reason": "cites only references, not tied to this record's evidence"
+      },
+      "overall": "pass",
+      "checks": [
+        {
+          "check_name": "tag_completeness",
+          "status": "pass",
+          "message": "Claim has 1 evidence tag(s)",
+          "details": {
+            "tag_count": 1
+          }
+        },
+        {
+          "check_name": "tag_validity",
+          "status": "pass",
+          "message": "All cited tags exist",
+          "details": {
+            "tags": [
+              "C1"
+            ]
+          }
+        },
+        {
+          "check_name": "semantic_consistency",
+          "status": "pass",
+          "message": "Claim is consistent with its cited items",
+          "details": {
+            "leads": [],
+            "segments": [],
+            "direction": null,
+            "findings": [],
+            "strength_remark": false,
+            "similarity_score": 0.9061599373817444,
+            "problems": [],
+            "warnings": []
+          }
+        },
+        {
+          "check_name": "attribution_crosscheck",
+          "status": "pass",
+          "message": "No single-direction attribution claim",
+          "details": {
+            "direction": null
+          }
+        }
+      ]
+    },
+    {
+      "claim": {
+        "claim_text": "Towards NORM over MI: QRS complex in V2, aVR.",
+        "tag_ids": [],
+        "is_unsupported": false,
+        "position": [
+          800,
+          845
+        ],
+        "kind": "substantive",
+        "meta_reason": ""
+      },
+      "overall": "fail",
+      "checks": [
+        {
+          "check_name": "tag_completeness",
+          "status": "fail",
+          "message": "Clinical claim made without citing any evidence",
+          "details": {
+            "tag_count": 0,
+            "claim_text": "Towards NORM over MI: QRS complex in V2, aVR."
+          }
+        },
+        {
+          "check_name": "tag_validity",
+          "status": "pass",
+          "message": "No tags to validate",
+          "details": {}
+        },
+        {
+          "check_name": "semantic_consistency",
+          "status": "pass",
+          "message": "No tags to verify against",
+          "details": {}
+        },
+        {
+          "check_name": "attribution_crosscheck",
+          "status": "pass",
+          "message": "No single-direction attribution claim",
+          "details": {
+            "direction": null
+          }
+        }
+      ]
+    },
+    {
+      "claim": {
+        "claim_text": "Towards MI over NORM: QRS complex in V5.",
+        "tag_ids": [],
+        "is_unsupported": false,
+        "position": [
+          846,
+          886
+        ],
+        "kind": "substantive",
+        "meta_reason": ""
+      },
+      "overall": "fail",
+      "checks": [
+        {
+          "check_name": "tag_completeness",
+          "status": "fail",
+          "message": "Clinical claim made without citing any evidence",
+          "details": {
+            "tag_count": 0,
+            "claim_text": "Towards MI over NORM: QRS complex in V5."
+          }
+        },
+        {
+          "check_name": "tag_validity",
+          "status": "pass",
+          "message": "No tags to validate",
+          "details": {}
+        },
+        {
+          "check_name": "semantic_consistency",
+          "status": "pass",
+          "message": "No tags to verify against",
+          "details": {}
+        },
+        {
+          "check_name": "attribution_crosscheck",
+          "status": "pass",
+          "message": "No single-direction attribution claim",
+          "details": {
+            "direction": null
+          }
+        }
+      ]
+    },
+    {
+      "claim": {
+        "claim_text": "Total net evidence positive.\"",
+        "tag_ids": [],
+        "is_unsupported": false,
+        "position": [
+          887,
+          916
+        ],
+        "kind": "substantive",
+        "meta_reason": ""
+      },
+      "overall": "pass",
+      "checks": [
+        {
+          "check_name": "tag_completeness",
+          "status": "pass",
+          "message": "No clinical or model content; no tag needed",
+          "details": {
+            "tag_count": 0
+          }
+        },
+        {
+          "check_name": "tag_validity",
+          "status": "pass",
+          "message": "No tags to validate",
+          "details": {}
+        },
+        {
+          "check_name": "semantic_consistency",
+          "status": "pass",
+          "message": "No tags to verify against",
+          "details": {}
+        },
+        {
+          "check_name": "attribution_crosscheck",
+          "status": "pass",
+          "message": "No single-direction attribution claim",
+          "details": {
+            "direction": null
+          }
+        }
+      ]
+    },
+    {
+      "claim": {
+        "claim_text": "The total net ΔIG is -0.012, and 2 cell(s) support MI [E0].",
+        "tag_ids": [
+          "E0"
+        ],
+        "is_unsupported": false,
+        "position": [
+          949,
+          1008
+        ],
+        "kind": "substantive",
+        "meta_reason": ""
+      },
+      "overall": "pass",
+      "checks": [
+        {
+          "check_name": "tag_completeness",
+          "status": "pass",
+          "message": "Claim has 1 evidence tag(s)",
+          "details": {
+            "tag_count": 1
+          }
+        },
+        {
+          "check_name": "tag_validity",
+          "status": "pass",
+          "message": "All cited tags exist",
+          "details": {
+            "tags": [
+              "E0"
+            ]
+          }
+        },
+        {
+          "check_name": "semantic_consistency",
+          "status": "pass",
+          "message": "Claim is consistent with its cited items",
+          "details": {
+            "leads": [],
+            "segments": [],
+            "direction": null,
+            "findings": [],
+            "strength_remark": false,
+            "problems": [],
+            "warnings": []
+          }
+        },
+        {
+          "check_name": "attribution_crosscheck",
+          "status": "pass",
+          "message": "No single-direction attribution claim",
+          "details": {
+            "direction": null
+          }
+        }
+      ]
+    },
+    {
+      "claim": {
+        "claim_text": "The regions listed mainly argue for HYP, not for MI.",
+        "tag_ids": [],
+        "is_unsupported": false,
+        "position": [
+          1009,
+          1061
+        ],
+        "kind": "substantive",
+        "meta_reason": ""
+      },
+      "overall": "fail",
+      "checks": [
+        {
+          "check_name": "tag_completeness",
+          "status": "fail",
+          "message": "Clinical claim made without citing any evidence",
+          "details": {
+            "tag_count": 0,
+            "claim_text": "The regions listed mainly argue for HYP, not for MI."
+          }
+        },
+        {
+          "check_name": "tag_validity",
+          "status": "pass",
+          "message": "No tags to validate",
+          "details": {}
+        },
+        {
+          "check_name": "semantic_consistency",
+          "status": "pass",
+          "message": "No tags to verify against",
+          "details": {}
+        },
+        {
+          "check_name": "attribution_crosscheck",
+          "status": "pass",
+          "message": "Claim names no lead or segment",
+          "details": {
+            "direction": "opposes"
+          }
+        }
+      ]
+    },
+    {
+      "claim": {
+        "claim_text": "The contrast class HYP has a low probability (0.64).",
+        "tag_ids": [],
+        "is_unsupported": false,
+        "position": [
+          1062,
+          1114
+        ],
+        "kind": "substantive",
+        "meta_reason": ""
+      },
+      "overall": "fail",
+      "checks": [
+        {
+          "check_name": "tag_completeness",
+          "status": "fail",
+          "message": "Clinical claim made without citing any evidence",
+          "details": {
+            "tag_count": 0,
+            "claim_text": "The contrast class HYP has a low probability (0.64)."
+          }
+        },
+        {
+          "check_name": "tag_validity",
+          "status": "pass",
+          "message": "No tags to validate",
+          "details": {}
+        },
+        {
+          "check_name": "semantic_consistency",
+          "status": "pass",
+          "message": "No tags to verify against",
+          "details": {}
+        },
+        {
+          "check_name": "attribution_crosscheck",
+          "status": "pass",
+          "message": "No single-direction attribution claim",
+          "details": {
+            "direction": null
+          }
+        }
+      ]
+    }
+  ],
+  "untagged_sentences": [
+    "Called positive at the validation-tuned thresholds: MI (0.67), HYP (0.64), STTC (0.58).",
+    "The attribution evidence (ΔIG) explains why MI scored above HYP.",
+    "Both MI and HYP are called positive; the evidence describes what made MI score higher than HYP, not why HYP was rejected.",
+    "The attribution evidence (ΔIG) pushed the model towards MI over HYP in lead III, QRS complex, and lead aVF, QRS complex.",
+    "In lead V5, QRS complex, it pushed the model towards HYP over MI.",
+    "Lead V5, QRS complex, showed a negative T wave (T wave inverted).",
+    "Towards NORM over MI: QRS complex in V2, aVR.",
+    "Towards MI over NORM: QRS complex in V5.",
+    "The regions listed mainly argue for HYP, not for MI.",
+    "The contrast class HYP has a low probability (0.64)."
+  ],
+  "aggregate": {
+    "total_claims": 12,
+    "passed": 2,
+    "failed": 10,
+    "warned": 0,
+    "pass_rate": 0.16666666666666666,
+    "check_failure_counts": {
+      "tag_completeness": 10,
+      "tag_validity": 0,
+      "semantic_consistency": 0,
+      "attribution_crosscheck": 0
+    },
+    "check_warning_counts": {
+      "tag_completeness": 0,
+      "tag_validity": 0,
+      "semantic_consistency": 0,
+      "attribution_crosscheck": 0
+    },
+    "untagged_sentence_count": 10,
+    "checks_run": [
+      "tag_completeness",
+      "tag_validity",
+      "semantic_consistency",
+      "attribution_crosscheck"
+    ],
+    "n_substantive": 12,
+    "n_meta": 1,
+    "meta_claims": [
+      {
+        "text": "[C1] (similarity 0.99) training record 4638; true labels: NORM; model predicted NORM (0.91) contrasted with MI; attribution summary: \"NORM (normal ECG) versus MI (myocardial infarction).",
+        "reason": "cites only references, not tied to this record's evidence"
+      }
+    ],
+    "summary_framing": {
+      "ok": true,
+      "problems": [],
+      "positive": [
+        "MI",
+        "HYP",
+        "STTC"
+      ]
+    }
+  }
+}

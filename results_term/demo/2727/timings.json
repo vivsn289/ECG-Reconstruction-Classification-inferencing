@@ -1,0 +1,87 @@
+[
+  {
+    "stage": "setup: PTB-XL metadata",
+    "note": "",
+    "seconds": 1.2409134290010115
+  },
+  {
+    "stage": "setup: load classifier + calibration",
+    "note": "",
+    "seconds": 0.044351907999953255
+  },
+  {
+    "stage": "1 input",
+    "note": "",
+    "seconds": 0.5260724840009061
+  },
+  {
+    "stage": "2 classifier",
+    "note": "",
+    "seconds": 0.3229980260002776
+  },
+  {
+    "stage": "3 delta IG",
+    "note": "of which 0.73 s is the gap check and the figure",
+    "seconds": 0.9698810279987811
+  },
+  {
+    "stage": "4 delineation",
+    "note": "NeuroKit2 recomputed, cache not used",
+    "seconds": 0.6480012110005191
+  },
+  {
+    "stage": "5 cells",
+    "note": "",
+    "seconds": 0.2601512770015688
+  },
+  {
+    "stage": "6 measurements",
+    "note": "",
+    "seconds": 0.016294758999720216
+  },
+  {
+    "stage": "6b PTB-XL+ reference tables",
+    "note": "two CSVs for all of PTB-XL, only for the comparison",
+    "seconds": 2.3689631239994924
+  },
+  {
+    "stage": "setup: load embedder + indices",
+    "note": "",
+    "seconds": 4.4234768570004235
+  },
+  {
+    "stage": "7 retrieval",
+    "note": "",
+    "seconds": 0.15356064399929892
+  },
+  {
+    "stage": "8 prompt",
+    "note": "",
+    "seconds": 0.0002099960001942236
+  },
+  {
+    "stage": "9 generation",
+    "note": "from the response cache; the original generation took 17.2 s",
+    "seconds": 0.0003109879999101395
+  },
+  {
+    "stage": "10 verifier",
+    "note": "",
+    "seconds": 0.04250655100076983
+  },
+  {
+    "stage": "check: analyse_record gives the same analysis",
+    "note": "",
+    "seconds": 0.37067448800007696
+  },
+  {
+    "stage": "check: run_halluc condition B, builds the judge's context",
+    "note": "",
+    "seconds": 8.243590870000844
+  },
+  {
+    "stage": "11 judge",
+    "note": "",
+    "seconds": 0.006524762999106315
+  }
+]

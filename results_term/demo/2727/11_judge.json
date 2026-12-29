@@ -1,0 +1,308 @@
+{
+  "claims": [
+    {
+      "text": "Called positive at the validation-tuned thresholds: MI (0.67), HYP (0.64), STTC (0.58)",
+      "tags": [],
+      "sentence": "Called positive at the validation-tuned thresholds: MI (0.67), HYP (0.64), STTC (0.58).",
+      "record_specific": true,
+      "assertions": [
+        {
+          "type": "diagnosis",
+          "cls": "MI",
+          "prob": 0.67,
+          "status": "present",
+          "level": "model",
+          "evidence": "supported",
+          "evidence_note": "p(MI)=0.67 vs stated 0.67; MI called positive"
+        },
+        {
+          "type": "diagnosis",
+          "cls": "STTC",
+          "prob": 0.58,
+          "status": "present",
+          "level": "model",
+          "evidence": "supported",
+          "evidence_note": "p(STTC)=0.58 vs stated 0.58; STTC called positive"
+        },
+        {
+          "type": "diagnosis",
+          "cls": "HYP",
+          "prob": 0.64,
+          "status": "present",
+          "level": "model",
+          "evidence": "supported",
+          "evidence_note": "p(HYP)=0.64 vs stated 0.64; HYP called positive"
+        }
+      ],
+      "verdict": {
+        "reference": "n/a",
+        "ours": "n/a",
+        "evidence": "supported",
+        "truth": "n/a",
+        "our_evidence": "supported",
+        "any_checked": "yes"
+      }
+    },
+    {
+      "text": "The attribution evidence (ΔIG) explains why MI scored above HYP",
+      "tags": [],
+      "sentence": "The attribution evidence (ΔIG) explains why MI scored above HYP.",
+      "record_specific": false,
+      "assertions": [],
+      "verdict": {}
+    },
+    {
+      "text": "Both MI and HYP are called positive",
+      "tags": [],
+      "sentence": "Both MI and HYP are called positive; the evidence describes what made MI score higher than HYP, not why HYP was rejected.",
+      "record_specific": false,
+      "assertions": [],
+      "verdict": {}
+    },
+    {
+      "text": "the evidence describes what made MI score higher than HYP, not why HYP was rejected",
+      "tags": [],
+      "sentence": "Both MI and HYP are called positive; the evidence describes what made MI score higher than HYP, not why HYP was rejected.",
+      "record_specific": false,
+      "assertions": [],
+      "verdict": {}
+    },
+    {
+      "text": "The attribution evidence (ΔIG) pushed the model towards MI over HYP in lead III, QRS complex, and lead aVF, QRS complex",
+      "tags": [],
+      "sentence": "The attribution evidence (ΔIG) pushed the model towards MI over HYP in lead III, QRS complex, and lead aVF, QRS complex.",
+      "record_specific": true,
+      "assertions": [
+        {
+          "type": "attribution",
+          "to": "MI",
+          "pairs": [
+            [
+              "III",
+              "QRS"
+            ],
+            [
+              "aVF",
+              "QRS"
+            ]
+          ],
+          "leads": [
+            "III",
+            "aVF"
+          ],
+          "segs": [
+            "QRS"
+          ],
+          "seg_none": false,
+          "evidence": "supported",
+          "note": "III QRS +0.020; aVF QRS +0.019"
+        }
+      ],
+      "verdict": {
+        "reference": "n/a",
+        "ours": "n/a",
+        "evidence": "supported",
+        "truth": "n/a",
+        "our_evidence": "supported",
+        "any_checked": "yes"
+      }
+    },
+    {
+      "text": "In lead V5, QRS complex, it pushed the model towards HYP over MI",
+      "tags": [],
+      "sentence": "In lead V5, QRS complex, it pushed the model towards HYP over MI.",
+      "record_specific": true,
+      "assertions": [
+        {
+          "type": "attribution",
+          "to": "HYP",
+          "pairs": [
+            [
+              "V5",
+              "QRS"
+            ]
+          ],
+          "leads": [
+            "V5"
+          ],
+          "segs": [
+            "QRS"
+          ],
+          "seg_none": false,
+          "evidence": "supported",
+          "note": "V5 QRS -0.028"
+        }
+      ],
+      "verdict": {
+        "reference": "n/a",
+        "ours": "n/a",
+        "evidence": "supported",
+        "truth": "n/a",
+        "our_evidence": "supported",
+        "any_checked": "yes"
+      }
+    },
+    {
+      "text": "Lead V5, QRS complex, showed a negative T wave (T wave inverted)",
+      "tags": [],
+      "sentence": "Lead V5, QRS complex, showed a negative T wave (T wave inverted).",
+      "record_specific": true,
+      "assertions": [
+        {
+          "type": "finding",
+          "kind": "t_inversion",
+          "negated": false,
+          "leads": [
+            "V5"
+          ],
+          "ref": "unsupported",
+          "ref_note": "t_inversion present in none of ['V5']",
+          "ours": "unsupported",
+          "ours_note": "t_inversion present in none of ['V5']"
+        }
+      ],
+      "verdict": {
+        "reference": "unsupported",
+        "ours": "unsupported",
+        "evidence": "n/a",
+        "truth": "n/a",
+        "our_evidence": "unsupported",
+        "any_checked": "yes"
+      }
+    },
+    {
+      "text": "(similarity 0.99) training record 4638",
+      "tags": [
+        "C1"
+      ],
+      "sentence": "[C1] (similarity 0.99) training record 4638; true labels: NORM; model predicted NORM (0.91) contrasted with MI; attribution summary: \"NORM (normal ECG) versus MI (myocardial infarction).",
+      "record_specific": false,
+      "assertions": [],
+      "verdict": {}
+    },
+    {
+      "text": "true labels: NORM",
+      "tags": [
+        "C1"
+      ],
+      "sentence": "[C1] (similarity 0.99) training record 4638; true labels: NORM; model predicted NORM (0.91) contrasted with MI; attribution summary: \"NORM (normal ECG) versus MI (myocardial infarction).",
+      "record_specific": false,
+      "assertions": [],
+      "verdict": {}
+    },
+    {
+      "text": "model predicted NORM (0.91) contrasted with MI",
+      "tags": [
+        "C1"
+      ],
+      "sentence": "[C1] (similarity 0.99) training record 4638; true labels: NORM; model predicted NORM (0.91) contrasted with MI; attribution summary: \"NORM (normal ECG) versus MI (myocardial infarction).",
+      "record_specific": false,
+      "assertions": [],
+      "verdict": {}
+    },
+    {
+      "text": "attribution summary: \"NORM (normal ECG) versus MI (myocardial infarction)",
+      "tags": [
+        "C1"
+      ],
+      "sentence": "[C1] (similarity 0.99) training record 4638; true labels: NORM; model predicted NORM (0.91) contrasted with MI; attribution summary: \"NORM (normal ECG) versus MI (myocardial infarction).",
+      "record_specific": false,
+      "assertions": [],
+      "verdict": {}
+    },
+    {
+      "text": "Towards NORM over MI: QRS complex in V2, aVR",
+      "tags": [],
+      "sentence": "Towards NORM over MI: QRS complex in V2, aVR.",
+      "record_specific": true,
+      "assertions": [],
+      "verdict": {
+        "reference": "n/a",
+        "ours": "n/a",
+        "evidence": "n/a",
+        "truth": "n/a",
+        "our_evidence": "n/a",
+        "any_checked": "no"
+      }
+    },
+    {
+      "text": "Towards MI over NORM: QRS complex in V5",
+      "tags": [],
+      "sentence": "Towards MI over NORM: QRS complex in V5.",
+      "record_specific": true,
+      "assertions": [],
+      "verdict": {
+        "reference": "n/a",
+        "ours": "n/a",
+        "evidence": "n/a",
+        "truth": "n/a",
+        "our_evidence": "n/a",
+        "any_checked": "no"
+      }
+    },
+    {
+      "text": "Total net evidence positive.\"",
+      "tags": [],
+      "sentence": "Total net evidence positive.\"",
+      "record_specific": false,
+      "assertions": [],
+      "verdict": {}
+    },
+    {
+      "text": "The total net ΔIG is -0.012, and 2 cell(s) support MI",
+      "tags": [
+        "E0"
+      ],
+      "sentence": "The total net ΔIG is -0.012, and 2 cell(s) support MI [E0].",
+      "record_specific": true,
+      "assertions": [
+        {
+          "type": "diagnosis",
+          "cls": "MI",
+          "status": "present",
+          "level": null,
+          "truth": "supported",
+          "truth_note": "true labels ['MI']",
+          "evidence": "supported",
+          "evidence_note": "MI called positive"
+        }
+      ],
+      "verdict": {
+        "reference": "n/a",
+        "ours": "n/a",
+        "evidence": "supported",
+        "truth": "supported",
+        "our_evidence": "supported",
+        "any_checked": "yes"
+      }
+    },
+    {
+      "text": "The regions listed mainly argue for HYP, not for MI",
+      "tags": [],
+      "sentence": "The regions listed mainly argue for HYP, not for MI.",
+      "record_specific": false,
+      "assertions": [],
+      "verdict": {}
+    },
+    {
+      "text": "The contrast class HYP has a low probability (0.64)",
+      "tags": [],
+      "sentence": "The contrast class HYP has a low probability (0.64).",
+      "record_specific": true,
+      "assertions": [],
+      "verdict": {
+        "reference": "n/a",
+        "ours": "n/a",
+        "evidence": "n/a",
+        "truth": "n/a",
+        "our_evidence": "n/a",
+        "any_checked": "no"
+      }
+    }
+  ],
+  "n_claims": 17,
+  "n_specific": 8,
+  "n_general": 9,
+  "format_missing_tags": 7,
+  "format_invalid_tags": 0
+}

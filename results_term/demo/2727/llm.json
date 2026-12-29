@@ -1,0 +1,23 @@
+{
+  "text": "### Summary\nCalled positive at the validation-tuned thresholds: MI (0.67), HYP (0.64), STTC (0.58).\n\nThe attribution evidence (ΔIG) explains why MI scored above HYP. Both MI and HYP are called positive; the evidence describes what made MI score higher than HYP, not why HYP was rejected.\n\n### Attribution evidence\nThe attribution evidence (ΔIG) pushed the model towards MI over HYP in lead III, QRS complex, and lead aVF, QRS complex. In lead V5, QRS complex, it pushed the model towards HYP over MI.\n\n### Measured findings\nLead V5, QRS complex, showed a negative T wave (T wave inverted).\n\n### Reference context\n[C1] (similarity 0.99) training record 4638; true labels: NORM; model predicted NORM (0.91) contrasted with MI; attribution summary: \"NORM (normal ECG) versus MI (myocardial infarction). Towards NORM over MI: QRS complex in V2, aVR. Towards MI over NORM: QRS complex in V5. Total net evidence positive.\"\n\n### Limitations and confidence\nThe total net ΔIG is -0.012, and 2 cell(s) support MI [E0]. The regions listed mainly argue for HYP, not for MI. The contrast class HYP has a low probability (0.64).",
+  "provider": "local_hf",
+  "model": "Qwen/Qwen2.5-3B-Instruct",
+  "model_version": "Qwen/Qwen2.5-3B-Instruct@aa8e72537993ba99e69dfaafa59ed015b17504d1",
+  "stop_reason": "eos",
+  "usage": {
+    "input_tokens": 3356,
+    "output_tokens": 316
+  },
+  "cost_usd": 0.0,
+  "request_id": null,
+  "cached": true,
+  "seconds": 17.195381740000812,
+  "request_hash": "edb4cf9908956b7a9ecfa97bf49f51eb23823fc9608736c8d1e99ab843a1f033",
+  "settings": {
+    "model": "Qwen/Qwen2.5-3B-Instruct",
+    "revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+    "quant": "4bit",
+    "max_new_tokens": 600,
+    "decoding": "greedy"
+  }
+}
