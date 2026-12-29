@@ -1,67 +1,59 @@
-# From Waveform to Words: Grounded, Explainable ECG Diagnosis
+# From Waveform to Words
 
-Term project, Vivaswan Rai, Indian Institute of Technology Hyderabad.
-**[Report (PDF)](docs/report/Vivaswan_Rai_Report.pdf)** · **[Slides (PDF)](docs/slides/slides.pdf)**
+Explainable, grounded ECG diagnosis on PTB-XL.
 
-A CNN–ECA–Transformer classifies 12-lead ECGs from PTB-XL into five diagnostic superclasses. Contrastive
-Integrated Gradients (ΔIG) then asks which parts of the trace favour the predicted class over the runner-up, and a
-language model turns that evidence, measured waveform features and similar training cases into a written report. The
-project is mainly an evaluation: is the classifier free of leakage, is the attribution faithful to the model rather
-than to signal amplitude, and does grounding reduce invented findings? Every choice was made on fold 9. The test fold
-(fold 10) was used only for final evaluations, and the faithfulness and hallucination protocols were committed before
-their fold-10 runs.
+I built this to answer a simple question: when a deep learning model reads an ECG, can it also tell you why, in a way you can actually check?
 
-```
-12-lead ECG (10 s)
-  1. classify    CNN + ECA + Transformer, Platt calibration   -> predicted class and runner-up
-  2. attribute   ΔIG = IG(predicted logit) - IG(runner-up logit)
-  3. delineate   P, PR, QRS, ST, T, TP segments               -> signed evidence per lead x segment
-  4. measure     ST level, T polarity, QRS, voltages (500 Hz)
-  5. retrieve    similar training cases (folds 1-8, FAISS)
-  6. generate    tagged prompt built from steps 1-5           -> LLM report
-  7. verify      four checks of every claim against its evidence
-```
+The system takes a 10-second, 12-lead ECG and does three things. It predicts which of five diagnostic groups the ECG belongs to: normal, myocardial infarction (MI), ST/T change, conduction disturbance or hypertrophy. It works out which parts of the signal pushed it towards its answer rather than the next most likely one. And it turns that evidence into a short written report in which every sentence is meant to point back to the evidence it came from.
 
-## Headline results (PTB-XL fold 10)
+Then I tested whether each part really does what it claims, on ECGs the model had never seen.
 
-| Question | Result | Details |
-|---|---|---|
-| How good is the classifier? | Macro-AUROC **0.917 ± 0.002** (seeds 42/43/44, 2,158 records). The best single model in the benchmark of Strodthoff et al. (2021) has 0.930 | [fold10_summary.md](results_term/eval/fold10_summary.md) |
-| Is it calibrated? | Macro ECE 0.094 → **0.021**; macro-F1 with tuned thresholds 0.730 ± 0.002 | [fold10_summary.md](results_term/eval/fold10_summary.md) |
-| Is ΔIG faithful? (primary endpoint) | **Met.** ΔIG beats the amplitude control by **3.09** [2.75, 3.44] on deletion and **2.72** [2.45, 3.00] on insertion (logit-AUC, 300 records) | [REPORT.md](results_term/faithfulness/fold10/REPORT.md) |
-| Does grounding reduce hallucination? | Waveform claims contradicted by PTB-XL+: **68.4% → 18.9%** (13/19 → 18/95 claims, 60 records); difference 49.5 points [23.5, 74.9] | [RESULTS.md](results_term/halluc/RESULTS.md) |
+## How it works
 
-Brackets are 95% bootstrap confidence intervals. Two results qualify the table:
+I designed each part of the pipeline around a specific problem with reading ECGs.
 
-- The *magnitude* of ΔIG is mostly an amplitude map (ρ = 0.79 with amplitude, and ρ ≈ 0.7 even after the network is
-  randomized). The model-specific information is in its *sign*.
-- Grounded reports make many more claims (16.6 against 1.8 per report), so the number of contradicted claims *per
-  report* does not fall (0.30 against 0.22; the interval of the difference includes 0).
+### The classifier
 
-The [report](docs/report/Vivaswan_Rai_Report.pdf) has the full tables and discussion.
+**Why start with convolutions.** Most ECG findings are local shapes: a wide QRS, a raised ST segment, an inverted T wave. Convolutions are built to find local patterns wherever they appear, so a 1-D CNN is the natural first stage. I used residual blocks so the network could go four stages deep, enough to build up from small pieces of a wave to whole waves, without becoming hard to train. Each stage also shortens the signal, which matters later.
 
-## Repository layout
+**Why channel attention (ECA).** After the first layer, the 12 leads have been turned into many feature channels, each responding to a different pattern in a different mix of leads. For any one ECG, only some of these channels matter. An inferior infarction shows up in II, III and aVF, an anterior one in V1 to V4, and hypertrophy in the voltages of the chest leads. A plain CNN gives every channel the same fixed weight for every patient. I wanted the network to look at the whole record first and then decide which channels to turn up and which to turn down for that particular ECG, so the important channels stand out from the rest. Efficient Channel Attention does exactly this: it summarises each channel, compares it with its neighbouring channels, and produces one weight per channel. I picked ECA over the better-known squeeze-and-excitation block because it does the same job without squeezing the channels through a bottleneck, and it adds only a handful of parameters per stage, which keeps a small model small.
 
-```
-configs/config_1d.py     all hyperparameters and paths
-src_ecg_1d/
-  data/ models/ training/   dataset, network, training loop, calibration
-  explainability/           Integrated Gradients
-  contrastive/              ΔIG and signed evidence cells
-  segments/                 beat delineation and measured features
-  retrieval/ generation/ verification/   RAG pipeline and 4-check verifier
-  evaluation/               faithfulness metrics, independent hallucination judge
-scripts/                 one script per experiment
-tests/                   pytest suite
-results_term/            saved results, configs and protocols of every experiment
-checkpoints/term/        calibration files (the weights are not in git)
-docs/                    report, slides, original plan, LLM notes, cleanup inventory
-```
+**Why a Transformer on top.** Convolutions only see a short window at a time. Some diagnoses depend on comparing parts of the record that are far apart: whether every beat looks the same, whether the rhythm is regular, whether a change persists or appears only once. A Transformer lets every point in the record look at every other point. Because the CNN has already shortened the signal, this runs over a few dozen steps instead of a thousand samples, so it is cheap. I kept it to two layers, since the dataset is modest (about 17,000 training records) and the convolutions already do most of the work.
 
-## Setup
+**Why five separate probabilities, and why calibrate them.** One ECG can show an old infarction and a conduction block at the same time, so the model scores each of the five groups independently instead of picking one. The groups are unbalanced (hypertrophy is about a quarter as common as normal), so the training loss gives the rarer groups more weight. Raw network outputs also tend to be overconfident, and both the explanation and the report rely on the probabilities, so I calibrated them. After calibration, a probability of 0.7 means the model is right close to 70% of the time.
 
-Python 3.12. The results were produced on an RTX 4050 Laptop GPU (6 GB) with CUDA 12.1. Run everything from the
-repository root.
+### The explanation
+
+**Why contrastive.** A clinician rarely asks "why MI?". They ask "why MI and not hypertrophy?". So the explanation compares the evidence for the predicted group with the evidence for the next most likely one.
+
+**Why Integrated Gradients.** It comes with a built-in check: the attributions have to add up to the change in the model's output, so you can test whether an explanation is numerically sound. Attention weights give no such guarantee. This check is what caught a bug in the original attribution code.
+
+**Why group by lead and wave.** A heatmap over 12,000 samples is not something anyone can read. ECGs are read lead by lead and wave by wave, so I grouped the attributions the same way: by lead, and by part of the beat (P wave, PR, QRS, ST, T), using automatic beat detection to find the boundaries. The result reads like "the QRS in V1 pushed the model towards MI over hypertrophy".
+
+### The report
+
+A language model left alone writes a fluent report that may not describe this patient at all. So I only give it what this ECG supports: the prediction and probabilities, the strongest evidence cells, measurements taken directly from the signal (voltages, QRS duration, ST levels), and a few similar cases from the training set. It has to cite the evidence behind every sentence, and a verifier then checks each sentence against what it cites and flags the ones it cannot support.
+
+## What I found
+
+**Can it tell the five groups apart?** Yes, at roughly the level of published models. On held-out ECGs it reached a macro-AUROC of 0.917, against 0.930 for the best single model in the published PTB-XL benchmark (Strodthoff et al., 2021) on the same test fold. After calibration its probabilities match how often it is actually right (calibration error fell from 0.094 to 0.021).
+
+**Do the explanations reflect what the model really uses?** Mostly, yes. Removing the regions the explanation points to changes the model's decision much faster than removing the biggest waves in the signal, and this held in about 87% of ECGs. The catch: how strongly a region is highlighted largely follows how big the wave is. The part you can trust is the direction, meaning which regions argued for the answer and which argued against it.
+
+**Does grounding stop the language model from inventing findings?** Partly. With the evidence in front of it, the share of wrong statements about the waveform dropped from 68% to 19%. But it also said far more, so the number of mistakes per report stayed about the same. Most of the remaining wrong waveform statements (13 of 18) were faithful copies of my own measurements, in places where those disagree with the reference measurements. The model also often copied text out of the retrieved example cases, which put another patient's evidence into the report.
+
+## Things I had to fix along the way
+
+- The model I started from had been trained on part of the test set, because the data was split by random windows instead of by patient. I retrained everything from scratch with proper patient-wise splits.
+- A small error in the attribution maths made the explanations numerically unreliable. The completeness check caught it.
+- The original code assumed every heartbeat lasted exactly one second, so most of the wave labels were wrong. Real beat detection fixed that.
+- A measurement bug read some deep QS complexes as zero, which made one report say a hypertrophy voltage criterion was "not met" when it was met. The verifier passed it, because the sentence matched the (wrong) evidence. Checking is only as good as what you check against.
+
+To keep myself honest, every setting was chosen on a validation fold. The test fold was opened only for the final evaluations, and for the explanations and the reports I wrote down how they would be judged before running the evaluation.
+
+## Try it
+
+You need Python 3.12. From the repo root:
 
 ```bash
 python3 -m venv .venv
@@ -69,107 +61,49 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-**Data** (not in git):
+PTB-XL goes in `data/raw/ptb-xl/`, in the folder name it has when you unzip it. The two PTB-XL+ feature files, `12sl_features.csv` and `unig_features.csv`, go in `data/raw/ptb-xl-plus/features/`. You also need the trained weights and the two search indices. The steps for both are in the reproduction guide.
 
-| Dataset | Download | Put it in |
-|---|---|---|
-| PTB-XL 1.0.3 | <https://physionet.org/content/ptb-xl/1.0.3/> | `data/raw/ptb-xl/ptb-xl-a-large-publicly-available-electrocardiography-dataset-1.0.3/` (must contain `ptbxl_database.csv`) |
-| PTB-XL+ 1.0.1 | <https://physionet.org/content/ptb-xl-plus/1.0.1/> | `features/12sl_features.csv` and `features/unig_features.csv` in `data/raw/ptb-xl-plus/features/` |
-
-The delineation check downloads the PTB-XL+ fiducial points it needs by itself.
-
-**Weights.** Put the released `best.pt` files (see [Materials](#materials)) in `checkpoints/term/bce_full_seed42/`,
-`bce_full_seed43/` and `bce_full_seed44/`. The committed calibration files are locked to these exact weights by
-SHA-256.
-
-**Tests:** `python -m pytest`. Tests that need PTB-XL or the old contaminated checkpoint skip if it is absent.
-
-## Reproducing the results
-
-The saved results in `results_term/` are the ones in the report. Reportable runs need a clean git tree. The fold-10
-scripts accept only the frozen weights and never overwrite a saved result, so the commands below write fold-10
-reruns to new folders. Times are from the RTX 4050; "not timed" means no runtime was recorded.
-
-| Step | Command | Time |
-|---|---|---|
-| Train (repeat with 43, 44) | `python -m src_ecg_1d.train_1d --run-name bce_full_seed42 --seed 42` | about 95 s loading, then 8–10 s per epoch, 24–31 epochs |
-| Evaluate on fold 9 | `python -m scripts.evaluate_classifier --checkpoint checkpoints/term/bce_full_seed42/best.pt --seed 42` | about 15 s |
-| Fit calibration (fold 9) | `python -m scripts.fit_calibration --checkpoint checkpoints/term/bce_full_seed42/best.pt` (seeds 43, 44: add `--method platt`) | not timed |
-| **Classifier, fold 10** (each seed) | `python -m scripts.evaluate_classifier --fold 10 --checkpoint checkpoints/term/bce_full_seed42/best.pt --calibration checkpoints/term/bce_full_seed42/calibration.json --out-dir results_term/eval_repro` | not timed |
-| Choose IG steps (fold 9) | `python -m scripts.choose_ig_steps --seed 0 --n-records 50` | not timed |
-| Delineate folds 1–9 | `python -m scripts.run_delineation --seed 0 --workers 4` | about 5 min |
-| Check delineation | `python -m scripts.delineation_reference_check --seed 0 --n-records 300` | not timed |
-| Validate features | `python -m scripts.validate_features --seed 0 --tag after` | not timed |
-| **Faithfulness, fold 10** | `python -m scripts.run_faithfulness --fold 10 --n-records 300 --seed 0 --out-name fold10_repro` | about 11 min, plus bootstrap |
-| Build the retrieval indices | `python -m src_ecg_1d.retrieval.build_textbook_index --seed 0`<br>`python -m src_ecg_1d.retrieval.build_case_index --seed 0` | case index: about 42 min |
-| **Hallucination, fold 10** | see below | about 73 min generating |
-| Report figures | `python docs/report/figures/make_figures.py` | seconds |
-
-Retraining gives new weights with a different SHA-256. Refit the calibration before using them; the fold-10 scripts
-will refuse them.
-
-Hallucination study (needs the indices, PTB-XL+ and a CUDA GPU; downloads Qwen2.5-3B-Instruct on first use):
-
-```bash
-mkdir -p results_term/halluc_repro && cp results_term/halluc/records.json results_term/halluc_repro/
-python -m scripts.run_halluc run --fold 10 --seed 0 --name halluc_repro                  # A, B, D; C and C2 follow from B (53 min)
-python -m scripts.run_halluc run --fold 10 --seed 0 --name halluc_repro --conditions E   # 20 min
-python -m scripts.score_halluc --name halluc_repro --seed 0
-```
-
-The figure script reads `results_term/faithfulness/fold10/raw.npz` (29 MB, not in git). It is written by the
-fold-10 faithfulness run; copy it there from `fold10_repro/`.
-
-The RAG development runs (`scripts/run_rag_dev.py`, fold 9) use the Gemini API and need `GEMINI_API_KEY`; see
-[docs/LLM_PROVIDER.md](docs/LLM_PROVIDER.md). None of the headline results needs an API key.
-
-## Demo: one record through the whole pipeline
+Then you can follow one ECG through the whole pipeline:
 
 ```bash
 python -m scripts.demo_pipeline --record 2727
 ```
 
-It runs every stage on one fold-9 record and writes figures, tables and a commentary to `results_term/demo/2727/`.
-The saved version is here: [WALKTHROUGH.md](results_term/demo/2727/WALKTHROUGH.md). It takes about 20 s when the LLM
-response is cached; a first run also loads the local LLM and generates the report. It needs the seed-42 weights, both
-indices and PTB-XL+.
+It saves the figures, the report and a commentary on each stage. If you just want to read the result, [the saved walkthrough](results_term/demo/2727/WALKTHROUGH.md) is already here.
 
-## Materials
+Full reproduction steps are in [docs/REPRODUCE.md](docs/REPRODUCE.md).
 
-- Report: [docs/report/Vivaswan_Rai_Report.pdf](docs/report/Vivaswan_Rai_Report.pdf)
-- Slides: [docs/slides/slides.pdf](docs/slides/slides.pdf)
-- Results, checkpoints and literature: DRIVE_LINK
-- Data: [PTB-XL](https://physionet.org/content/ptb-xl/1.0.3/), [PTB-XL+](https://physionet.org/content/ptb-xl-plus/1.0.1/)
+## What's in the repo
+
+- `src_ecg_1d/` is the main code: the model, the explanations, the retrieval, the report writer and the verifier.
+- `scripts/` has one script per experiment, plus the demo.
+- `configs/` has a single file with all the settings.
+- `tests/` has the automated tests.
+- `results_term/` has the saved results, and the plans I wrote before the final evaluations.
+- `checkpoints/term/` has the calibration files. The model weights are not in git.
+- `docs/` has the report, the slides and the reproduction guide.
+
+## Report, slides and data
+
+- [Report (PDF)](docs/report/Vivaswan_Rai_Report.pdf)
+- [Slides](docs/slides/)
+- Results, weights and papers: DRIVE_LINK
+- [PTB-XL on PhysioNet](https://physionet.org/content/ptb-xl/1.0.3/)
+- [PTB-XL+ on PhysioNet](https://physionet.org/content/ptb-xl-plus/1.0.1/)
 
 ## Limitations
 
-- Reports come from one small local model (Qwen2.5-3B, 4-bit), sampled once per record and condition. The model
-  rarely tags its claims, so the full verifier removes almost everything it writes.
-- The hallucination judge is rule-based. It was compared with an LLM annotator on 40 claims, not with human labels.
-- PTB-XL+ measurements come from algorithms, not cardiologists.
-- The verifier was not measured on its held-out record set, and textbook passages were left out of the hallucination
-  study because they have no traceable source.
-- Beat delineation uses lead II only and is least accurate at T-wave onset and offset.
-- ΔIG is relative to a flat baseline and is computed on raw logits, whose class order differs from the calibrated
-  order in 6.7% of fold-10 records.
-- There is no second dataset. This is a research project, not a medical device.
+- The language model is small (3 billion parameters) and runs locally. It mostly ignored the instruction to cite its evidence, so the full verifier rejected almost everything it wrote.
+- The automatic judge that scored the reports was checked against another AI model on 40 statements, not against human experts.
+- Explanations get noisy when two groups score almost the same. In 6.7% of test ECGs the raw scores even put the two groups in the opposite order to the calibrated probabilities.
+- Retrieval needs rework. The retrieved cases are too similar to each other, so they add little and give the language model text to copy.
+- I did not test anything on an external dataset, so I don't know how well this carries over to other hospitals or recorders.
 
-## Project history
+## History
 
-The classifier architecture, a first version of the contrastive IG code and a first RAG pipeline existed before this
-project. That older code, including an ECG-to-image pipeline, is preserved on the branch `legacy` and in the tags
-`legacy-snapshot-2026-12` and `legacy-main-snapshot-2026-12`.
+The older code this project grew out of lives on the `legacy` branch. It is also kept in the tags `legacy-snapshot-2026-12` and `legacy-main-snapshot-2026-12`.
 
-The checkpoint inherited from that work was contaminated: it had been trained with a random split over windows of all
-records, so it had already seen folds 9 and 10. Its numbers are void. Every result here comes from models retrained on
-folds 1–8, and the code recognises the old checkpoint by its SHA-256 and refuses to report metrics from it.
+## Data credit
 
-## Citation
-
-> P. Wagner, N. Strodthoff, R.-D. Bousseljot, D. Kreiseler, F. I. Lunze, W. Samek, and T. Schaeffter, "PTB-XL, a large
-> publicly available electrocardiography dataset," *Scientific Data*, vol. 7, 154, 2020.
-> <https://doi.org/10.1038/s41597-020-0495-6>
-
-> N. Strodthoff, T. Mehari, C. Nagel, P. J. Aston, A. Sundar, C. Graff, J. K. Kanters, W. Haverkamp, O. Dössel,
-> A. Loewe, M. Bär, and T. Schaeffter, "PTB-XL+, a comprehensive electrocardiographic feature dataset," *Scientific
-> Data*, vol. 10, 279, 2023. <https://doi.org/10.1038/s41597-023-02153-8>
+- PTB-XL: Wagner et al., "PTB-XL, a large publicly available electrocardiography dataset", Scientific Data 7, 154 (2020). [doi:10.1038/s41597-020-0495-6](https://doi.org/10.1038/s41597-020-0495-6)
+- PTB-XL+: Strodthoff et al., "PTB-XL+, a comprehensive electrocardiographic feature dataset", Scientific Data 10, 279 (2023). [doi:10.1038/s41597-023-02153-8](https://doi.org/10.1038/s41597-023-02153-8)
