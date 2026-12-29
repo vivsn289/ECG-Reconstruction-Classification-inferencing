@@ -5,7 +5,8 @@
 Prompted by the record-2727 walkthrough (results_term/demo/2727), after all fold-10 results were known.
 1. Rank flips: records whose raw-logit order of predicted vs contrast class is the reverse of the calibrated order.
    Saved window logits + the frozen calibration, record_prediction() and choose_contrast().
-2. Wrong-class-pair attribution statements in hallucination conditions B and E (E = B without retrieved cases).
+2. Wrong-class-pair attribution statements in hallucination conditions B, D (B without measured features)
+   and E (B without retrieved cases).
    Statement = a sentence saying "X over Y" for two different classes; wrong = {X, Y} is not the record's
    {predicted, contrast}. Compared with the five case summaries in that record's own saved prompt:
      verbatim       the statement (from "Towards X over Y:" if it has that form, else the whole sentence), lower-cased
@@ -100,12 +101,14 @@ def main(argv=None):
     ctx = {e: load("contexts", e) for e in ids}
     for e in ids:           # the pair recomputed here must be the pair the study used
         assert (by_id[e]["pred"], by_id[e]["contrast"]) == (ctx[e]["pred"], ctx[e]["contrast"]), e
-    reports = {c: {e: load(c, e) for e in ids} for c in "BE"}
-    summ = {e: re.findall(r'attribution summary: "(.*?)"\n', reports["B"][e]["user_prompt"] + "\n") for e in ids}
+    reports = {c: {e: load(c, e) for e in ids} for c in "BDE"}
+    summ, summ_d = ({e: re.findall(r'attribution summary: "(.*?)"\n', reports[c][e]["user_prompt"] + "\n") for e in ids}
+                    for c in "BD")
+    assert summ == summ_d            # B and D were given the same cases
     assert all(len(s) == 5 for s in summ.values())
     assert not any("attribution summary:" in reports["E"][e]["user_prompt"] for e in ids)
     res = {}
-    for c in "BE":
+    for c in "BDE":
         total, wrong = 0, []
         for k, e in enumerate(ids):
             for st in statements(reports[c][e]["text"]):
@@ -121,11 +124,13 @@ def main(argv=None):
     n, nf = len(rows), sum(r["flip"] for r in rows)
     pct = lambda a, b: f"{a}/{b} ({100 * a / b:.1f}%)" if b else "0/0"
     grp = lambda key, v: [r["flip"] for r in rows if r[key] == v]
-    B = res["B"]["wrong"]
-    cnt, ctl = Counter(w["match"] for w in B), Counter(w["control_match"] for w in B)
-    lines = {c: len({(w["ecg_id"], w["line"]) for w in res[c]["wrong"]}) for c in "BE"}
-    recs = {c: len({w["ecg_id"] for w in res[c]["wrong"]}) for c in "BE"}
-    copied = [w for w in B if w["match"] != "no match"]
+    W = {c: res[c]["wrong"] for c in "BDE"}
+    cnt = {c: Counter(w["match"] for w in W[c]) for c in "BD"}
+    ctl = {c: Counter(w["control_match"] for w in W[c]) for c in "BD"}
+    lines = {c: len({(w["ecg_id"], w["line"]) for w in res[c]["wrong"]}) for c in "BDE"}
+    recs = {c: len({w["ecg_id"] for w in res[c]["wrong"]}) for c in "BDE"}
+    copied = {c: [w for w in W[c] if w["match"] != "no match"] for c in "BD"}
+    cols = lambda f: " | ".join(str(f(c)) for c in "BDE")
     L = ["# Post-hoc checks after the record-2727 walkthrough (EXPLORATORY)", "",
          "Not pre-registered: thought of after the fold-10 results were known. Computed from saved outputs only; no model was "
          "run and nothing frozen changed. Do not use these numbers to choose or tune anything.", "",
@@ -138,18 +143,23 @@ def main(argv=None):
          *[f"| predicted {c} | {pct(sum(grp('pred', c)), len(grp('pred', c)))} |" for c in CLASS_NAMES],
          f"| the {len(ids)} hallucination-study records | {pct(sum(by_id[e]['flip'] for e in ids), len(ids))} |", "",
          "## 2. Wrong-class-pair attribution statements (hallucination study, 60 records)", "",
-         "| | B (with retrieved cases) | E (no retrieved cases) |", "|---|---|---|",
-         f"| \"X over Y\" statements | {res['B']['statements']} | {res['E']['statements']} |",
-         f"| **wrong class pair** | **{len(B)}** | **{len(res['E']['wrong'])}** |",
-         f"| lines containing one | {lines['B']} | {lines['E']} |", f"| records affected | {recs['B']}/60 | {recs['E']}/60 |", "",
-         f"Of B's {len(B)} wrong-pair statements, compared with that record's five retrieved case summaries:", "",
-         "| match | own cases | control: another record's cases |", "|---|---|---|",
-         *[f"| {k} | {pct(cnt[k], len(B))} | {pct(ctl[k], len(B))} |" for k in ("verbatim", "near-verbatim", "no match")], "",
-         f"{sum(w['says_case'] for w in copied)} of the {len(copied)} copied statements sit on a line that itself mentions a training record or case, "
-         "so the report presents them as belonging to a retrieved case rather than to this record.", "",
+         "| | B (grounded) | D (B without features) | E (B without retrieved cases) |", "|---|---|---|---|",
+         f"| \"X over Y\" statements | {cols(lambda c: res[c]['statements'])} |",
+         f"| **wrong class pair** | {cols(lambda c: f'**{len(W[c])}**')} |",
+         f"| lines containing one | {cols(lambda c: lines[c])} |",
+         f"| records affected | {cols(lambda c: f'{recs[c]}/{len(ids)}')} |", "",
+         "Wrong-pair statements compared with that record's five retrieved case summaries:", "",
+         "| match | B, own cases | B, control: another record's cases | D, own cases | D, control |", "|---|---|---|---|---|",
+         *[f"| {k} | " + " | ".join(pct(t[c][k], len(W[c])) for c in "BD" for t in (cnt, ctl)) + " |"
+           for k in ("verbatim", "near-verbatim", "no match")],
+         "| **copied (verbatim or near)** | " + " | ".join(
+             pct(len(W[c]) - t[c]["no match"], len(W[c])) for c in "BD" for t in (cnt, ctl)) + " |", "",
+         "Copied statements on a line that itself mentions a training record or case: " + "; ".join(
+             f"{c} {sum(w['says_case'] for w in copied[c])}/{len(copied[c])}" for c in "BD") + ".", "",
          f"Statement, wrong pair, verbatim and near-verbatim (ratio >= {NEAR}) are defined in `scripts/posthoc_demo_checks.py`.", "",
-         "Statements with no match:", "", *([f"- **{w['ecg_id']}** ({' vs '.join(w['record_pair'])}; best ratio {w['ratio']:.2f}): {w['statement']}"
-                                             for w in B if w["match"] == "no match"] or ["- (none)"])]
+         "Statements with no match:", "",
+         *[f"- {c} **{w['ecg_id']}** ({' vs '.join(w['record_pair'])}; best ratio {w['ratio']:.2f}): {w['statement']}"
+           for c in "BD" for w in W[c] if w["match"] == "no match"]]
     os.makedirs(OUT, exist_ok=True)
     open(os.path.join(OUT, "results.md"), "w").write("\n".join(L) + "\n")
     json.dump({"exploratory": True, "rank_flips": {"n": n, "flipped": nf, "ecg_ids": [r["ecg_id"] for r in rows if r["flip"]]},
