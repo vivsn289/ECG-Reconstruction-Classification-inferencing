@@ -19,7 +19,10 @@ from src_ecg_1d.utils.checkpoints import (
     save_model_checkpoint,
 )
 
-needs_legacy = pytest.mark.skipif(not os.path.exists(LEGACY_CHECKPOINT_PATH), reason="no legacy checkpoint")
+needs_legacy = pytest.mark.skipif(
+    not os.path.exists(LEGACY_CHECKPOINT_PATH),
+    reason="legacy checkpoint not in this branch; see tag legacy-snapshot-2026-12",
+)
 
 
 @needs_legacy

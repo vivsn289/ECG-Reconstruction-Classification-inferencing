@@ -3,8 +3,7 @@
 # Utilities for aggregating transformer attention weights into
 # per-timestep importance scores.
 #
-# This is the canonical attention aggregation module.
-# (attention_maps.py is a deprecated alias — do not add new code there.)
+# This is the only attention aggregation module.
 
 import torch
 

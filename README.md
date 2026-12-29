@@ -1,294 +1,175 @@
-# ECG Classification Research Framework
+# From Waveform to Words: Grounded, Explainable ECG Diagnosis
 
-![Python](https://img.shields.io/badge/python-3.10%2B-blue)
-![PyTorch](https://img.shields.io/badge/PyTorch-2.x-orange)
-![Dataset](https://img.shields.io/badge/dataset-PTB--XL-green)
-![License](https://img.shields.io/badge/license-research-lightgrey)
+Term project, Vivaswan Rai, Indian Institute of Technology Hyderabad.
+**[Report (PDF)](docs/report/Vivaswan_Rai_Report.pdf)** · **[Slides (PDF)](docs/slides/slides.pdf)**
 
-A research framework for **interpretable multi-lead ECG classification** using deep learning.
-Built around a CNN + Transformer architecture trained on the PTB-XL dataset, with first-class
-support for Integrated Gradients explainability and attention visualization.
-
----
-
-## Quick Start
-
-```bash
-# 1. Install PyTorch (match your CUDA version)
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
-
-# 2. Install remaining dependencies
-pip install -r requirements.txt
-
-# 3. Download PTB-XL (see Dataset section below)
-
-# 4. Train
-python -m src_ecg_1d.train_1d
-
-# 5. Visualize results
-python -m scripts.generate_confusion_matrix
-python -m scripts.generate_lead_attribution
-python -m src_ecg_1d.explainability.run_record_explainability
-```
-
----
-
-## Project Overview
-
-5-class diagnostic classification on the **PTB-XL** ECG dataset using a hybrid CNN +
-Transformer architecture. Primary metric is **Macro-F1** because PTB-XL is class-imbalanced
-and raw accuracy is misleading.
-
-| Label | Condition                  |
-|-------|----------------------------|
-| NORM  | Normal ECG                 |
-| MI    | Myocardial Infarction      |
-| STTC  | ST/T-wave Change           |
-| CD    | Conduction Disturbance     |
-| HYP   | Hypertrophy                |
-
-**Best validation Macro-F1 (1D pipeline): ~0.69**
-
----
-
-## Repository Structure
+A CNN–ECA–Transformer classifies 12-lead ECGs from PTB-XL into five diagnostic superclasses. Contrastive
+Integrated Gradients (ΔIG) then asks which parts of the trace favour the predicted class over the runner-up, and a
+language model turns that evidence, measured waveform features and similar training cases into a written report. The
+project is mainly an evaluation: is the classifier free of leakage, is the attribution faithful to the model rather
+than to signal amplitude, and does grounding reduce invented findings? Every choice was made on fold 9. The test fold
+(fold 10) was used only for final evaluations, and the faithfulness and hallucination protocols were committed before
+their fold-10 runs.
 
 ```
-nag_proj/
-├── configs/
-│   └── config_1d.py         # All hyperparameters for the 1D pipeline
-│
-├── src_ecg_1d/              # PRIMARY — 1D signal pipeline (PyTorch)
-│   ├── train_1d.py          # Training entry point
-│   ├── data/
-│   │   ├── loaders.py       # PTBXLECGLoader — reads .dat files via wfdb
-│   │   ├── dataset_1d.py    # ECGWindowDataset — sliding windows
-│   │   ├── transforms_1d.py # Augmentations (amplitude scaling, noise, etc.)
-│   │   └── windowing.py     # sliding_window() utility
-│   ├── models/
-│   │   ├── ecg_model.py     # ECGClassifier1D (top-level model)
-│   │   ├── cnn_backbone.py  # Residual CNN with ECA attention
-│   │   ├── eca.py           # Efficient Channel Attention (1D)
-│   │   └── transformer.py   # Multi-head self-attention encoder
-│   ├── training/
-│   │   ├── trainer_1d.py    # Training and validation loop
-│   │   ├── losses.py        # FocalLoss (alternative to CrossEntropy)
-│   │   └── metrics.py       # accuracy, macro_f1, per_class_recall
-│   └── explainability/
-│       ├── integrated_gradients.py       # IG attribution computation
-│       ├── attention_utils.py            # Attention aggregation
-│       ├── visualization.py              # ECG + attribution overlay plots
-│       └── run_record_explainability.py  # Per-record IG script
-│
-├── scripts/                 # Analysis and visualization scripts
-│   ├── generate_confusion_matrix.py
-│   ├── generate_lead_attribution.py
-│   └── draw_architecture.py
-│
-├── src/                     # LEGACY — image-based pipeline (TF + PyTorch)
-│
-├── data/
-│   └── raw/ptb-xl/          # Raw PTB-XL dataset (not tracked in git)
-│
-├── checkpoints/
-│   └── best_model.pt        # Best checkpoint by Macro-F1 (1D pipeline)
-│
-├── visuals/                 # Generated plots and visualizations
-└── requirements.txt
+12-lead ECG (10 s)
+  1. classify    CNN + ECA + Transformer, Platt calibration   -> predicted class and runner-up
+  2. attribute   ΔIG = IG(predicted logit) - IG(runner-up logit)
+  3. delineate   P, PR, QRS, ST, T, TP segments               -> signed evidence per lead x segment
+  4. measure     ST level, T polarity, QRS, voltages (500 Hz)
+  5. retrieve    similar training cases (folds 1-8, FAISS)
+  6. generate    tagged prompt built from steps 1-5           -> LLM report
+  7. verify      four checks of every claim against its evidence
 ```
 
----
+## Headline results (PTB-XL fold 10)
+
+| Question | Result | Details |
+|---|---|---|
+| How good is the classifier? | Macro-AUROC **0.917 ± 0.002** (seeds 42/43/44, 2,158 records). The best single model in the benchmark of Strodthoff et al. (2021) has 0.930 | [fold10_summary.md](results_term/eval/fold10_summary.md) |
+| Is it calibrated? | Macro ECE 0.094 → **0.021**; macro-F1 with tuned thresholds 0.730 ± 0.002 | [fold10_summary.md](results_term/eval/fold10_summary.md) |
+| Is ΔIG faithful? (primary endpoint) | **Met.** ΔIG beats the amplitude control by **3.09** [2.75, 3.44] on deletion and **2.72** [2.45, 3.00] on insertion (logit-AUC, 300 records) | [REPORT.md](results_term/faithfulness/fold10/REPORT.md) |
+| Does grounding reduce hallucination? | Waveform claims contradicted by PTB-XL+: **68.4% → 18.9%** (13/19 → 18/95 claims, 60 records); difference 49.5 points [23.5, 74.9] | [RESULTS.md](results_term/halluc/RESULTS.md) |
+
+Brackets are 95% bootstrap confidence intervals. Two results qualify the table:
+
+- The *magnitude* of ΔIG is mostly an amplitude map (ρ = 0.79 with amplitude, and ρ ≈ 0.7 even after the network is
+  randomized). The model-specific information is in its *sign*.
+- Grounded reports make many more claims (16.6 against 1.8 per report), so the number of contradicted claims *per
+  report* does not fall (0.30 against 0.22; the interval of the difference includes 0).
+
+The [report](docs/report/Vivaswan_Rai_Report.pdf) has the full tables and discussion.
+
+## Repository layout
+
+```
+configs/config_1d.py     all hyperparameters and paths
+src_ecg_1d/
+  data/ models/ training/   dataset, network, training loop, calibration
+  explainability/           Integrated Gradients
+  contrastive/              ΔIG and signed evidence cells
+  segments/                 beat delineation and measured features
+  retrieval/ generation/ verification/   RAG pipeline and 4-check verifier
+  evaluation/               faithfulness metrics, independent hallucination judge
+scripts/                 one script per experiment
+tests/                   pytest suite
+results_term/            saved results, configs and protocols of every experiment
+checkpoints/term/        calibration files (the weights are not in git)
+docs/                    report, slides, original plan, LLM notes, cleanup inventory
+```
 
 ## Setup
 
-### 1. Install PyTorch
-
-Install first, matching your CUDA version:
-
-```bash
-# CUDA 12.1:
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
-
-# CPU-only:
-pip install torch torchvision
-```
-
-### 2. Install remaining dependencies
+Python 3.12. The results were produced on an RTX 4050 Laptop GPU (6 GB) with CUDA 12.1. Run everything from the
+repository root.
 
 ```bash
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 3. Download PTB-XL
+**Data** (not in git):
+
+| Dataset | Download | Put it in |
+|---|---|---|
+| PTB-XL 1.0.3 | <https://physionet.org/content/ptb-xl/1.0.3/> | `data/raw/ptb-xl/ptb-xl-a-large-publicly-available-electrocardiography-dataset-1.0.3/` (must contain `ptbxl_database.csv`) |
+| PTB-XL+ 1.0.1 | <https://physionet.org/content/ptb-xl-plus/1.0.1/> | `features/12sl_features.csv` and `features/unig_features.csv` in `data/raw/ptb-xl-plus/features/` |
+
+The delineation check downloads the PTB-XL+ fiducial points it needs by itself.
+
+**Weights.** Put the released `best.pt` files (see [Materials](#materials)) in `checkpoints/term/bce_full_seed42/`,
+`bce_full_seed43/` and `bce_full_seed44/`. The committed calibration files are locked to these exact weights by
+SHA-256.
+
+**Tests:** `python -m pytest`. Tests that need PTB-XL or the old contaminated checkpoint skip if it is absent.
+
+## Reproducing the results
+
+The saved results in `results_term/` are the ones in the report. Reportable runs need a clean git tree. The fold-10
+scripts accept only the frozen weights and never overwrite a saved result, so the commands below write fold-10
+reruns to new folders. Times are from the RTX 4050; "not timed" means no runtime was recorded.
+
+| Step | Command | Time |
+|---|---|---|
+| Train (repeat with 43, 44) | `python -m src_ecg_1d.train_1d --run-name bce_full_seed42 --seed 42` | about 95 s loading, then 8–10 s per epoch, 24–31 epochs |
+| Evaluate on fold 9 | `python -m scripts.evaluate_classifier --checkpoint checkpoints/term/bce_full_seed42/best.pt --seed 42` | about 15 s |
+| Fit calibration (fold 9) | `python -m scripts.fit_calibration --checkpoint checkpoints/term/bce_full_seed42/best.pt` (seeds 43, 44: add `--method platt`) | not timed |
+| **Classifier, fold 10** (each seed) | `python -m scripts.evaluate_classifier --fold 10 --checkpoint checkpoints/term/bce_full_seed42/best.pt --calibration checkpoints/term/bce_full_seed42/calibration.json --out-dir results_term/eval_repro` | not timed |
+| Choose IG steps (fold 9) | `python -m scripts.choose_ig_steps --seed 0 --n-records 50` | not timed |
+| Delineate folds 1–9 | `python -m scripts.run_delineation --seed 0 --workers 4` | about 5 min |
+| Check delineation | `python -m scripts.delineation_reference_check --seed 0 --n-records 300` | not timed |
+| Validate features | `python -m scripts.validate_features --seed 0 --tag after` | not timed |
+| **Faithfulness, fold 10** | `python -m scripts.run_faithfulness --fold 10 --n-records 300 --seed 0 --out-name fold10_repro` | about 11 min, plus bootstrap |
+| Build the retrieval indices | `python -m src_ecg_1d.retrieval.build_textbook_index --seed 0`<br>`python -m src_ecg_1d.retrieval.build_case_index --seed 0` | case index: about 42 min |
+| **Hallucination, fold 10** | see below | about 73 min generating |
+| Report figures | `python docs/report/figures/make_figures.py` | seconds |
+
+Retraining gives new weights with a different SHA-256. Refit the calibration before using them; the fold-10 scripts
+will refuse them.
+
+Hallucination study (needs the indices, PTB-XL+ and a CUDA GPU; downloads Qwen2.5-3B-Instruct on first use):
 
 ```bash
-# Option A: wget
-wget -r -N -c -np https://physionet.org/files/ptb-xl/1.0.3/ -P data/raw/ptb-xl/
-
-# Option B: manual download from https://physionet.org/content/ptb-xl/
+mkdir -p results_term/halluc_repro && cp results_term/halluc/records.json results_term/halluc_repro/
+python -m scripts.run_halluc run --fold 10 --seed 0 --name halluc_repro                  # A, B, D; C and C2 follow from B (53 min)
+python -m scripts.run_halluc run --fold 10 --seed 0 --name halluc_repro --conditions E   # 20 min
+python -m scripts.score_halluc --name halluc_repro --seed 0
 ```
 
-The dataset must be at:
-```
-data/raw/ptb-xl/ptb-xl-a-large-publicly-available-electrocardiography-dataset-1.0.3/
-```
+The figure script reads `results_term/faithfulness/fold10/raw.npz` (29 MB, not in git). It is written by the
+fold-10 faithfulness run; copy it there from `fold10_repro/`.
 
----
+The RAG development runs (`scripts/run_rag_dev.py`, fold 9) use the Gemini API and need `GEMINI_API_KEY`; see
+[docs/LLM_PROVIDER.md](docs/LLM_PROVIDER.md). None of the headline results needs an API key.
 
-## Training
+## Demo: one record through the whole pipeline
 
 ```bash
-python -m src_ecg_1d.train_1d
+python -m scripts.demo_pipeline --record 2727
 ```
 
-All hyperparameters live in `configs/config_1d.py`. Key settings:
+It runs every stage on one fold-9 record and writes figures, tables and a commentary to `results_term/demo/2727/`.
+The saved version is here: [WALKTHROUGH.md](results_term/demo/2727/WALKTHROUGH.md). It takes about 20 s when the LLM
+response is cached; a first run also loads the local LLM and generates the report. It needs the seed-42 weights, both
+indices and PTB-XL+.
 
-| Parameter         | Default | Description                            |
-|-------------------|---------|----------------------------------------|
-| `BATCH_SIZE`      | 32      | Training batch size                    |
-| `EPOCHS`          | 50      | Total training epochs                  |
-| `LEARNING_RATE`   | 1e-3    | AdamW learning rate                    |
-| `WINDOW_SIZE`     | 1000    | Timesteps per sliding window           |
-| `STRIDE`          | 500     | Stride between windows (50% overlap)   |
-| `EMBED_DIM`       | 256     | CNN output channels / Transformer dim  |
-| `TRANSFORMER_DEPTH` | 2     | Number of Transformer encoder layers   |
-| `TRANSFORMER_HEADS` | 4     | Self-attention heads per layer         |
-| `RANDOM_SEED`     | 42      | Seed for reproducibility               |
+## Materials
 
-**Outputs:**
-- `checkpoints/best_model.pt` — best checkpoint by val Macro-F1
-- `training_metrics.csv` — per-epoch train/val loss, accuracy, and Macro-F1
+- Report: [docs/report/Vivaswan_Rai_Report.pdf](docs/report/Vivaswan_Rai_Report.pdf)
+- Slides: [docs/slides/slides.pdf](docs/slides/slides.pdf)
+- Results, checkpoints and literature: DRIVE_LINK
+- Data: [PTB-XL](https://physionet.org/content/ptb-xl/1.0.3/), [PTB-XL+](https://physionet.org/content/ptb-xl-plus/1.0.1/)
 
----
+## Limitations
 
-## Evaluation
+- Reports come from one small local model (Qwen2.5-3B, 4-bit), sampled once per record and condition. The model
+  rarely tags its claims, so the full verifier removes almost everything it writes.
+- The hallucination judge is rule-based. It was compared with an LLM annotator on 40 claims, not with human labels.
+- PTB-XL+ measurements come from algorithms, not cardiologists.
+- The verifier was not measured on its held-out record set, and textbook passages were left out of the hallucination
+  study because they have no traceable source.
+- Beat delineation uses lead II only and is least accurate at T-wave onset and offset.
+- ΔIG is relative to a flat baseline and is computed on raw logits, whose class order differs from the calibrated
+  order in 6.7% of fold-10 records.
+- There is no second dataset. This is a research project, not a medical device.
 
-**Confusion matrix:**
-```bash
-python -m scripts.generate_confusion_matrix
-# → visuals/confusion_matrix.png
-```
+## Project history
 
-**Lead attribution (IG-based per-lead importance):**
-```bash
-python -m scripts.generate_lead_attribution
-# → visuals/lead_attribution.png
-```
+The classifier architecture, a first version of the contrastive IG code and a first RAG pipeline existed before this
+project. That older code, including an ECG-to-image pipeline, is preserved on the branch `legacy` and in the tags
+`legacy-snapshot-2026-12` and `legacy-main-snapshot-2026-12`.
 
-**Per-record explainability:**
-```bash
-python -m src_ecg_1d.explainability.run_record_explainability
-# → visuals/ig_record_<index>.png for each configured record
-```
-
-Sample outputs from `visuals/`:
-
-| Visualization | Description |
-|---|---|
-| `confusion_matrix.png` | Per-class prediction accuracy across all 5 diagnostic categories |
-| `lead_attribution.png` | Which of the 12 leads carry the most predictive signal |
-| `ig_record_*.png` | IG attribution overlaid on raw ECG for individual records |
-| `attention_viz_mi_case.png` | Transformer attention rollout for an MI case |
-| `training_curves.png` | Loss and Macro-F1 vs. epoch |
-| `macro_f1_progress.png` | Macro-F1 convergence over training |
-
----
-
-## Model Architecture
-
-```
-Input: (N, 12, 1000)           12 leads × 1000 timesteps (10 s at 100 Hz)
-  ↓
-CNN Backbone (4 residual stages, stride=2 each):
-  Stage 1: Conv1D(12→32,  k=7, stride=2) + BN + ReLU + ECA + residual
-  Stage 2: Conv1D(32→64,  k=5, stride=2) + BN + ReLU + ECA + residual
-  Stage 3: Conv1D(64→128, k=3, stride=2) + BN + ReLU + ECA + residual
-  Stage 4: Conv1D(128→256,k=3, stride=2) + BN + ReLU + ECA + residual
-  Output:  (N, 256, 63)
-  ↓
-Permute → (N, 63, 256)
-  ↓
-Transformer Encoder (2 layers, 4 heads, pre-norm):
-  Multi-head Self-Attention + MLP (expansion=4)
-  Output: (N, 63, 256)
-  ↓
-Global Mean Pool → (N, 256)
-  ↓
-LayerNorm + Linear(256→5) → Logits: (N, 5)
-```
-
-**ECA (Efficient Channel Attention):** After each CNN stage, global average pooling +
-lightweight 1D convolution generates per-channel weights. This allows the model to
-selectively emphasize informative ECG leads at each resolution level.
-
-**Explainability compatibility:**
-- Integrated Gradients — fully differentiable forward pass
-- Attention maps — accessible via `model(x, return_attention=True)`
-- Gradient-based saliency — supported
-
----
-
-## Explainability
-
-**Integrated Gradients (IG)** attributes each (lead, timestep) pair with a scalar
-importance score relative to a per-channel-mean baseline.
-
-For full-signal visualization over a 10-second recording:
-
-1. The recording is split into overlapping 1000-timestep windows
-2. IG is computed per window with a zero/channel-mean baseline
-3. Attribution values are averaged where windows overlap
-4. The result is normalized to [0, 1] and overlaid on the ECG waveform
-
-**Important:** IG attributions reflect what the model attends to, not clinically confirmed
-pathology locations. They are useful for model auditing and behavioral analysis —
-not clinical diagnosis.
-
----
-
-## Data Augmentation
-
-Applied to training windows only (`configs/config_1d.py`):
-
-| Transform              | Default probability | Description                          |
-|------------------------|---------------------|--------------------------------------|
-| `AmplitudeScaling`     | 50%                 | Random amplitude scale ×[0.9, 1.1]   |
-| `GaussianNoise`        | 50%                 | Additive noise (σ = 0.01)            |
-| `BaselineWander`       | 30%                 | Low-frequency drift (amp ≤ 0.05)     |
-| `TimeShift`            | 30%                 | Random temporal shift (≤ 50 steps)   |
-
----
-
-## Legacy Pipeline (`src/`)
-
-An earlier image-based approach is preserved for reference:
-
-1. ECG signals are rendered as PNG images (multi-lead grid layout)
-2. A MobileNetV2-inspired CNN classifies the images
-3. Implemented in both TensorFlow/Keras and PyTorch
-
-This pipeline is superseded by the 1D signal approach, which:
-- Avoids information loss from rendering signals as images
-- Supports direct signal-level explainability (IG on the raw waveform)
-- Has faster data loading (no image I/O)
-- Achieves higher Macro-F1
-
----
-
-## Future Directions
-
-- Self-supervised pre-training (contrastive or masked ECG modeling)
-- Transformer-only architecture
-- Beat-level segmentation and analysis
-- Multi-dataset evaluation (MIT-BIH, Chapman, PhysioNet)
-- Uncertainty estimation
-- Experiment tracking integration (W&B / TensorBoard)
-
----
+The checkpoint inherited from that work was contaminated: it had been trained with a random split over windows of all
+records, so it had already seen folds 9 and 10. Its numbers are void. Every result here comes from models retrained on
+folds 1–8, and the code recognises the old checkpoint by its SHA-256 and refuses to report metrics from it.
 
 ## Citation
 
-PTB-XL dataset:
-> Wagner, P., Strodthoff, N., Bousseljot, R., Samek, W., & Schaeffter, T. (2020).
-> PTB-XL, a large publicly available electrocardiography dataset.
-> *Scientific Data*, 7, 154. https://doi.org/10.1038/s41597-020-0495-6
+> P. Wagner, N. Strodthoff, R.-D. Bousseljot, D. Kreiseler, F. I. Lunze, W. Samek, and T. Schaeffter, "PTB-XL, a large
+> publicly available electrocardiography dataset," *Scientific Data*, vol. 7, 154, 2020.
+> <https://doi.org/10.1038/s41597-020-0495-6>
+
+> N. Strodthoff, T. Mehari, C. Nagel, P. J. Aston, A. Sundar, C. Graff, J. K. Kanters, W. Haverkamp, O. Dössel,
+> A. Loewe, M. Bär, and T. Schaeffter, "PTB-XL+, a comprehensive electrocardiographic feature dataset," *Scientific
+> Data*, vol. 10, 279, 2023. <https://doi.org/10.1038/s41597-023-02153-8>

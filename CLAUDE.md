@@ -21,8 +21,9 @@ is `docs/TERM_PROJECT_PLAN.md`; read it before starting a task.
    its results.
 3. **Long jobs.** If a run will take longer than ~10 minutes, write the script
    and give the user the command; do not block on it.
-4. **Checkpoints.** Never overwrite `checkpoints/best_model.pt`. New
-   checkpoints go in `checkpoints/term/`.
+4. **Checkpoints.** New checkpoints go in `checkpoints/term/`. The legacy
+   `checkpoints/best_model.pt` is not in this branch: never commit it back,
+   and never overwrite it if it was restored locally.
 5. **Git hygiene.** Do not commit `data/`, built indices (`*.faiss`, index
    metadata), or large checkpoints. Commit on branch `term-project`.
 6. **Explain decisions.** After every task, explain the key design decisions
@@ -36,8 +37,10 @@ is `docs/TERM_PROJECT_PLAN.md`; read it before starting a task.
 
 ## Known caveats (as of 2026-12-26)
 
-- `checkpoints/best_model.pt` is the LEGACY, CONTAMINATED model: the old
-  50-epoch CrossEntropy run (Jan 2026; log is the root `training_metrics.csv`)
+- `checkpoints/best_model.pt` is the LEGACY, CONTAMINATED model. It was
+  removed from this branch on 2026-12-29 and is kept, with its log
+  `training_metrics.csv` and the old image pipeline, in the tag
+  `legacy-snapshot-2026-12`. It is the old 50-epoch CrossEntropy run (Jan 2026)
   trained with `random_split` over *windows* of all records, so it has seen
   folds 9/10. Never report a number from it. It is identified by SHA-256 in
   `configs/config_1d.py`. `src_ecg_1d/utils/checkpoints.load_model_checkpoint`
@@ -114,8 +117,8 @@ is `docs/TERM_PROJECT_PLAN.md`; read it before starting a task.
   Do not rerun it on fold 10 with changed prompts, judge or model.
 - WSL's wall clock jumps (even backwards); time things with
   `time.perf_counter()`, never `time.time()`.
-- `scripts/fix_train_val_split.py` belongs to the legacy image pipeline and
-  fails on import (no `data/processed/images/`).
+- Without the legacy checkpoint the tests that load it skip with the reason
+  "legacy checkpoint not in this branch; see tag legacy-snapshot-2026-12".
 
 ## Environment and commands
 

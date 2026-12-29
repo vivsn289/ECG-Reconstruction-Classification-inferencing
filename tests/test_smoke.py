@@ -30,7 +30,7 @@ def test_checkpoint_loads_into_current_architecture():
     import pytest
     from src_ecg_1d.models.ecg_model import ECGClassifier1D
     if not os.path.exists(CHECKPOINT_PATH):
-        pytest.skip("no checkpoints/best_model.pt")
+        pytest.skip("legacy checkpoint not in this branch; see tag legacy-snapshot-2026-12")
     sd = torch.load(CHECKPOINT_PATH, map_location="cpu", weights_only=True)
     ECGClassifier1D(num_classes=NUM_CLASSES).load_state_dict(sd, strict=True)
 

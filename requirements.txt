@@ -1,59 +1,40 @@
-# ECG Research Framework — Dependencies
+# Dependencies of the term project, pinned to the versions the results were
+# produced with (Python 3.12, CUDA 12.1, 6 GB GPU).
 #
-# This project has two pipelines:
-#   1. 1D signal pipeline (src_ecg_1d/)  — PyTorch-based, PRIMARY
-#   2. Image pipeline     (src/)          — TensorFlow/Keras + PyTorch, LEGACY
-#
-# Install the 1D pipeline deps with:
 #   pip install -r requirements.txt
 #
-# PyTorch itself must be installed separately to match your CUDA version:
-#   https://pytorch.org/get-started/locally/
-# Example (CUDA 12.1):
-#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+# CPU-only machine: replace the two torch lines by "torch==2.5.1". The local
+# LLM (4-bit, bitsandbytes) needs a CUDA GPU.
 
-# ------------------------------------------------------------------
-# Core: 1D signal pipeline (active)
-# ------------------------------------------------------------------
+# Model
+--extra-index-url https://download.pytorch.org/whl/cu121
+torch==2.5.1+cu121
 
-# Medical waveform reading (WFDB format used by PTB-XL)
-wfdb==4.1.2
+# Data and evaluation
+wfdb==4.3.1
+numpy==2.5.1
+pandas==3.0.3
+scipy==1.18.0
+scikit-learn==1.9.0
+matplotlib==3.11.0
+tqdm==4.68.4
 
-# Data science
-numpy==1.26.4
-pandas==2.2.3
-scikit-learn==1.5.2
-
-# Visualization
-matplotlib==3.9.2
-seaborn==0.13.2
-
-# Training utilities
-tqdm==4.66.5
-
-# ECG delineation (P/QRS/T boundaries; method "dwt" needs PyWavelets)
+# Beat delineation (NeuroKit2 method "dwt" needs PyWavelets)
 neurokit2==0.3.0
 PyWavelets==1.10.0
 
-# Retrieval (RAG Layers 2-3)
+# Retrieval
 faiss-cpu==1.14.3
 sentence-transformers==5.6.0
 
-# Generation (RAG Layer 4)
-anthropic==2.25.0
-google-genai==3.12.0
-
-# Tests
-pytest>=8
-
-# ------------------------------------------------------------------
-# Core: Image pipeline (legacy — only needed if running src/ pipeline)
-# ------------------------------------------------------------------
-
-tensorflow==2.17.1
-keras==3.5.0
-opencv-python==4.10.0.84
-Pillow==10.4.0
-# local LLM for the hallucination evaluation (installed with torch pinned at 2.5.1+cu121)
+# Local LLM of the hallucination study (Qwen2.5-3B, 4-bit)
+transformers==5.14.1
 accelerate==1.15.0
 bitsandbytes==0.46.1
+
+# API LLM clients (RAG development runs only)
+google-genai==3.12.0
+anthropic==2.25.0
+
+# Tests
+pytest==9.2.0

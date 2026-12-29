@@ -25,7 +25,6 @@ DATA_ROOT = (
 )
 
 CHECKPOINT_DIR = "checkpoints"
-RESULTS_DIR = "results_1d"
 
 # New checkpoints from train_1d.py go here, one sub-folder per run name.
 TERM_CHECKPOINT_DIR = os.path.join(CHECKPOINT_DIR, "term")
@@ -44,7 +43,8 @@ MODEL_CHECKPOINT = os.environ.get("ECG_CHECKPOINT", DEFAULT_MODEL_CHECKPOINT)
 # LEGACY checkpoint: Jan-2026 50-epoch CrossEntropy run trained with a random
 # window-level split over ALL records (no strat_fold), so it has seen folds
 # 9 and 10. Never report a number from it; never overwrite it. Identified by
-# content hash so renamed copies are caught too.
+# content hash so renamed copies are caught too. The file is not in this
+# branch (tag legacy-snapshot-2026-12 has it); the guard stays.
 LEGACY_CHECKPOINT_PATH = os.path.join(CHECKPOINT_DIR, "best_model.pt")
 LEGACY_CHECKPOINT_SHA256 = "97140dd29b32996b4259d474a50891e572e56ff40bc22c8243208d13056022bb"
 
@@ -147,10 +147,6 @@ AUG_TIME_SHIFT_P = 0.3
 # See results_term/ig_steps/ig_steps.md.
 IG_STEPS = 256
 
-# Default record indices for explainability scripts
-# (indices into the records list returned by PTBXLECGLoader.get_records())
-EXPLAIN_RECORD_INDICES = [1000, 5020, 8918]
-
 # ------------------------------------------------------------------
 # Retrieval (RAG Layers 2-3)
 # ------------------------------------------------------------------
@@ -238,4 +234,3 @@ LLM_MODEL_VERSION = GEMINI_MODEL_VERSION if LLM_PROVIDER == "gemini" else ANTHRO
 SEMANTIC_SIMILARITY_WARN_THRESHOLD = 0.5
 SEMANTIC_SIMILARITY_FAIL_THRESHOLD = 0.3
 ATTRIBUTION_SIGNIFICANCE_PERCENTILE = 75.0    # for Check 4
-VERIFICATION_OUTPUT_DIR = os.path.join(RESULTS_DIR, "verification")

@@ -1,5 +1,10 @@
 # Term Project Plan — From Waveform to Words: Grounded, Explainable ECG Diagnosis
 
+> **Note (2026-12-29).** This is the original plan, kept as written. Its numbers (macro-F1 0.69 and 0.724)
+> came from earlier models and are superseded by the final results in the report,
+> [`docs/report/Vivaswan_Rai_Report.pdf`](report/Vivaswan_Rai_Report.pdf). Some paths it names
+> (`results_1d/`, `checkpoints/best_model.pt`) now exist only in the tag `legacy-snapshot-2026-12`.
+
 Put this file in the repo at `docs/TERM_PROJECT_PLAN.md`. Every prompt below tells Claude Code to read it first.
 
 ---
